@@ -99,6 +99,19 @@ public final class ServerConfig {
         return mask;
     }
 
+    public static boolean isItemDuplicatorDisabled() {
+        for (String entry : data.disabledTweaks) {
+            if (entry != null && entry.equalsIgnoreCase("item_duplicator")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean canUseItemDuplicator(MinecraftServer server, ServerPlayer player) {
+        return canUseTweaks(server, player) && !isItemDuplicatorDisabled();
+    }
+
     public static final class Data {
         public boolean allowSingleplayerOwner = true;
         public int requiredPermissionLevel = 2;

@@ -1,17 +1,26 @@
 package com.tumugi;
 
+import com.tumugi.item.ItemDuplicatorItem;
+import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.network.HyperTweaksPayloads;
+import com.tumugi.registry.ModRegistries;
 import com.tumugi.server.ServerTweakManager;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(Constants.MOD_ID)
 public class HyperTweaks {
@@ -19,6 +28,8 @@ public class HyperTweaks {
     public HyperTweaks(IEventBus eventBus) {
         CommonClass.init();
 
+        eventBus.addListener(RegisterEvent.class, this::onRegister);
+        eventBus.addListener(BuildCreativeModeTabContentsEvent.class, this::onBuildCreativeTab);
         eventBus.addListener(RegisterPayloadHandlersEvent.class, this::onRegisterPayloads);
 
         NeoForge.EVENT_BUS.addListener(ServerStartingEvent.class, event -> ServerTweakManager.onServerStarting(event.getServer()));
@@ -39,6 +50,25 @@ public class HyperTweaks {
             }
         });
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, event -> ServerTweakManager.onServerTick(event.getServer()));
+    }
+
+    private void onRegister(RegisterEvent event) {
+        event.register(Registries.ITEM, helper -> {
+            Item item = new ItemDuplicatorItem();
+            ModRegistries.setItemDuplicator(item);
+            helper.register(ModRegistries.ITEM_DUPLICATOR_ID, item);
+        });
+        event.register(Registries.MENU, helper -> {
+            MenuType<ItemDuplicatorMenu> menuType = new MenuType<>(ItemDuplicatorMenu::new, FeatureFlags.VANILLA_SET);
+            ModRegistries.setItemDuplicatorMenuType(menuType);
+            helper.register(ModRegistries.ITEM_DUPLICATOR_ID, menuType);
+        });
+    }
+
+    private void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(ModRegistries.TOOLS_AND_UTILITIES_TAB) && ModRegistries.itemDuplicator() != null) {
+            event.accept(ModRegistries.itemDuplicator());
+        }
     }
 
     private void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
