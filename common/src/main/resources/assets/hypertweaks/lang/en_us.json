@@ -1,0 +1,73 @@
+{
+  "key.category.hypertweaks.general": "Hyper Tweaks",
+  "key.hypertweaks.open_gui": "Open Hyper Tweaks Menu",
+  "key.hypertweaks.toggle.flight": "Toggle Survival Flight",
+  "key.hypertweaks.toggle.speed_boost": "Toggle Speed Boost",
+  "key.hypertweaks.toggle.no_fall": "Toggle No Fall Damage",
+  "key.hypertweaks.toggle.step_assist": "Toggle Step Assist",
+  "key.hypertweaks.toggle.god_mode": "Toggle God Mode",
+  "key.hypertweaks.toggle.no_hunger": "Toggle No Hunger",
+  "key.hypertweaks.toggle.fullbright": "Toggle Fullbright",
+  "key.hypertweaks.toggle.item_magnet": "Toggle Item Magnet",
+  "key.hypertweaks.toggle.extended_reach": "Toggle Extended Reach",
+  "key.hypertweaks.toggle.fast_break": "Toggle Fast Break",
+
+  "hypertweaks.gui.title": "Hyper Tweaks",
+  "hypertweaks.gui.disable_all": "Disable All",
+  "hypertweaks.gui.auto_restore": "Auto Restore: %s",
+
+  "hypertweaks.category.all": "All",
+  "hypertweaks.category.movement": "Movement",
+  "hypertweaks.category.player": "Player",
+  "hypertweaks.category.utility": "Utility",
+
+  "hypertweaks.state.on": "ON",
+  "hypertweaks.state.off": "OFF",
+  "hypertweaks.state.locked": "LOCKED",
+
+  "hypertweaks.status.singleplayer": "Singleplayer (Allowed)",
+  "hypertweaks.status.server_allowed": "Server Allowed",
+  "hypertweaks.status.no_permission": "No Permission",
+  "hypertweaks.status.no_server": "Not Installed on Server",
+
+  "hypertweaks.message.toggled": "[Hyper Tweaks] %s: %s",
+  "hypertweaks.message.locked_no_server": "[Hyper Tweaks] Locked: Mod is not installed on this server.",
+  "hypertweaks.message.locked_no_permission": "[Hyper Tweaks] Locked: You do not have permission on this server.",
+  "hypertweaks.message.locked_disabled_by_server": "[Hyper Tweaks] %s is disabled by server config.",
+
+  "hypertweaks.tweak.flight": "Survival Flight",
+  "hypertweaks.tweak.flight.desc": "Allows creative-style flying in survival mode.",
+  "hypertweaks.param.flight": "Speed",
+
+  "hypertweaks.tweak.speed_boost": "Speed Boost",
+  "hypertweaks.tweak.speed_boost.desc": "Multiplies walking and sprinting movement speed.",
+  "hypertweaks.param.speed_boost": "Speed",
+
+  "hypertweaks.tweak.no_fall": "No Fall Damage",
+  "hypertweaks.tweak.no_fall.desc": "Completely negates all fall damage.",
+
+  "hypertweaks.tweak.step_assist": "Step Assist",
+  "hypertweaks.tweak.step_assist.desc": "Automatically step up full blocks without jumping.",
+  "hypertweaks.param.step_assist": "Height",
+
+  "hypertweaks.tweak.god_mode": "God Mode",
+  "hypertweaks.tweak.god_mode.desc": "Grants invulnerability against all incoming damage.",
+
+  "hypertweaks.tweak.no_hunger": "No Hunger",
+  "hypertweaks.tweak.no_hunger.desc": "Keeps food and saturation levels permanently full.",
+
+  "hypertweaks.tweak.fullbright": "Fullbright",
+  "hypertweaks.tweak.fullbright.desc": "Removes darkness and illuminates every area evenly.",
+
+  "hypertweaks.tweak.item_magnet": "Item Magnet",
+  "hypertweaks.tweak.item_magnet.desc": "Pulls nearby dropped items and XP orbs toward you.",
+  "hypertweaks.param.item_magnet": "Radius",
+
+  "hypertweaks.tweak.extended_reach": "Extended Reach",
+  "hypertweaks.tweak.extended_reach.desc": "Extends block interaction and entity attack distance.",
+  "hypertweaks.param.extended_reach": "Reach",
+
+  "hypertweaks.tweak.fast_break": "Fast Break",
+  "hypertweaks.tweak.fast_break.desc": "Increases block mining and breaking speed.",
+  "hypertweaks.param.fast_break": "Speed"
+}

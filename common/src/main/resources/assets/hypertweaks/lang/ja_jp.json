@@ -1,0 +1,73 @@
+{
+  "key.category.hypertweaks.general": "Hyper Tweaks",
+  "key.hypertweaks.open_gui": "Hyper Tweaks メニューを開く",
+  "key.hypertweaks.toggle.flight": "サバイバル飛行 切替",
+  "key.hypertweaks.toggle.speed_boost": "移動速度ブースト 切替",
+  "key.hypertweaks.toggle.no_fall": "落下ダメージ無効 切替",
+  "key.hypertweaks.toggle.step_assist": "ステップアシスト 切替",
+  "key.hypertweaks.toggle.god_mode": "無敵モード 切替",
+  "key.hypertweaks.toggle.no_hunger": "空腹なし 切替",
+  "key.hypertweaks.toggle.fullbright": "フルブライト 切替",
+  "key.hypertweaks.toggle.item_magnet": "アイテムマグネット 切替",
+  "key.hypertweaks.toggle.extended_reach": "リーチ延長 切替",
+  "key.hypertweaks.toggle.fast_break": "高速採掘 切替",
+
+  "hypertweaks.gui.title": "Hyper Tweaks",
+  "hypertweaks.gui.disable_all": "すべてOFF",
+  "hypertweaks.gui.auto_restore": "参加時に自動復元: %s",
+
+  "hypertweaks.category.all": "すべて",
+  "hypertweaks.category.movement": "移動",
+  "hypertweaks.category.player": "プレイヤー",
+  "hypertweaks.category.utility": "便利",
+
+  "hypertweaks.state.on": "ON",
+  "hypertweaks.state.off": "OFF",
+  "hypertweaks.state.locked": "ロック中",
+
+  "hypertweaks.status.singleplayer": "シングルプレイ (許可済み)",
+  "hypertweaks.status.server_allowed": "サーバー許可済み",
+  "hypertweaks.status.no_permission": "権限なし",
+  "hypertweaks.status.no_server": "サーバー未導入",
+
+  "hypertweaks.message.toggled": "[Hyper Tweaks] %s: %s",
+  "hypertweaks.message.locked_no_server": "[Hyper Tweaks] ロック中: このサーバーにはMODが導入されていません。",
+  "hypertweaks.message.locked_no_permission": "[Hyper Tweaks] ロック中: 使用権限がありません。",
+  "hypertweaks.message.locked_disabled_by_server": "[Hyper Tweaks] %s はサーバー設定で無効化されています。",
+
+  "hypertweaks.tweak.flight": "サバイバル飛行",
+  "hypertweaks.tweak.flight.desc": "サバイバルモードでもクリエイティブ同様に飛行できます。",
+  "hypertweaks.param.flight": "速度",
+
+  "hypertweaks.tweak.speed_boost": "移動速度ブースト",
+  "hypertweaks.tweak.speed_boost.desc": "歩行およびダッシュ時の移動速度を倍率強化します。",
+  "hypertweaks.param.speed_boost": "倍率",
+
+  "hypertweaks.tweak.no_fall": "落下ダメージ無効",
+  "hypertweaks.tweak.no_fall.desc": "落下によるダメージを完全に無効化します。",
+
+  "hypertweaks.tweak.step_assist": "ステップアシスト",
+  "hypertweaks.tweak.step_assist.desc": "ジャンプせずに段差を自動で登れるようにします。",
+  "hypertweaks.param.step_assist": "高さ",
+
+  "hypertweaks.tweak.god_mode": "無敵モード",
+  "hypertweaks.tweak.god_mode.desc": "あらゆるダメージを無効化します。",
+
+  "hypertweaks.tweak.no_hunger": "空腹なし",
+  "hypertweaks.tweak.no_hunger.desc": "満腹度と隠し満腹度を常に最大で維持します。",
+
+  "hypertweaks.tweak.fullbright": "フルブライト",
+  "hypertweaks.tweak.fullbright.desc": "暗闇をなくし、どこでも明るく見やすくします。",
+
+  "hypertweaks.tweak.item_magnet": "アイテムマグネット",
+  "hypertweaks.tweak.item_magnet.desc": "周囲のドロップアイテムと経験値オーブを自動回収します。",
+  "hypertweaks.param.item_magnet": "半径",
+
+  "hypertweaks.tweak.extended_reach": "リーチ延長",
+  "hypertweaks.tweak.extended_reach.desc": "ブロック操作とエンティティ攻撃の射程を延長します。",
+  "hypertweaks.param.extended_reach": "延長",
+
+  "hypertweaks.tweak.fast_break": "高速採掘",
+  "hypertweaks.tweak.fast_break.desc": "ブロックの採掘・破壊速度を大幅に上げます。",
+  "hypertweaks.param.fast_break": "倍率"
+}
