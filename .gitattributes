@@ -14,8 +14,3 @@
 *.cfg text eol=lf
 *.jks binary
 *.ogg binary
-
-gradle.properties merge=ours
-**/build.gradle merge=ours
-settings.gradle merge=ours
-gradle.wrapper.properties merge=ours
