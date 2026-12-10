@@ -99,8 +99,14 @@ GUI やキーバインドで変更した各機能の ON/OFF 状態、スライ�
 ```
 
 ビルドが成功すると、配布用の JAR ファイルが以下に出力されます。
-- `fabric/build/libs/hypertweaks-fabric-26.4-<version>.jar`
-- `neoforge/build/libs/hypertweaks-neoforge-26.4-<version>.jar`
+- `fabric/build/libs/hypertweaks-fabric-<version>.jar`（例: `hypertweaks-fabric-0.1.0+26.4.jar`）
+- `neoforge/build/libs/hypertweaks-neoforge-<version>.jar`（例: `hypertweaks-neoforge-0.1.0+26.4.jar`）
+
+---
+
+## 更新履歴
+
+変更履歴は [CHANGELOG.md](CHANGELOG.md) をご覧ください。
 
 ---
 
