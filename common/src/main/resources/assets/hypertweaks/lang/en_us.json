@@ -19,6 +19,18 @@
   "hypertweaks.gui.title": "Hyper Tweaks",
   "hypertweaks.gui.disable_all": "Disable All",
   "hypertweaks.gui.auto_restore": "Auto Restore: %s",
+  "hypertweaks.gui.xray_targets": "Targets",
+
+  "hypertweaks.xray_config.title": "X-Ray Target Blocks",
+  "hypertweaks.xray_config.count": "%d selected",
+  "hypertweaks.xray_config.search": "Search blocks",
+  "hypertweaks.xray_config.search_hint": "Search by name or ID...",
+  "hypertweaks.xray_config.mode.preset": "Mode: Preset",
+  "hypertweaks.xray_config.mode.selected": "Mode: Selected",
+  "hypertweaks.xray_config.mode.all": "Mode: All Blocks",
+  "hypertweaks.xray_config.outlines": "Outlines: %s",
+  "hypertweaks.xray_config.clear": "Clear All",
+  "hypertweaks.xray_config.reset": "Reset",
 
   "hypertweaks.category.all": "All",
   "hypertweaks.category.movement": "Movement",
@@ -40,6 +52,7 @@
   "hypertweaks.message.locked_disabled_by_server": "[Hyper Tweaks] %s is disabled by server config.",
   "hypertweaks.message.duplicator_disabled": "[Hyper Tweaks] Item Duplicator is disabled by server config.",
 
+  "block.hypertweaks.item_duplicator": "Item Duplicator",
   "item.hypertweaks.item_duplicator": "Item Duplicator",
   "hypertweaks.duplicator.title": "Item Duplicator",
   "hypertweaks.duplicator.btn.one": "+1",

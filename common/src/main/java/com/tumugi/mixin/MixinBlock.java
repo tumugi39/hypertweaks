@@ -14,7 +14,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Block.class)
 public class MixinBlock {
 
-    @Inject(method = "shouldRenderFace", at = @At("HEAD"), cancellable = true)
+    @Inject(
+            method = "shouldRenderFace(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;)Z",
+            at = @At("HEAD"),
+            cancellable = true
+    )
     private static void hypertweaks$onShouldRenderFace(
             BlockState state,
             BlockState neighborState,

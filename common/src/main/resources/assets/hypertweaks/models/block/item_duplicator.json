@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "hypertweaks:block/item_duplicator_top",
+    "side": "hypertweaks:block/item_duplicator_side",
+    "bottom": "hypertweaks:block/item_duplicator_bottom"
+  }
+}

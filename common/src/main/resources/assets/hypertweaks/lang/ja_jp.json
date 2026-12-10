@@ -19,6 +19,18 @@
   "hypertweaks.gui.title": "Hyper Tweaks",
   "hypertweaks.gui.disable_all": "すべてOFF",
   "hypertweaks.gui.auto_restore": "参加時に自動復元: %s",
+  "hypertweaks.gui.xray_targets": "対象設定",
+
+  "hypertweaks.xray_config.title": "X-Ray 対象ブロック設定",
+  "hypertweaks.xray_config.count": "%d 件選択中",
+  "hypertweaks.xray_config.search": "ブロックを検索",
+  "hypertweaks.xray_config.search_hint": "ブロック名またはIDで検索...",
+  "hypertweaks.xray_config.mode.preset": "表示: 定番",
+  "hypertweaks.xray_config.mode.selected": "表示: 選択中",
+  "hypertweaks.xray_config.mode.all": "表示: 全ブロック",
+  "hypertweaks.xray_config.outlines": "枠線表示: %s",
+  "hypertweaks.xray_config.clear": "すべて解除",
+  "hypertweaks.xray_config.reset": "初期値",
 
   "hypertweaks.category.all": "すべて",
   "hypertweaks.category.movement": "移動",
@@ -40,6 +52,7 @@
   "hypertweaks.message.locked_disabled_by_server": "[Hyper Tweaks] %s はサーバー設定で無効化されています。",
   "hypertweaks.message.duplicator_disabled": "[Hyper Tweaks] アイテム複製機はサーバー設定で無効化されています。",
 
+  "block.hypertweaks.item_duplicator": "アイテム複製機",
   "item.hypertweaks.item_duplicator": "アイテム複製機",
   "hypertweaks.duplicator.title": "アイテム複製機",
   "hypertweaks.duplicator.btn.one": "+1",

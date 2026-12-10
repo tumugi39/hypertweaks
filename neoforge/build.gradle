@@ -13,6 +13,13 @@ neoForge {
     runs {
         configureEach {
             systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
+            systemProperty('file.encoding', 'UTF-8')
+            systemProperty('stdout.encoding', 'UTF-8')
+            systemProperty('stderr.encoding', 'UTF-8')
+            systemProperty('sun.stdout.encoding', 'UTF-8')
+            systemProperty('sun.stderr.encoding', 'UTF-8')
+            systemProperty('log4j2.skipJansi', 'true')
+            systemProperty('terminal.jline', 'false')
             ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
         }
         client {

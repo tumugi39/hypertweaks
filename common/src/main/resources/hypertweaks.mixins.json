@@ -11,7 +11,9 @@
     "MixinLightmapRenderStateExtractor",
     "MixinBlock",
     "MixinVisGraph",
-    "MixinFluidRenderer"
+    "MixinFluidRenderer",
+    "MixinModelBlockRenderer",
+    "MixinLevelRenderer"
   ],
   "server": [],
   "injectors": {

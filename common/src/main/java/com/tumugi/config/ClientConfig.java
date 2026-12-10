@@ -3,7 +3,9 @@ package com.tumugi.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.tumugi.Constants;
+import com.tumugi.client.ClientTweakState;
 import com.tumugi.client.XRayBlocks;
+import com.tumugi.client.XRayHighlightRenderer;
 import com.tumugi.platform.Services;
 import com.tumugi.tweak.TweakId;
 import java.io.IOException;
@@ -122,8 +124,51 @@ public final class ClientConfig {
         return Collections.unmodifiableList(data.xrayBlocks);
     }
 
+    public static boolean isXrayHighlightOutlines() {
+        return data.xrayHighlightOutlines;
+    }
+
+    public static void setXrayHighlightOutlines(boolean enabled) {
+        data.xrayHighlightOutlines = enabled;
+        save();
+        XRayHighlightRenderer.invalidateCache();
+    }
+
+    public static boolean isXrayBlockConfigured(String blockId) {
+        return data.xrayBlocks.contains(blockId);
+    }
+
+    public static void setXrayBlockEnabled(String blockId, boolean enabled) {
+        if (enabled) {
+            if (!data.xrayBlocks.contains(blockId)) {
+                data.xrayBlocks.add(blockId);
+            }
+        } else {
+            data.xrayBlocks.remove(blockId);
+        }
+        applyXrayConfigChange();
+    }
+
+    public static void clearXrayBlocks() {
+        data.xrayBlocks.clear();
+        applyXrayConfigChange();
+    }
+
+    public static void resetXrayBlocksToDefault() {
+        data.xrayBlocks = new ArrayList<>(XRayBlocks.DEFAULT_BLOCK_IDS);
+        applyXrayConfigChange();
+    }
+
+    private static void applyXrayConfigChange() {
+        save();
+        XRayBlocks.reloadFromConfig();
+        XRayHighlightRenderer.invalidateCache();
+        ClientTweakState.reloadChunksIfXRayActive();
+    }
+
     public static final class Data {
         public boolean autoRestoreOnJoin = true;
+        public boolean xrayHighlightOutlines = true;
         public Map<String, Boolean> enabledTweaks = new LinkedHashMap<>();
         public Map<String, Double> tweakValues = new LinkedHashMap<>();
         public List<String> xrayBlocks = new ArrayList<>(XRayBlocks.DEFAULT_BLOCK_IDS);
@@ -135,7 +180,7 @@ public final class ClientConfig {
             if (this.tweakValues == null) {
                 this.tweakValues = new LinkedHashMap<>();
             }
-            if (this.xrayBlocks == null || this.xrayBlocks.isEmpty()) {
+            if (this.xrayBlocks == null) {
                 this.xrayBlocks = new ArrayList<>(XRayBlocks.DEFAULT_BLOCK_IDS);
             }
             for (TweakId id : TweakId.values()) {

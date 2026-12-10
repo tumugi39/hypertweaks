@@ -4,10 +4,10 @@ import com.tumugi.config.ClientConfig;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -70,9 +70,54 @@ public final class XRayBlocks {
         if (state.isAir()) {
             return false;
         }
-        if (state.is(BlockTags.ORES)) {
-            return true;
-        }
         return visibleBlocks.contains(state.getBlock());
+    }
+
+    public static int getHighlightColor(Block block) {
+        Identifier key = BuiltInRegistries.BLOCK.getKey(block);
+        String path = key.getPath().toLowerCase(Locale.ROOT);
+        if (path.contains("diamond")) {
+            return 0xFF00F0FF;
+        }
+        if (path.contains("emerald")) {
+            return 0xFF00FF66;
+        }
+        if (path.contains("gold")) {
+            return 0xFFFFD700;
+        }
+        if (path.contains("iron")) {
+            return 0xFFF2C9A0;
+        }
+        if (path.contains("copper")) {
+            return 0xFFE67E22;
+        }
+        if (path.contains("redstone")) {
+            return 0xFFFF3333;
+        }
+        if (path.contains("lapis")) {
+            return 0xFF3B7BFF;
+        }
+        if (path.contains("coal")) {
+            return 0xFF8892A0;
+        }
+        if (path.contains("ancient_debris") || path.contains("netherite")) {
+            return 0xFFE040FB;
+        }
+        if (path.contains("quartz")) {
+            return 0xFFFFFFFF;
+        }
+        if (path.contains("chest") || path.contains("barrel") || path.contains("shulker")) {
+            return 0xFFFFA726;
+        }
+        if (path.contains("spawner") || path.contains("vault")) {
+            return 0xFFFF2E93;
+        }
+        if (path.contains("lava")) {
+            return 0xFFFF5722;
+        }
+        if (path.contains("end_portal")) {
+            return 0xFF4ADE80;
+        }
+        return 0xFF67E8F9;
     }
 }
