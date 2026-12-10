@@ -2,10 +2,15 @@ package com.tumugi;
 
 import com.tumugi.client.ClientTweakState;
 import com.tumugi.client.HyperTweaksKeyMappings;
+import com.tumugi.client.gui.ItemDuplicatorScreen;
 import com.tumugi.config.ClientConfig;
+import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.network.HyperTweaksPayloads;
+import com.tumugi.registry.ModRegistries;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -16,6 +21,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(value = Constants.MOD_ID, dist = Dist.CLIENT)
 public class HyperTweaksClient {
@@ -30,11 +36,19 @@ public class HyperTweaksClient {
             }
         });
 
+        eventBus.addListener(RegisterEvent.class, this::onRegisterClient);
         eventBus.addListener(RegisterKeyMappingsEvent.class, this::onRegisterKeyMappings);
         eventBus.addListener(RegisterClientPayloadHandlersEvent.class, this::onRegisterClientPayloads);
 
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> HyperTweaksKeyMappings.onClientTick(Minecraft.getInstance()));
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> ClientTweakState.onDisconnect());
+    }
+
+    private void onRegisterClient(RegisterEvent event) {
+        event.register(ClientRegistries.MENU_SCREEN, helper -> helper.register(
+                ModRegistries.ITEM_DUPLICATOR_ID,
+                (MenuScreens.ScreenConstructor<ItemDuplicatorMenu, ItemDuplicatorScreen>) ItemDuplicatorScreen::new
+        ));
     }
 
     private void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {

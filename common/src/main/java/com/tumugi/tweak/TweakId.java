@@ -80,6 +80,16 @@ public enum TweakId {
             0.0,
             v -> ""
     ),
+    XRAY(
+            "xray",
+            TweakCategory.PLAYER,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            v -> ""
+    ),
     ITEM_MAGNET(
             "item_magnet",
             TweakCategory.UTILITY,
@@ -109,6 +119,39 @@ public enum TweakId {
             10.0,
             0.5,
             v -> String.format(Locale.ROOT, "x%.1f", v)
+    ),
+    VEIN_MINE(
+            "vein_mine",
+            TweakCategory.UTILITY,
+            true,
+            64.0,
+            8.0,
+            128.0,
+            8.0,
+            v -> String.format(Locale.ROOT, "%.0f blocks", v)
+    ),
+    VEIN_MINE_ALL(
+            "vein_mine_all",
+            TweakCategory.UTILITY,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            v -> ""
+    ),
+    AREA_MINE(
+            "area_mine",
+            TweakCategory.UTILITY,
+            true,
+            3.0,
+            3.0,
+            7.0,
+            2.0,
+            v -> {
+                int size = (int) Math.round(v);
+                return size + "x" + size;
+            }
     );
 
     private static final Map<String, TweakId> BY_ID = Arrays.stream(values())

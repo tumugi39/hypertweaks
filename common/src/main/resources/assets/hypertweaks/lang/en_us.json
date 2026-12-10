@@ -8,9 +8,13 @@
   "key.hypertweaks.toggle.god_mode": "Toggle God Mode",
   "key.hypertweaks.toggle.no_hunger": "Toggle No Hunger",
   "key.hypertweaks.toggle.fullbright": "Toggle Fullbright",
+  "key.hypertweaks.toggle.xray": "Toggle X-Ray",
   "key.hypertweaks.toggle.item_magnet": "Toggle Item Magnet",
   "key.hypertweaks.toggle.extended_reach": "Toggle Extended Reach",
   "key.hypertweaks.toggle.fast_break": "Toggle Fast Break",
+  "key.hypertweaks.toggle.vein_mine": "Toggle Vein Mine",
+  "key.hypertweaks.toggle.vein_mine_all": "Toggle Vein Mine (All Blocks)",
+  "key.hypertweaks.toggle.area_mine": "Toggle Area Mine",
 
   "hypertweaks.gui.title": "Hyper Tweaks",
   "hypertweaks.gui.disable_all": "Disable All",
@@ -34,6 +38,13 @@
   "hypertweaks.message.locked_no_server": "[Hyper Tweaks] Locked: Mod is not installed on this server.",
   "hypertweaks.message.locked_no_permission": "[Hyper Tweaks] Locked: You do not have permission on this server.",
   "hypertweaks.message.locked_disabled_by_server": "[Hyper Tweaks] %s is disabled by server config.",
+  "hypertweaks.message.duplicator_disabled": "[Hyper Tweaks] Item Duplicator is disabled by server config.",
+
+  "item.hypertweaks.item_duplicator": "Item Duplicator",
+  "hypertweaks.duplicator.title": "Item Duplicator",
+  "hypertweaks.duplicator.btn.one": "+1",
+  "hypertweaks.duplicator.btn.stack": "+1 Stack",
+  "hypertweaks.duplicator.btn.fill": "Fill",
 
   "hypertweaks.tweak.flight": "Survival Flight",
   "hypertweaks.tweak.flight.desc": "Allows creative-style flying in survival mode.",
@@ -59,6 +70,9 @@
   "hypertweaks.tweak.fullbright": "Fullbright",
   "hypertweaks.tweak.fullbright.desc": "Removes darkness and illuminates every area evenly.",
 
+  "hypertweaks.tweak.xray": "X-Ray",
+  "hypertweaks.tweak.xray.desc": "Reveals ores, spawners, chests, and configured blocks through terrain.",
+
   "hypertweaks.tweak.item_magnet": "Item Magnet",
   "hypertweaks.tweak.item_magnet.desc": "Pulls nearby dropped items and XP orbs toward you.",
   "hypertweaks.param.item_magnet": "Radius",
@@ -69,5 +83,16 @@
 
   "hypertweaks.tweak.fast_break": "Fast Break",
   "hypertweaks.tweak.fast_break.desc": "Increases block mining and breaking speed.",
-  "hypertweaks.param.fast_break": "Speed"
+  "hypertweaks.param.fast_break": "Speed",
+
+  "hypertweaks.tweak.vein_mine": "Vein Mine",
+  "hypertweaks.tweak.vein_mine.desc": "Breaks connected ores and logs at once.",
+  "hypertweaks.param.vein_mine": "Max",
+
+  "hypertweaks.tweak.vein_mine_all": "Vein Mine: All Blocks",
+  "hypertweaks.tweak.vein_mine_all.desc": "Expands Vein Mine to match any connected identical block.",
+
+  "hypertweaks.tweak.area_mine": "Area Mine",
+  "hypertweaks.tweak.area_mine.desc": "Breaks blocks in a 3x3 to 7x7 area around the mined face.",
+  "hypertweaks.param.area_mine": "Area"
 }

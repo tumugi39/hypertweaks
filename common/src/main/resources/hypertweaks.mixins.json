@@ -4,10 +4,14 @@
   "package": "com.tumugi.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "MixinServerPlayer"
+    "MixinServerPlayer",
+    "MixinServerPlayerGameMode"
   ],
   "client": [
-    "MixinLightmapRenderStateExtractor"
+    "MixinLightmapRenderStateExtractor",
+    "MixinBlock",
+    "MixinVisGraph",
+    "MixinFluidRenderer"
   ],
   "server": [],
   "injectors": {

@@ -76,6 +76,7 @@ public final class ServerTweakManager {
         revokeGrantedFlight(player);
         PLAYER_DATA.remove(uuid);
         LAST_ALLOWED_MASK.remove(uuid);
+        MiningTweakHandler.clearPlayer(uuid);
     }
 
     public static void onPlayerRespawn(MinecraftServer server, ServerPlayer player) {
@@ -153,20 +154,28 @@ public final class ServerTweakManager {
     }
 
     public static boolean isGodModeActive(ServerPlayer player) {
-        return isActiveForPlayer(player, TweakId.GOD_MODE);
+        return isTweakActive(player, TweakId.GOD_MODE);
     }
 
     public static boolean isNoFallActive(ServerPlayer player) {
-        return isActiveForPlayer(player, TweakId.NO_FALL);
+        return isTweakActive(player, TweakId.NO_FALL);
     }
 
-    private static boolean isActiveForPlayer(ServerPlayer player, TweakId id) {
+    public static boolean isTweakActive(ServerPlayer player, TweakId id) {
         PlayerTweakData data = PLAYER_DATA.get(player.getUUID());
         if (data == null || !data.isEnabled(id)) {
             return false;
         }
         Long allowedMask = LAST_ALLOWED_MASK.get(player.getUUID());
         return allowedMask != null && (allowedMask & id.bit()) != 0L;
+    }
+
+    public static double getTweakValue(ServerPlayer player, TweakId id) {
+        PlayerTweakData data = PLAYER_DATA.get(player.getUUID());
+        if (data == null) {
+            return id.defaultValue();
+        }
+        return data.getValue(id);
     }
 
     private static boolean isEffective(PlayerTweakData data, long allowedMask, TweakId id) {

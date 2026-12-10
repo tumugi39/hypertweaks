@@ -51,6 +51,7 @@ public final class ClientTweakState {
     }
 
     public static void onPermissionSync(HyperTweaksPayloads.S2CPermissionSyncPayload payload) {
+        boolean xrayBefore = isEffectivelyEnabled(TweakId.XRAY);
         boolean firstHandshake = !serverHandshakeReceived;
         serverHandshakeReceived = true;
         serverAllowed = payload.serverAllowed();
@@ -71,6 +72,8 @@ public final class ClientTweakState {
             }
         }
 
+        reloadChunksIfXRayChanged(xrayBefore);
+
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui.screen() instanceof HyperTweaksScreen screen) {
             screen.refreshFromState();
@@ -78,12 +81,14 @@ public final class ClientTweakState {
     }
 
     public static void onDisconnect() {
+        boolean xrayBefore = isEffectivelyEnabled(TweakId.XRAY);
         serverHandshakeReceived = false;
         serverAllowed = false;
         singleplayer = false;
         allowedMask = 0L;
         restoredThisSession = false;
         ACTIVE_DATA.clearEnabled();
+        reloadChunksIfXRayChanged(xrayBefore);
     }
 
     public static void toggleTweak(TweakId id, boolean showOverlay) {
@@ -108,6 +113,7 @@ public final class ClientTweakState {
             return;
         }
 
+        boolean xrayBefore = isEffectivelyEnabled(TweakId.XRAY);
         boolean newState = !ACTIVE_DATA.isEnabled(id);
         double value = id.hasParameter() ? ClientConfig.getSavedValue(id) : 0.0;
         ACTIVE_DATA.setEnabled(id, newState);
@@ -116,6 +122,7 @@ public final class ClientTweakState {
         }
         ClientConfig.setSavedEnabled(id, newState);
         Services.PLATFORM.sendToServer(new HyperTweaksPayloads.C2STweakUpdatePayload(id.id(), newState, value));
+        reloadChunksIfXRayChanged(xrayBefore);
 
         if (showOverlay && player != null) {
             Component stateText = Component.translatable(newState ? "hypertweaks.state.on" : "hypertweaks.state.off")
@@ -142,6 +149,7 @@ public final class ClientTweakState {
     }
 
     public static void disableAll() {
+        boolean xrayBefore = isEffectivelyEnabled(TweakId.XRAY);
         ClientConfig.clearAllSavedEnabled();
         if (!isServerAllowed()) {
             return;
@@ -151,5 +159,21 @@ public final class ClientTweakState {
                 0L,
                 ClientConfig.getSavedValueMap()
         ));
+        reloadChunksIfXRayChanged(xrayBefore);
+    }
+
+    private static void reloadChunksIfXRayChanged(boolean xrayBefore) {
+        if (xrayBefore == isEffectivelyEnabled(TweakId.XRAY)) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && mc.levelRenderer != null) {
+            mc.levelRenderer.invalidateCompiledGeometry(
+                    mc.level,
+                    mc.options,
+                    mc.gameRenderer.mainCamera(),
+                    mc.getBlockColors()
+            );
+        }
     }
 }
