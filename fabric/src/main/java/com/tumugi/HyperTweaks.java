@@ -1,20 +1,46 @@
 package com.tumugi;
 
+import com.tumugi.item.ItemDuplicatorItem;
+import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.network.HyperTweaksPayloads;
+import com.tumugi.registry.ModRegistries;
 import com.tumugi.server.ServerTweakManager;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Item;
 
 public class HyperTweaks implements ModInitializer {
 
     @Override
     public void onInitialize() {
         CommonClass.init();
+
+        Item duplicatorItem = Registry.register(
+                BuiltInRegistries.ITEM,
+                ModRegistries.ITEM_DUPLICATOR_ID,
+                new ItemDuplicatorItem()
+        );
+        ModRegistries.setItemDuplicator(duplicatorItem);
+
+        MenuType<ItemDuplicatorMenu> duplicatorMenu = Registry.register(
+                BuiltInRegistries.MENU,
+                ModRegistries.ITEM_DUPLICATOR_ID,
+                new MenuType<>(ItemDuplicatorMenu::new, FeatureFlags.VANILLA_SET)
+        );
+        ModRegistries.setItemDuplicatorMenuType(duplicatorMenu);
+
+        CreativeModeTabEvents.modifyOutputEvent(ModRegistries.TOOLS_AND_UTILITIES_TAB)
+                .register(output -> output.accept(duplicatorItem));
 
         PayloadTypeRegistry.clientboundPlay().register(
                 HyperTweaksPayloads.S2CPermissionSyncPayload.TYPE,

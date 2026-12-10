@@ -8,9 +8,13 @@
   "key.hypertweaks.toggle.god_mode": "無敵モード 切替",
   "key.hypertweaks.toggle.no_hunger": "空腹なし 切替",
   "key.hypertweaks.toggle.fullbright": "フルブライト 切替",
+  "key.hypertweaks.toggle.xray": "X-Ray 切替",
   "key.hypertweaks.toggle.item_magnet": "アイテムマグネット 切替",
   "key.hypertweaks.toggle.extended_reach": "リーチ延長 切替",
   "key.hypertweaks.toggle.fast_break": "高速採掘 切替",
+  "key.hypertweaks.toggle.vein_mine": "一括破壊 切替",
+  "key.hypertweaks.toggle.vein_mine_all": "一括破壊 (全ブロック対象) 切替",
+  "key.hypertweaks.toggle.area_mine": "範囲破壊 切替",
 
   "hypertweaks.gui.title": "Hyper Tweaks",
   "hypertweaks.gui.disable_all": "すべてOFF",
@@ -34,6 +38,13 @@
   "hypertweaks.message.locked_no_server": "[Hyper Tweaks] ロック中: このサーバーにはMODが導入されていません。",
   "hypertweaks.message.locked_no_permission": "[Hyper Tweaks] ロック中: 使用権限がありません。",
   "hypertweaks.message.locked_disabled_by_server": "[Hyper Tweaks] %s はサーバー設定で無効化されています。",
+  "hypertweaks.message.duplicator_disabled": "[Hyper Tweaks] アイテム複製機はサーバー設定で無効化されています。",
+
+  "item.hypertweaks.item_duplicator": "アイテム複製機",
+  "hypertweaks.duplicator.title": "アイテム複製機",
+  "hypertweaks.duplicator.btn.one": "+1",
+  "hypertweaks.duplicator.btn.stack": "+1スタック",
+  "hypertweaks.duplicator.btn.fill": "満タン",
 
   "hypertweaks.tweak.flight": "サバイバル飛行",
   "hypertweaks.tweak.flight.desc": "サバイバルモードでもクリエイティブ同様に飛行できます。",
@@ -59,6 +70,9 @@
   "hypertweaks.tweak.fullbright": "フルブライト",
   "hypertweaks.tweak.fullbright.desc": "暗闇をなくし、どこでも明るく見やすくします。",
 
+  "hypertweaks.tweak.xray": "X-Ray",
+  "hypertweaks.tweak.xray.desc": "鉱石・スポナー・チェスト・設定ブロック以外を透過表示します。",
+
   "hypertweaks.tweak.item_magnet": "アイテムマグネット",
   "hypertweaks.tweak.item_magnet.desc": "周囲のドロップアイテムと経験値オーブを自動回収します。",
   "hypertweaks.param.item_magnet": "半径",
@@ -69,5 +83,16 @@
 
   "hypertweaks.tweak.fast_break": "高速採掘",
   "hypertweaks.tweak.fast_break.desc": "ブロックの採掘・破壊速度を大幅に上げます。",
-  "hypertweaks.param.fast_break": "倍率"
+  "hypertweaks.param.fast_break": "倍率",
+
+  "hypertweaks.tweak.vein_mine": "一括破壊",
+  "hypertweaks.tweak.vein_mine.desc": "隣接する鉱石や原木をまとめて連鎖破壊します。",
+  "hypertweaks.param.vein_mine": "最大数",
+
+  "hypertweaks.tweak.vein_mine_all": "一括破壊: 全ブロック対象",
+  "hypertweaks.tweak.vein_mine_all.desc": "ON にすると鉱石・原木以外の同種ブロックも一括破壊の対象にします。",
+
+  "hypertweaks.tweak.area_mine": "範囲破壊",
+  "hypertweaks.tweak.area_mine.desc": "掘った面を中心に 3x3 〜 7x7 の範囲をまとめて破壊します。",
+  "hypertweaks.param.area_mine": "範囲"
 }

@@ -3,13 +3,17 @@ package com.tumugi.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.tumugi.Constants;
+import com.tumugi.client.XRayBlocks;
 import com.tumugi.platform.Services;
 import com.tumugi.tweak.TweakId;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class ClientConfig {
@@ -31,6 +35,7 @@ public final class ClientConfig {
                 if (loaded != null) {
                     loaded.sanitize();
                     data = loaded;
+                    XRayBlocks.reloadFromConfig();
                     return;
                 }
             } catch (Exception e) {
@@ -39,6 +44,7 @@ public final class ClientConfig {
         }
         data = new Data();
         data.sanitize();
+        XRayBlocks.reloadFromConfig();
         save();
     }
 
@@ -112,10 +118,15 @@ public final class ClientConfig {
         return map;
     }
 
+    public static List<String> getXrayBlocks() {
+        return Collections.unmodifiableList(data.xrayBlocks);
+    }
+
     public static final class Data {
         public boolean autoRestoreOnJoin = true;
         public Map<String, Boolean> enabledTweaks = new LinkedHashMap<>();
         public Map<String, Double> tweakValues = new LinkedHashMap<>();
+        public List<String> xrayBlocks = new ArrayList<>(XRayBlocks.DEFAULT_BLOCK_IDS);
 
         private void sanitize() {
             if (this.enabledTweaks == null) {
@@ -123,6 +134,9 @@ public final class ClientConfig {
             }
             if (this.tweakValues == null) {
                 this.tweakValues = new LinkedHashMap<>();
+            }
+            if (this.xrayBlocks == null || this.xrayBlocks.isEmpty()) {
+                this.xrayBlocks = new ArrayList<>(XRayBlocks.DEFAULT_BLOCK_IDS);
             }
             for (TweakId id : TweakId.values()) {
                 this.enabledTweaks.putIfAbsent(id.id(), false);

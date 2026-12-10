@@ -14,7 +14,9 @@ public class MixinLightmapRenderStateExtractor {
 
     @Inject(method = "extract", at = @At("TAIL"))
     private void hypertweaks$applyFullbright(LightmapRenderState renderState, float partialTicks, CallbackInfo ci) {
-        if (renderState.needsUpdate && ClientTweakState.isEffectivelyEnabled(TweakId.FULLBRIGHT)) {
+        if (renderState.needsUpdate
+                && (ClientTweakState.isEffectivelyEnabled(TweakId.FULLBRIGHT)
+                || ClientTweakState.isEffectivelyEnabled(TweakId.XRAY))) {
             renderState.ambientColor = LightmapRenderStateExtractor.WHITE;
             renderState.darknessEffectScale = 0.0F;
             renderState.bossOverlayWorldDarkening = 0.0F;
