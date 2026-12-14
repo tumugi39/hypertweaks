@@ -8,7 +8,6 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -23,8 +22,6 @@ public class ItemDuplicatorMenu extends AbstractContainerMenu {
     private static final int INV_START = 2;
     private static final int INV_END = 38;
 
-    private final ContainerLevelAccess access;
-
     private final SimpleContainer templateContainer = new SimpleContainer(1) {
         @Override
         public void setChanged() {
@@ -36,12 +33,7 @@ public class ItemDuplicatorMenu extends AbstractContainerMenu {
     private final SimpleContainer outputContainer = new SimpleContainer(1);
 
     public ItemDuplicatorMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, ContainerLevelAccess.NULL);
-    }
-
-    public ItemDuplicatorMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access) {
         super(ModRegistries.itemDuplicatorMenuType(), containerId);
-        this.access = access;
 
         this.addSlot(new Slot(this.templateContainer, 0, 44, 32, Slot.Section.INPUT));
         this.addSlot(new Slot(this.outputContainer, 0, 116, 32, Slot.Section.RESULT) {
@@ -188,9 +180,9 @@ public class ItemDuplicatorMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        if (!player.isAlive() || !canDuplicate(player)) {
+        if (!player.isAlive()) {
             return false;
         }
-        return stillValid(this.access, player, ModRegistries.itemDuplicatorBlock());
+        return canDuplicate(player);
     }
 }

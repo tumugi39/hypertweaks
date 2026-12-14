@@ -92,7 +92,6 @@ public final class HyperTweaksScreen extends Screen {
         int cardWidth = this.listRight - this.listLeft;
         int toggleWidth = 64;
         int sliderWidth = 112;
-        int extraButtonWidth = 68;
 
         for (TweakId id : filtered) {
             boolean allowed = ClientTweakState.isAllowed(id);
@@ -128,16 +127,7 @@ public final class HyperTweaksScreen extends Screen {
                 this.addRenderableWidget(slider);
             }
 
-            Button extraButton = null;
-            if (id == TweakId.XRAY) {
-                extraButton = Button.builder(
-                        Component.translatable("hypertweaks.gui.xray_targets"),
-                        btn -> this.minecraft.gui.setScreen(new XRayConfigScreen(this))
-                ).bounds(this.listLeft + cardWidth - toggleWidth - extraButtonWidth - 14, 0, extraButtonWidth, 20).build();
-                this.addRenderableWidget(extraButton);
-            }
-
-            this.cards.add(new TweakCard(id, toggleButton, slider, extraButton));
+            this.cards.add(new TweakCard(id, toggleButton, slider));
         }
 
         // Footer buttons
@@ -211,23 +201,17 @@ public final class HyperTweaksScreen extends Screen {
         int y = this.listTop - (int) Math.round(this.scrollOffset);
         for (TweakCard card : this.cards) {
             int widgetY = y + (CARD_HEIGHT - 20) / 2;
-            boolean widgetVisible = widgetY >= this.listTop && (widgetY + 20) <= this.listBottom;
+            boolean fullyVisible = y >= this.listTop && (y + CARD_HEIGHT) <= this.listBottom;
             boolean allowed = ClientTweakState.isAllowed(card.id());
 
             card.toggleButton().setY(widgetY);
-            card.toggleButton().setVisible(widgetVisible);
-            card.toggleButton().active = widgetVisible && allowed;
+            card.toggleButton().setVisible(fullyVisible);
+            card.toggleButton().active = fullyVisible && allowed;
 
             if (card.slider() != null) {
                 card.slider().setY(widgetY);
-                card.slider().setVisible(widgetVisible);
-                card.slider().active = widgetVisible && allowed;
-            }
-
-            if (card.extraButton() != null) {
-                card.extraButton().setY(widgetY);
-                card.extraButton().setVisible(widgetVisible);
-                card.extraButton().active = widgetVisible;
+                card.slider().setVisible(fullyVisible);
+                card.slider().active = fullyVisible && allowed;
             }
             y += CARD_HEIGHT + CARD_GAP;
         }
@@ -296,8 +280,7 @@ public final class HyperTweaksScreen extends Screen {
                 int titleColor = !allowed ? 0xFF7B8194 : (enabled ? 0xFF7CE8FF : 0xFFE8ECF7);
                 graphics.text(this.font, card.id().displayName(), this.listLeft + 11, y + 8, titleColor);
 
-                int rightReserved = card.slider() != null ? 204 : (card.extraButton() != null ? 160 : 86);
-                int textMaxWidth = cardWidth - rightReserved;
+                int textMaxWidth = cardWidth - (card.slider() != null ? 204 : 86);
                 String desc = this.font.plainSubstrByWidth(card.id().description().getString(), Math.max(40, textMaxWidth));
                 graphics.text(this.font, desc, this.listLeft + 11, y + 23, 0xFF9AA3B8);
             }
@@ -342,7 +325,7 @@ public final class HyperTweaksScreen extends Screen {
         this.minecraft.gui.setScreen(null);
     }
 
-    private record TweakCard(TweakId id, Button toggleButton, TweakSlider slider, Button extraButton) {
+    private record TweakCard(TweakId id, Button toggleButton, TweakSlider slider) {
     }
 
     private static final class TweakSlider extends AbstractSliderButton {

@@ -1,6 +1,6 @@
 package com.tumugi;
 
-import com.tumugi.block.ItemDuplicatorBlock;
+import com.tumugi.item.ItemDuplicatorItem;
 import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
@@ -9,9 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -55,16 +53,8 @@ public class HyperTweaks {
     }
 
     private void onRegister(RegisterEvent event) {
-        event.register(Registries.BLOCK, helper -> {
-            Block block = new ItemDuplicatorBlock();
-            ModRegistries.setItemDuplicatorBlock(block);
-            helper.register(ModRegistries.ITEM_DUPLICATOR_ID, block);
-        });
         event.register(Registries.ITEM, helper -> {
-            Item item = new BlockItem(
-                    ModRegistries.itemDuplicatorBlock(),
-                    new Item.Properties().setId(ModRegistries.ITEM_DUPLICATOR_ITEM_KEY).useBlockDescriptionPrefix()
-            );
+            Item item = new ItemDuplicatorItem();
             ModRegistries.setItemDuplicator(item);
             helper.register(ModRegistries.ITEM_DUPLICATOR_ID, item);
         });
@@ -76,7 +66,7 @@ public class HyperTweaks {
     }
 
     private void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey().equals(ModRegistries.FUNCTIONAL_BLOCKS_TAB) && ModRegistries.itemDuplicator() != null) {
+        if (event.getTabKey().equals(ModRegistries.TOOLS_AND_UTILITIES_TAB) && ModRegistries.itemDuplicator() != null) {
             event.accept(ModRegistries.itemDuplicator());
         }
     }
