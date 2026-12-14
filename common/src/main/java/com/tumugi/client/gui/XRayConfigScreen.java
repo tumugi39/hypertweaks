@@ -7,11 +7,13 @@ import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -22,7 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 
 public final class XRayConfigScreen extends Screen {
 
-    private static final int PANEL_MAX_WIDTH = 440;
+    private static final int PANEL_MAX_WIDTH = 480;
     private static final int ROW_HEIGHT = 28;
     private static final int ROW_GAP = 4;
     private static final int HEADER_HEIGHT = 36;
@@ -194,7 +196,7 @@ public final class XRayConfigScreen extends Screen {
                 ClientConfig.setXrayBlockEnabled(idStr, next);
                 rebuildRows();
             }).bounds(this.listLeft + cardWidth - toggleWidth - 6, 0, toggleWidth, 20).build();
-            this.addRenderableWidget(toggleButton);
+            this.addWidget(toggleButton);
 
             this.rows.add(new BlockRow(
                     block,
@@ -269,12 +271,35 @@ public final class XRayConfigScreen extends Screen {
         int y = this.listTop - (int) Math.round(this.scrollOffset);
         for (BlockRow row : this.rows) {
             int widgetY = y + (ROW_HEIGHT - 20) / 2;
-            boolean widgetVisible = widgetY >= this.listTop && (widgetY + 20) <= this.listBottom;
+            boolean widgetVisible = (widgetY + 20) > this.listTop && widgetY < this.listBottom;
             row.toggleButton().setY(widgetY);
             row.toggleButton().setVisible(widgetVisible);
             row.toggleButton().active = widgetVisible;
             y += ROW_HEIGHT + ROW_GAP;
         }
+    }
+
+    private boolean isRowWidget(GuiEventListener listener) {
+        for (BlockRow row : this.rows) {
+            if (row.toggleButton() == listener) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public Optional<GuiEventListener> getChildAt(double x, double y) {
+        boolean inList = x >= this.listLeft && x <= this.listRight && y >= this.listTop && y < this.listBottom;
+        for (GuiEventListener child : this.children()) {
+            if (isRowWidget(child) && !inList) {
+                continue;
+            }
+            if (child.isMouseOver(x, y)) {
+                return Optional.of(child);
+            }
+        }
+        return Optional.empty();
     }
 
     @Override
@@ -319,6 +344,10 @@ public final class XRayConfigScreen extends Screen {
         graphics.enableScissor(this.listLeft - 2, this.listTop, this.listRight + 2, this.listBottom);
         int y = this.listTop - (int) Math.round(this.scrollOffset);
         int cardWidth = this.listRight - this.listLeft;
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        boolean mouseInList = mouseX >= this.listLeft && mouseX <= this.listRight && mouseY >= this.listTop && mouseY < this.listBottom;
+        List<Component> hoveredTooltip = null;
         for (BlockRow row : this.rows) {
             if (y + ROW_HEIGHT >= this.listTop && y <= this.listBottom) {
                 boolean enabled = ClientConfig.isXrayBlockConfigured(row.id());
@@ -338,15 +367,31 @@ public final class XRayConfigScreen extends Screen {
 
                 int textLeft = this.listLeft + 30;
                 int maxTextWidth = Math.max(40, cardWidth - 102);
-                String name = this.font.plainSubstrByWidth(row.block().getName().getString(), maxTextWidth);
+                String fullName = row.block().getName().getString();
+                String name = this.font.plainSubstrByWidth(fullName, maxTextWidth);
                 String idStr = this.font.plainSubstrByWidth(row.id(), maxTextWidth);
 
                 graphics.text(this.font, name, textLeft, y + 5, enabled ? 0xFF8CF0FF : 0xFFE6EAF5);
                 graphics.text(this.font, idStr, textLeft, y + 16, 0xFF8089A0);
+
+                row.toggleButton().extractRenderState(graphics);
+
+                if (mouseInList && mouseY >= y && mouseY < y + ROW_HEIGHT && !row.toggleButton().isMouseOver(mouseX, mouseY)) {
+                    if (this.font.width(fullName) > maxTextWidth || this.font.width(row.id()) > maxTextWidth) {
+                        hoveredTooltip = List.of(
+                                row.block().getName(),
+                                Component.literal(row.id()).withStyle(ChatFormatting.GRAY)
+                        );
+                    }
+                }
             }
             y += ROW_HEIGHT + ROW_GAP;
         }
         graphics.disableScissor();
+
+        if (hoveredTooltip != null) {
+            graphics.setComponentTooltipForNextFrame(this.font, hoveredTooltip, mouseX, mouseY);
+        }
 
         // Scrollbar
         int maxScroll = getMaxScroll();

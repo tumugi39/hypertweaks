@@ -6,17 +6,21 @@ import com.tumugi.tweak.TweakCategory;
 import com.tumugi.tweak.TweakId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 public final class HyperTweaksScreen extends Screen {
 
-    private static final int PANEL_MAX_WIDTH = 440;
-    private static final int CARD_HEIGHT = 44;
+    private static final int PANEL_MAX_WIDTH = 480;
+    private static final int MIN_CARD_HEIGHT = 44;
+    private static final int DESC_LINE_HEIGHT = 10;
     private static final int CARD_GAP = 6;
     private static final int HEADER_HEIGHT = 36;
     private static final int TAB_ROW_HEIGHT = 26;
@@ -87,59 +91,6 @@ public final class HyperTweaksScreen extends Screen {
             this.addRenderableWidget(tabButton);
         }
 
-        // Tweak cards
-        List<TweakId> filtered = getFilteredTweaks();
-        int cardWidth = this.listRight - this.listLeft;
-        int toggleWidth = 64;
-        int sliderWidth = 112;
-        int extraButtonWidth = 68;
-
-        for (TweakId id : filtered) {
-            boolean allowed = ClientTweakState.isAllowed(id);
-            boolean enabled = ClientTweakState.isEffectivelyEnabled(id);
-
-            Component toggleLabel;
-            if (!allowed) {
-                toggleLabel = Component.translatable("hypertweaks.state.locked").withStyle(ChatFormatting.DARK_GRAY);
-            } else if (enabled) {
-                toggleLabel = Component.translatable("hypertweaks.state.on").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD);
-            } else {
-                toggleLabel = Component.translatable("hypertweaks.state.off").withStyle(ChatFormatting.GRAY);
-            }
-
-            Button toggleButton = Button.builder(toggleLabel, btn -> {
-                ClientTweakState.toggleTweak(id, false);
-                refreshFromState();
-            }).bounds(this.listLeft + cardWidth - toggleWidth - 8, 0, toggleWidth, 20).build();
-            toggleButton.active = allowed;
-            this.addRenderableWidget(toggleButton);
-
-            TweakSlider slider = null;
-            if (id.hasParameter()) {
-                slider = new TweakSlider(
-                        this.listLeft + cardWidth - toggleWidth - sliderWidth - 14,
-                        0,
-                        sliderWidth,
-                        20,
-                        id,
-                        ClientTweakState.getValue(id)
-                );
-                slider.active = allowed;
-                this.addRenderableWidget(slider);
-            }
-
-            Button extraButton = null;
-            if (id == TweakId.XRAY) {
-                extraButton = Button.builder(
-                        Component.translatable("hypertweaks.gui.xray_targets"),
-                        btn -> this.minecraft.gui.setScreen(new XRayConfigScreen(this))
-                ).bounds(this.listLeft + cardWidth - toggleWidth - extraButtonWidth - 14, 0, extraButtonWidth, 20).build();
-                this.addRenderableWidget(extraButton);
-            }
-
-            this.cards.add(new TweakCard(id, toggleButton, slider, extraButton));
-        }
-
         // Footer buttons
         int footerY = this.panelTop + this.panelHeight - FOOTER_HEIGHT + 6;
         int disableAllWidth = 96;
@@ -177,6 +128,71 @@ public final class HyperTweaksScreen extends Screen {
         ).bounds(this.panelLeft + this.panelWidth - doneWidth - 10, footerY, doneWidth, 20).build();
         this.addRenderableWidget(doneButton);
 
+        // Tweak cards
+        List<TweakId> filtered = getFilteredTweaks();
+        int cardWidth = this.listRight - this.listLeft;
+        int toggleWidth = 64;
+        int sliderWidth = 112;
+        int extraButtonWidth = 68;
+
+        for (TweakId id : filtered) {
+            boolean allowed = ClientTweakState.isAllowed(id);
+            boolean enabled = ClientTweakState.isEffectivelyEnabled(id);
+
+            Component toggleLabel;
+            if (!allowed) {
+                toggleLabel = Component.translatable("hypertweaks.state.locked").withStyle(ChatFormatting.DARK_GRAY);
+            } else if (enabled) {
+                toggleLabel = Component.translatable("hypertweaks.state.on").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD);
+            } else {
+                toggleLabel = Component.translatable("hypertweaks.state.off").withStyle(ChatFormatting.GRAY);
+            }
+
+            int toggleX = this.listLeft + cardWidth - toggleWidth - 8;
+            int controlsLeft = toggleX;
+
+            Button toggleButton = Button.builder(toggleLabel, btn -> {
+                ClientTweakState.toggleTweak(id, false);
+                refreshFromState();
+            }).bounds(toggleX, 0, toggleWidth, 20).build();
+            toggleButton.active = allowed;
+            this.addWidget(toggleButton);
+
+            TweakSlider slider = null;
+            if (id.hasParameter()) {
+                int sliderX = this.listLeft + cardWidth - toggleWidth - sliderWidth - 14;
+                controlsLeft = sliderX;
+                slider = new TweakSlider(
+                        sliderX,
+                        0,
+                        sliderWidth,
+                        20,
+                        id,
+                        ClientTweakState.getValue(id)
+                );
+                slider.active = allowed;
+                this.addWidget(slider);
+            }
+
+            Button extraButton = null;
+            if (id == TweakId.XRAY) {
+                int extraX = this.listLeft + cardWidth - toggleWidth - extraButtonWidth - 14;
+                controlsLeft = Math.min(controlsLeft, extraX);
+                extraButton = Button.builder(
+                        Component.translatable("hypertweaks.gui.xray_targets"),
+                        btn -> this.minecraft.gui.setScreen(new XRayConfigScreen(this))
+                ).bounds(extraX, 0, extraButtonWidth, 20).build();
+                this.addWidget(extraButton);
+            }
+
+            int textMaxWidth = Math.max(60, controlsLeft - (this.listLeft + 11) - 8);
+            List<FormattedCharSequence> descLines = this.font.split(id.description(), textMaxWidth);
+            int descTopOffset = descLines.size() <= 1 ? 23 : 20;
+            int cardHeight = Math.max(MIN_CARD_HEIGHT, descTopOffset + descLines.size() * DESC_LINE_HEIGHT + 6);
+
+            this.cards.add(new TweakCard(id, toggleButton, slider, extraButton, descLines, cardHeight));
+        }
+
         clampScroll();
         updateCardWidgetPositions();
     }
@@ -195,7 +211,11 @@ public final class HyperTweaksScreen extends Screen {
         if (this.cards.isEmpty()) {
             return 0;
         }
-        return this.cards.size() * CARD_HEIGHT + (this.cards.size() - 1) * CARD_GAP;
+        int total = (this.cards.size() - 1) * CARD_GAP;
+        for (TweakCard card : this.cards) {
+            total += card.height();
+        }
+        return total;
     }
 
     private int getMaxScroll() {
@@ -210,8 +230,8 @@ public final class HyperTweaksScreen extends Screen {
     private void updateCardWidgetPositions() {
         int y = this.listTop - (int) Math.round(this.scrollOffset);
         for (TweakCard card : this.cards) {
-            int widgetY = y + (CARD_HEIGHT - 20) / 2;
-            boolean widgetVisible = widgetY >= this.listTop && (widgetY + 20) <= this.listBottom;
+            int widgetY = y + (card.height() - 20) / 2;
+            boolean widgetVisible = (widgetY + 20) > this.listTop && widgetY < this.listBottom;
             boolean allowed = ClientTweakState.isAllowed(card.id());
 
             card.toggleButton().setY(widgetY);
@@ -229,8 +249,31 @@ public final class HyperTweaksScreen extends Screen {
                 card.extraButton().setVisible(widgetVisible);
                 card.extraButton().active = widgetVisible;
             }
-            y += CARD_HEIGHT + CARD_GAP;
+            y += card.height() + CARD_GAP;
         }
+    }
+
+    private boolean isCardWidget(GuiEventListener listener) {
+        for (TweakCard card : this.cards) {
+            if (card.toggleButton() == listener || card.slider() == listener || card.extraButton() == listener) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public Optional<GuiEventListener> getChildAt(double x, double y) {
+        boolean inList = x >= this.listLeft && x <= this.listRight && y >= this.listTop && y < this.listBottom;
+        for (GuiEventListener child : this.children()) {
+            if (isCardWidget(child) && !inList) {
+                continue;
+            }
+            if (child.isMouseOver(x, y)) {
+                return Optional.of(child);
+            }
+        }
+        return Optional.empty();
     }
 
     @Override
@@ -280,28 +323,39 @@ public final class HyperTweaksScreen extends Screen {
         int y = this.listTop - (int) Math.round(this.scrollOffset);
         int cardWidth = this.listRight - this.listLeft;
         for (TweakCard card : this.cards) {
-            if (y + CARD_HEIGHT >= this.listTop && y <= this.listBottom) {
+            int cardHeight = card.height();
+            if (y + cardHeight >= this.listTop && y <= this.listBottom) {
                 boolean allowed = ClientTweakState.isAllowed(card.id());
                 boolean enabled = ClientTweakState.isEffectivelyEnabled(card.id());
                 int bgColor = enabled ? 0xFF182834 : 0xFF181C29;
                 int borderColor = enabled ? 0xFF34A8C7 : (allowed ? 0xFF2A3145 : 0xFF232633);
 
-                graphics.fill(this.listLeft, y, this.listRight, y + CARD_HEIGHT, bgColor);
-                graphics.outline(this.listLeft, y, cardWidth, CARD_HEIGHT, borderColor);
+                graphics.fill(this.listLeft, y, this.listRight, y + cardHeight, bgColor);
+                graphics.outline(this.listLeft, y, cardWidth, cardHeight, borderColor);
 
                 // Left accent stripe
                 int stripeColor = enabled ? 0xFF38D39F : (allowed ? 0xFF3B445E : 0xFF55333A);
-                graphics.fill(this.listLeft + 1, y + 1, this.listLeft + 4, y + CARD_HEIGHT - 1, stripeColor);
+                graphics.fill(this.listLeft + 1, y + 1, this.listLeft + 4, y + cardHeight - 1, stripeColor);
 
                 int titleColor = !allowed ? 0xFF7B8194 : (enabled ? 0xFF7CE8FF : 0xFFE8ECF7);
-                graphics.text(this.font, card.id().displayName(), this.listLeft + 11, y + 8, titleColor);
+                int titleY = y + (card.descLines().size() <= 1 ? 8 : 7);
+                graphics.text(this.font, card.id().displayName(), this.listLeft + 11, titleY, titleColor);
 
-                int rightReserved = card.slider() != null ? 204 : (card.extraButton() != null ? 160 : 86);
-                int textMaxWidth = cardWidth - rightReserved;
-                String desc = this.font.plainSubstrByWidth(card.id().description().getString(), Math.max(40, textMaxWidth));
-                graphics.text(this.font, desc, this.listLeft + 11, y + 23, 0xFF9AA3B8);
+                int descY = y + (card.descLines().size() <= 1 ? 23 : 20);
+                for (FormattedCharSequence line : card.descLines()) {
+                    graphics.text(this.font, line, this.listLeft + 11, descY, 0xFF9AA3B8);
+                    descY += DESC_LINE_HEIGHT;
+                }
+
+                card.toggleButton().extractRenderState(graphics);
+                if (card.slider() != null) {
+                    card.slider().extractRenderState(graphics);
+                }
+                if (card.extraButton() != null) {
+                    card.extraButton().extractRenderState(graphics);
+                }
             }
-            y += CARD_HEIGHT + CARD_GAP;
+            y += cardHeight + CARD_GAP;
         }
         graphics.disableScissor();
 
@@ -342,7 +396,14 @@ public final class HyperTweaksScreen extends Screen {
         this.minecraft.gui.setScreen(null);
     }
 
-    private record TweakCard(TweakId id, Button toggleButton, TweakSlider slider, Button extraButton) {
+    private record TweakCard(
+            TweakId id,
+            Button toggleButton,
+            TweakSlider slider,
+            Button extraButton,
+            List<FormattedCharSequence> descLines,
+            int height
+    ) {
     }
 
     private static final class TweakSlider extends AbstractSliderButton {

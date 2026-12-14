@@ -7,9 +7,13 @@
     "authors": [
         "${mod_author}"
     ],
-    "contact": {},
+    "contact": {
+        "homepage": "https://github.com/tumugi39/hypertweaks",
+        "sources": "https://github.com/tumugi39/hypertweaks",
+        "issues": "https://github.com/tumugi39/hypertweaks/issues"
+    },
     "license": "${license}",
-    "icon": "${mod_id}.png",
+    "icon": "assets/${mod_id}/icon.png",
     "environment": "*",
     "entrypoints": {
         "main": [
