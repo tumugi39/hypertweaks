@@ -1,6 +1,6 @@
 package com.tumugi;
 
-import com.tumugi.item.ItemDuplicatorItem;
+import com.tumugi.block.ItemDuplicatorBlock;
 import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
@@ -17,7 +17,9 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 
 public class HyperTweaks implements ModInitializer {
 
@@ -25,10 +27,20 @@ public class HyperTweaks implements ModInitializer {
     public void onInitialize() {
         CommonClass.init();
 
+        Block duplicatorBlock = Registry.register(
+                BuiltInRegistries.BLOCK,
+                ModRegistries.ITEM_DUPLICATOR_ID,
+                new ItemDuplicatorBlock()
+        );
+        ModRegistries.setItemDuplicatorBlock(duplicatorBlock);
+
         Item duplicatorItem = Registry.register(
                 BuiltInRegistries.ITEM,
                 ModRegistries.ITEM_DUPLICATOR_ID,
-                new ItemDuplicatorItem()
+                new BlockItem(
+                        duplicatorBlock,
+                        new Item.Properties().setId(ModRegistries.ITEM_DUPLICATOR_ITEM_KEY).useBlockDescriptionPrefix()
+                )
         );
         ModRegistries.setItemDuplicator(duplicatorItem);
 
@@ -39,7 +51,7 @@ public class HyperTweaks implements ModInitializer {
         );
         ModRegistries.setItemDuplicatorMenuType(duplicatorMenu);
 
-        CreativeModeTabEvents.modifyOutputEvent(ModRegistries.TOOLS_AND_UTILITIES_TAB)
+        CreativeModeTabEvents.modifyOutputEvent(ModRegistries.FUNCTIONAL_BLOCKS_TAB)
                 .register(output -> output.accept(duplicatorItem));
 
         PayloadTypeRegistry.clientboundPlay().register(

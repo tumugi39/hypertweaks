@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "hypertweaks:item/item_duplicator"
+    "model": "hypertweaks:block/item_duplicator"
   }
 }

@@ -4,7 +4,9 @@
   "package": "com.tumugi.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [],
-  "client": [],
+  "client": [
+    "MixinNeoForgeBlock"
+  ],
   "server": [],
   "injectors": {
     "defaultRequire": 1

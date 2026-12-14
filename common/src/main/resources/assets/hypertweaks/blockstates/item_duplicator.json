@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "hypertweaks:block/item_duplicator"
+    }
+  }
+}

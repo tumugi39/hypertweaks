@@ -18,6 +18,7 @@ public final class ClientTweakState {
     private static boolean singleplayer = false;
     private static long allowedMask = 0L;
     private static boolean restoredThisSession = false;
+    private static volatile long effectiveMask = 0L;
     private static final PlayerTweakData ACTIVE_DATA = new PlayerTweakData();
 
     private ClientTweakState() {
@@ -40,7 +41,11 @@ public final class ClientTweakState {
     }
 
     public static boolean isEffectivelyEnabled(TweakId id) {
-        return isAllowed(id) && ACTIVE_DATA.isEnabled(id);
+        return (effectiveMask & id.bit()) != 0L;
+    }
+
+    private static void updateEffectiveMask() {
+        effectiveMask = (serverHandshakeReceived && serverAllowed) ? (ACTIVE_DATA.toMask() & allowedMask) : 0L;
     }
 
     public static double getValue(TweakId id) {
@@ -60,6 +65,7 @@ public final class ClientTweakState {
 
         ACTIVE_DATA.applyMask(payload.activeMask() & allowedMask);
         ACTIVE_DATA.applyValueMap(payload.values());
+        updateEffectiveMask();
 
         if (firstHandshake && serverAllowed && ClientConfig.isAutoRestoreOnJoin() && !restoredThisSession) {
             restoredThisSession = true;
@@ -88,6 +94,8 @@ public final class ClientTweakState {
         allowedMask = 0L;
         restoredThisSession = false;
         ACTIVE_DATA.clearEnabled();
+        updateEffectiveMask();
+        XRayHighlightRenderer.invalidateCache();
         reloadChunksIfXRayChanged(xrayBefore);
     }
 
@@ -121,6 +129,7 @@ public final class ClientTweakState {
             ACTIVE_DATA.setValue(id, value);
         }
         ClientConfig.setSavedEnabled(id, newState);
+        updateEffectiveMask();
         Services.PLATFORM.sendToServer(new HyperTweaksPayloads.C2STweakUpdatePayload(id.id(), newState, value));
         reloadChunksIfXRayChanged(xrayBefore);
 
@@ -155,6 +164,7 @@ public final class ClientTweakState {
             return;
         }
         ACTIVE_DATA.clearEnabled();
+        updateEffectiveMask();
         Services.PLATFORM.sendToServer(new HyperTweaksPayloads.C2SBatchSyncPayload(
                 0L,
                 ClientConfig.getSavedValueMap()
@@ -162,18 +172,29 @@ public final class ClientTweakState {
         reloadChunksIfXRayChanged(xrayBefore);
     }
 
+    public static void reloadChunksIfXRayActive() {
+        if (!isEffectivelyEnabled(TweakId.XRAY)) {
+            return;
+        }
+        triggerChunkReload();
+    }
+
     private static void reloadChunksIfXRayChanged(boolean xrayBefore) {
         if (xrayBefore == isEffectivelyEnabled(TweakId.XRAY)) {
             return;
         }
+        XRayHighlightRenderer.invalidateCache();
+        triggerChunkReload();
+    }
+
+    private static void triggerChunkReload() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null && mc.levelRenderer != null) {
-            mc.levelRenderer.invalidateCompiledGeometry(
-                    mc.level,
-                    mc.options,
-                    mc.gameRenderer.mainCamera(),
-                    mc.getBlockColors()
-            );
+        if (mc.level != null && mc.levelExtractor != null) {
+            mc.execute(() -> {
+                if (mc.level != null) {
+                    mc.levelExtractor.allChanged();
+                }
+            });
         }
     }
 }
