@@ -1,0 +1,139 @@
+# Hyper Tweaks
+
+**Hyper Tweaks** is a MultiLoader (**Fabric** & **NeoForge**) collection of cheat and quality-of-life (QoL) tweaks designed for **singleplayer** and **permission-controlled multiplayer servers**.
+
+> **Multiplayer Safety First:** Every single feature — including client-side visuals like Fullbright and X-Ray — is strictly gated by server-side consent and permissions. If a server does not have Hyper Tweaks installed, **all features are automatically locked**.
+> 
+> **Beta Status:** Hyper Tweaks is now in **Beta**. Features and progression continue to expand — bug reports and feedback are welcome on [GitHub Issues](https://github.com/tumugi39/hypertweaks/issues).
+
+***
+
+## Key Features
+
+Manage every tweak from a dark-themed in-game GUI (**`H`** by default) with category tabs, ON/OFF toggles, parameter sliders, and optional per-tweak keybinds.
+
+### Movement
+
+*   **Survival Flight (`flight`)**: Creative-style flying in Survival mode with adjustable flight speed (`x1.0` – `x6.0`).
+*   **Speed Boost (`speed_boost`)**: Multiplies walking and sprinting movement speed (`x1.0` – `x4.0`).
+*   **No Fall Damage (`no_fall`)**: Completely negates all fall damage.
+*   **Step Assist (`step_assist`)**: Automatically step up blocks without jumping (`1.0` – `3.0` blocks).
+
+### Combat
+
+*   **Attack Damage (`attack_damage`)**: Multiplies attack damage (`x1.5` – `x10.0`).
+*   **Attack Speed (`attack_speed`)**: Multiplies attack cooldown speed (`x1.5` – `x5.0`).
+*   **XP Boost (`xp_boost`)**: Multiplies experience points gained from XP orbs (`x2` – `x10`).
+*   **Drop Boost (`drop_boost`)**: Multiplies mob loot table drops (`x2` – `x5`).
+*   **Mob Stealth (`mob_stealth`)**: Prevents hostile mobs from seeing or targeting you.
+
+### Player
+
+*   **God Mode (`god_mode`)**: Invulnerability against all incoming damage.
+*   **No Hunger (`no_hunger`)**: Keeps food and saturation permanently full.
+*   **Keep Inventory (`keep_inventory`)**: Keeps your items and experience on death (unlocked from start).
+*   **Fullbright (`fullbright`)**: Eliminates darkness evenly without potion effects.
+*   **X-Ray (`xray`)**: Renders non-target terrain (including foliage and water) transparent with color-coded ore outlines, automatic full lighting, and an in-game **X-Ray Target Blocks** GUI to search and toggle any block.
+
+### Utility
+
+*   **Item Magnet (`item_magnet`)**: Pulls nearby dropped items and XP orbs toward you (`4` – `24` blocks; avoids instantly re-collecting freshly dropped items).
+*   **Extended Reach (`extended_reach`)**: Extends block interaction and entity attack reach (`+1` – `+16` blocks).
+*   **Fast Break (`fast_break`)**: Boosts block mining and breaking speed (`x1.5` – `x10.0`).
+*   **Vein Mine (`vein_mine`)**: Chain-mines connected ores and logs (`8` – `128` blocks max).
+*   **Vein Mine: All Blocks (`vein_mine_all`)**: Expands Vein Mine to match any connected identical block.
+*   **Area Mine (`area_mine`)**: Breaks blocks in a `3x3`, `5x5`, or `7x7` plane around the mined face.
+*   **Right-Click Harvest (`right_click_harvest`)**: Harvests mature crops with right-click and automatically replants them (unlocked from start).
+*   **Auto-Smelt (`auto_smelt`)**: Automatically smelts drops from mined blocks with smelting XP (Silk Touch takes priority).
+*   **Block Auto-Refill (`auto_refill`)**: Automatically refills depleted placed block stacks from your inventory in both main hand and offhand.
+
+### Special Blocks
+
+*   **Item Duplicator (`hypertweaks:item_duplicator`)**:
+    *   Place in the world and right-click to open its GUI. Place a template item in the source slot to take unlimited copies or use the **`+1` / `+1 Stack` / `Fill`** buttons.
+    *   Obtainable from the **Functional Blocks** creative tab or via a Survival crafting recipe (4 Iron Ingots in corners, 4 Redstone Dust on edges, 1 Diamond in the center). Mineable with a pickaxe.
+    *   Respects server permissions and can be disabled individually via `disabledTweaks` (`"item_duplicator"`).
+*   **Trash Can (`hypertweaks:trash_can`)**:
+    *   27-slot disposal block whose contents are immediately deleted as soon as you close the GUI (also includes a **Clear** button).
+    *   Obtainable from **Functional Blocks** or crafted with 3 Iron Ingots + 5 Cobblestone. Respects server permissions and `"trash_can"` in `disabledTweaks`.
+*   **Disenchanting Table (`hypertweaks:disenchanting_table`)**:
+    *   Styled as a 3/4-height Enchanting Table color variant; extracts enchantments from tools, armor, weapons, or multi-enchant books onto regular books (toggleable **One by One** / **Extract All** modes) while refunding XP orbs. Curses cannot be removed in Survival by default (`allowCurseDisenchantInSurvival: false`).
+    *   Crafted with a Grindstone, 2 Books, an Enchanting Table, and 3 Obsidian. Respects server permissions and `"disenchanting_table"` in `disabledTweaks`.
+*   **XP Storage (`hypertweaks:xp_storage`)**:
+    *   Dedicated UI to store and withdraw exact **total XP points** without level conversion loss (`100` / `1000` / `1 Lv` / `All`). Preserves stored XP when mined and re-placed.
+    *   Crafted with 4 Iron Ingots, 4 Glass, and 1 Emerald. Respects server permissions and `"xp_storage"` in `disabledTweaks`.
+
+### Survival Unlock Progression (Phase 1–3)
+
+*   Powerful Survival tweaks unlock progressively per world upon reaching milestone items (or advancements): **Phase 1** (Cobblestone/Stone: `flight`, `speed_boost`, `fast_break`, `auto_refill`), **Phase 2** (Iron Ingot: `no_fall`, `no_hunger`, `attack_damage`, `attack_speed`, `auto_smelt`), and **Phase 3** (Diamond: `god_mode`, `xp_boost`, `drop_boost`, `mob_stealth`). Reaching a higher Phase automatically unlocks all lower Phases as well; Creative mode and `requireUnlockInSurvival: false` bypass this.
+
+***
+
+## Controls & GUI
+
+*   **Open Menu**: Press **`H`** (rebindable under _Controls → Hyper Tweaks_).
+*   **Individual Toggle Keys**: Every tweak has its own optional toggle keybind with action bar feedback.
+*   **Disable All**: Quickly turn off all active tweaks from the bottom bar.
+*   **Auto Restore**: Choose whether your enabled tweaks automatically restore when rejoining a world or permitted server.
+*   **Localization**: Built-in **English (`en_us`)** and **Japanese (`ja_jp`)** support.
+
+***
+
+## Server Permissions & Configuration
+
+Hyper Tweaks validates permissions on the server in real time:
+
+*   **Server without Hyper Tweaks**: Players can still join normally, but all features are locked.
+*   **Live Permission Checks**: Revoking OP (e.g., `/deop`) immediately disables active tweaks.
+*   **Clean Disconnect**: Client permission state resets immediately upon leaving a world or server.
+
+### Server Config (`config/hypertweaks-server.json`)
+
+Automatically generated on first launch:
+
+```
+{
+  "allowSingleplayerOwner": true,
+  "requireUnlockInSurvival": true,
+  "allowCurseDisenchantInSurvival": false,
+  "requiredPermissionLevel": 2,
+  "allowedPlayers": [],
+  "disabledTweaks": []
+}
+```
+
+*   `allowSingleplayerOwner`: Automatically allow the world owner in singleplayer (default: `true`).
+*   `requireUnlockInSurvival`: Require item/advancement unlock progression in Survival mode (default: `true`).
+*   `allowCurseDisenchantInSurvival`: Allow removing curse enchantments in Survival via the Disenchanting Table (default: `false`).
+*   `requiredPermissionLevel`: Minimum OP permission level required (`0` – `4`, default: `2`; set to `0` to allow all players).
+*   `allowedPlayers`: List of player UUIDs or usernames allowed to use tweaks without OP.
+*   `disabledTweaks`: List of tweak IDs (or `"item_duplicator"`) disabled server-wide.
+
+### Client Config (`config/hypertweaks-client.json`)
+
+Stores your toggle states, slider values, `autoRestoreOnJoin` preference, and custom `xrayBlocks` list.
+
+***
+
+## Requirements & Installation
+
+*   **Minecraft**: `26.4`
+*   **Java**: `25` or newer
+*   **Fabric**: Fabric Loader `0.20.1+` & **Fabric API** (required)
+*   **NeoForge**: NeoForge `26.4+` (no extra dependencies required)
+*   **Multiplayer**: Must be installed on **both Client and Server**.
+
+***
+
+## 日本語概要 (Japanese Overview)
+
+**Hyper Tweaks** は、シングルプレイや権限管理されたマルチサーバー向けのチート＆QoL 機能集 MOD です（Minecraft `26.4` / Fabric・NeoForge 両対応）。
+
+*   **移動**: サバイバル飛行、移動速度ブースト、落下ダメージ無効、ステップアシスト
+*   **戦闘**: 攻撃力増加、攻撃速度ブースト、経験値ブースト、ドロップ増加、モブステルス
+*   **プレイヤー**: 無敵モード、空腹なし、キープインベントリ、フルブライト、対象ブロックを GUI から自由に設定できる X-Ray
+*   **便利**: アイテムマグネット、リーチ延長、高速採掘、一括破壊（鉱石・原木／全ブロック）、範囲破壊（`3x3`〜`7x7`）、右クリック収穫＆再植え付け、採掘時自動精錬、ブロック自動補充
+*   **専用ブロック**: アイテム複製機 (`hypertweaks:item_duplicator`)、簡易ゴミ箱 (`hypertweaks:trash_can`)、アンエンチャントテーブル (`hypertweaks:disenchanting_table`)、経験値貯蔵庫 (`hypertweaks:xp_storage`)
+*   **サバイバル段階解放 (Phase 1〜3)**: 石 (Phase 1)・鉄 (Phase 2)・ダイヤ (Phase 3) の入手に応じて一部強力機能をワールドごとに段階解放（上位 Phase 達成で下位 Phase も一括解放、クリエイティブやサーバー設定でバイパス可）
+*   **安心の権限管理**: シングルプレイまたはサーバー導入＋OP/ホワイトリスト許可制。MOD 未導入のサーバーでは全機能が自動でロックされます。
+*   **AI 利用の開示**: 方向性の決定とアイコン以外は Google Antigravity（生成 AI）を用いて開発しています。
