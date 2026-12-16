@@ -43,7 +43,7 @@ Manage every tweak from a dark-themed in-game GUI (**`H`** by default) with cate
 - **Vein Mine: All Blocks (`vein_mine_all`)**: Expands Vein Mine to match any connected identical block.
 - **Area Mine (`area_mine`)**: Breaks blocks in a `3x3`, `5x5`, or `7x7` plane around the mined face.
 - **Right-Click Harvest (`right_click_harvest`)**: Harvests mature crops with right-click and automatically replants them (unlocked from start).
-- **Auto-Smelt (`auto_smelt`)**: Automatically smelts drops from mined blocks with smelting XP (Silk Touch takes priority).
+- **Auto-Smelt (`auto_smelt`)**: Automatically smelts all drops from mined Copper, Iron, and Gold Ores (including Deepslate variants) as well as Ancient Debris with smelting XP (Silk Touch takes priority).
 - **Block Auto-Refill (`auto_refill`)**: Automatically refills depleted placed block stacks from your inventory in both main hand and offhand.
 
 ### Special Blocks
@@ -61,14 +61,20 @@ Manage every tweak from a dark-themed in-game GUI (**`H`** by default) with cate
   - Dedicated UI to store and withdraw exact **total XP points** without level conversion loss (`100` / `1000` / `1 Lv` / `All`). Preserves stored XP when mined and re-placed.
   - Crafted with 4 Iron Ingots, 4 Glass, and 1 Emerald. Respects server permissions and `"xp_storage"` in `disabledTweaks`.
 
-### Survival Unlock Progression (Phase 1–3)
-- Powerful Survival tweaks unlock progressively per world upon reaching milestone items (or advancements): **Phase 1** (Cobblestone/Stone: `flight`, `speed_boost`, `fast_break`, `auto_refill`), **Phase 2** (Iron Ingot: `no_fall`, `no_hunger`, `attack_damage`, `attack_speed`, `auto_smelt`), and **Phase 3** (Diamond: `god_mode`, `xp_boost`, `drop_boost`, `mob_stealth`). Reaching a higher Phase automatically unlocks all lower Phases as well; Creative mode and `requireUnlockInSurvival: false` bypass this.
+### Survival Unlock Progression (Phase 1–5)
+- Powerful Survival tweaks unlock progressively per world upon reaching milestone items, advancements, or End completion (fully customizable via `tweakPhases` and `phaseConditions` in `hypertweaks-server.json`):
+  - **Phase 1** (Cobblestone/Stone): `speed_boost`, `xray`, `auto_refill`
+  - **Phase 2** (Iron Ingot): `flight`, `no_fall`, `no_hunger`, `fast_break`, `attack_damage`, `auto_smelt`
+  - **Phase 3** (Diamond): `attack_speed`, `xp_boost`, `drop_boost`, `mob_stealth`
+  - **Phase 4** (Netherite Ingot or Ender Dragon defeat & return): `god_mode`
+  - **Phase 5** (Elytra): Endgame milestone tier (assignable to any tweak via server config)
+- Reaching a higher Phase automatically unlocks all lower Phases as well; Creative mode and `requireUnlockInSurvival: false` bypass this. Admin commands (`/hypertweaks reload`, `status`, `reset`, `unlock`) are available for server operators.
 
 ---
 
 ## Controls & GUI
 
-- **Open Menu**: Press **`H`** (rebindable under *Controls → Hyper Tweaks*).
+- **Open Menu**: Press **`H`** (rebindable under *Controls → Hyper Tweaks*), or click **Config** from NeoForge's **Mods** screen or Fabric's **Mod Menu** (optional).
 - **Individual Toggle Keys**: Every tweak has its own optional toggle keybind with action bar feedback.
 - **Disable All**: Quickly turn off all active tweaks from the bottom bar.
 - **Auto Restore**: Choose whether your enabled tweaks automatically restore when rejoining a world or permitted server.
@@ -103,6 +109,7 @@ Automatically generated on first launch:
 - `requiredPermissionLevel`: Minimum OP permission level required (`0` – `4`, default: `2`; set to `0` to allow all players).
 - `allowedPlayers`: List of player UUIDs or usernames allowed to use tweaks without OP.
 - `disabledTweaks`: List of tweak IDs (or `"item_duplicator"`) disabled server-wide.
+- `tweakPhases` & `phaseConditions`: Customize each tweak's assigned Phase (`0`–`5`) and unlock requirements (`items`, `itemTags`, `advancements`, `requireEndReturn`, `description`) with `/hypertweaks reload` live reload support.
 
 ### Client Config (`config/hypertweaks-client.json`)
 Stores your toggle states, slider values, `autoRestoreOnJoin` preference, and custom `xrayBlocks` list.
@@ -128,7 +135,7 @@ Stores your toggle states, slider values, `autoRestoreOnJoin` preference, and cu
 - **プレイヤー**: 無敵モード、空腹なし、キープインベントリ、フルブライト、対象ブロックを GUI から自由に設定できる X-Ray
 - **便利**: アイテムマグネット、リーチ延長、高速採掘、一括破壊（鉱石・原木／全ブロック）、範囲破壊（`3x3`〜`7x7`）、右クリック収穫＆再植え付け、採掘時自動精錬、ブロック自動補充
 - **専用ブロック**: アイテム複製機 (`hypertweaks:item_duplicator`)、簡易ゴミ箱 (`hypertweaks:trash_can`)、アンエンチャントテーブル (`hypertweaks:disenchanting_table`)、経験値貯蔵庫 (`hypertweaks:xp_storage`)
-- **サバイバル段階解放 (Phase 1〜3)**: 石 (Phase 1)・鉄 (Phase 2)・ダイヤ (Phase 3) の入手に応じて一部強力機能をワールドごとに段階解放（上位 Phase 達成で下位 Phase も一括解放、クリエイティブやサーバー設定でバイパス可）
+- **サバイバル段階解放 (Phase 1〜5)**: 石 (Phase 1)・鉄 (Phase 2)・ダイヤ (Phase 3)・ネザライトまたはエンドラ討伐＆帰還 (Phase 4)・エリトラ (Phase 5) に応じて強力機能を段階解放（サーバー設定で割り当てや条件を自由に変更可能、`/hypertweaks` 管理コマンド対応）
 - **安心の権限管理**: シングルプレイまたはサーバー導入＋OP/ホワイトリスト許可制。MOD 未導入のサーバーでは全機能が自動でロックされます。
 - **AI 利用の開示**: 方向性の決定とアイコン以外は Google Antigravity（生成 AI）を用いて開発しています。
 

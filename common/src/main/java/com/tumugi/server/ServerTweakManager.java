@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -204,8 +205,14 @@ public final class ServerTweakManager {
         if (!ServerConfig.isRequireUnlockInSurvival() || player.isCreative() || player.isSpectator()) {
             return 0L;
         }
-        long existing = PlayerUnlockStore.getPersistedUnlockedMask(player.getUUID());
-        if ((existing & TweakId.allMask()) == TweakId.allMask()) {
+        UUID uuid = player.getUUID();
+        PlayerUnlockStore.pruneSuppressedAdvancements(uuid, advId -> {
+            AdvancementHolder holder = server.getAdvancements().get(advId);
+            return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
+        });
+        long existing = PlayerUnlockStore.getPersistedUnlockedMask(uuid);
+        int highestStoredPhase = PlayerUnlockStore.getHighestPhase(uuid);
+        if (highestStoredPhase >= TweakUnlockTier.MAX_PHASE && (existing & TweakId.allMask()) == TweakId.allMask()) {
             return 0L;
         }
         TweakUnlockTier highestMatched = TweakUnlockTier.NONE;
@@ -214,7 +221,7 @@ public final class ServerTweakManager {
                 continue;
             }
             if (tier.phaseNumber() > highestMatched.phaseNumber()
-                    && (tier.matchesAdvancement(server, player) || tier.matchesInventory(player))) {
+                    && ServerConfig.matchesPhaseCondition(server, player, tier)) {
                 highestMatched = tier;
             }
         }
@@ -222,9 +229,10 @@ public final class ServerTweakManager {
             return 0L;
         }
         // Unlock the achieved Phase and all lower Phases at once
-        long candidateMask = TweakId.maskUpToPhase(highestMatched.phaseNumber());
-        long newlyUnlocked = PlayerUnlockStore.grantUnlocks(player.getUUID(), candidateMask);
-        if (newlyUnlocked != 0L && notifyPlayer) {
+        boolean phaseAdvanced = PlayerUnlockStore.recordPhaseReached(uuid, highestMatched.phaseNumber());
+        long candidateMask = ServerConfig.getMaskUpToPhase(highestMatched.phaseNumber());
+        long newlyUnlocked = PlayerUnlockStore.grantUnlocks(uuid, candidateMask);
+        if (notifyPlayer && (newlyUnlocked != 0L || phaseAdvanced)) {
             long allowedMask = ServerConfig.getAllowedMask(server, player);
             long visibleMask = newlyUnlocked & allowedMask;
             if (visibleMask != 0L) {
@@ -253,9 +261,90 @@ public final class ServerTweakManager {
                         0.5F,
                         1.2F
                 );
+            } else if (phaseAdvanced && allowedMask != 0L) {
+                player.sendSystemMessage(
+                        Component.translatable("hypertweaks.message.unlocked_phase_only", highestMatched.phaseLabel())
+                                .withStyle(ChatFormatting.GOLD)
+                );
+                player.level().playSound(
+                        null,
+                        player.getX(),
+                        player.getY(),
+                        player.getZ(),
+                        SoundEvents.PLAYER_LEVELUP,
+                        SoundSource.PLAYERS,
+                        0.5F,
+                        1.2F
+                );
             }
         }
         return newlyUnlocked;
+    }
+
+    public static ServerConfig.ReloadResult reloadConfig(MinecraftServer server) {
+        ServerConfig.ReloadResult result = ServerConfig.reload();
+        if (result.success()) {
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                evaluateUnlocks(server, player, true);
+                refreshPlayerState(server, player, true);
+            }
+        }
+        return result;
+    }
+
+    public static void resetPlayerUnlocks(MinecraftServer server, ServerPlayer player) {
+        PlayerUnlockStore.resetPlayer(server, player);
+        refreshPlayerState(server, player, true);
+    }
+
+    public static void unlockAllForPlayer(MinecraftServer server, ServerPlayer player) {
+        UUID uuid = player.getUUID();
+        PlayerUnlockStore.clearSuppressions(uuid);
+        PlayerUnlockStore.recordPhaseReached(uuid, TweakUnlockTier.MAX_PHASE);
+        PlayerUnlockStore.grantUnlocks(uuid, TweakId.allMask());
+        refreshPlayerState(server, player, true);
+    }
+
+    public static void unlockPhaseForPlayer(MinecraftServer server, ServerPlayer player, TweakUnlockTier tier) {
+        if (!tier.requiresUnlock()) {
+            return;
+        }
+        UUID uuid = player.getUUID();
+        PlayerUnlockStore.clearSuppressions(uuid);
+        PlayerUnlockStore.recordPhaseReached(uuid, tier.phaseNumber());
+        PlayerUnlockStore.grantUnlocks(uuid, ServerConfig.getMaskUpToPhase(tier.phaseNumber()));
+        refreshPlayerState(server, player, true);
+    }
+
+    public static void unlockTweakForPlayer(MinecraftServer server, ServerPlayer player, TweakId id) {
+        PlayerUnlockStore.grantUnlocks(player.getUUID(), id.bit());
+        refreshPlayerState(server, player, true);
+    }
+
+    public static void recheckUnlocksForPlayer(MinecraftServer server, ServerPlayer player) {
+        PlayerUnlockStore.clearSuppressions(player.getUUID());
+        evaluateUnlocks(server, player, true);
+        refreshPlayerState(server, player, true);
+    }
+
+    public static long getCurrentEffectiveUnlockedMask(MinecraftServer server, ServerPlayer player) {
+        return getEffectiveUnlockedMask(server, player);
+    }
+
+    private static void refreshPlayerState(MinecraftServer server, ServerPlayer player, boolean forceSync) {
+        UUID uuid = player.getUUID();
+        PlayerTweakData data = PLAYER_DATA.computeIfAbsent(uuid, ignored -> new PlayerTweakData());
+        long allowedMask = ServerConfig.getAllowedMask(server, player);
+        long unlockedMask = getEffectiveUnlockedMask(server, player);
+        long usableMask = allowedMask & unlockedMask;
+        Long previousAllowed = LAST_ALLOWED_MASK.put(uuid, allowedMask);
+        Long previousUnlocked = LAST_UNLOCKED_MASK.put(uuid, unlockedMask);
+        if (forceSync || previousAllowed == null || previousAllowed != allowedMask
+                || previousUnlocked == null || previousUnlocked != unlockedMask) {
+            data.filterByAllowedMask(usableMask);
+            applyPersistentEffects(player, data, usableMask);
+            syncToPlayer(server, player, allowedMask, unlockedMask, data);
+        }
     }
 
     public static boolean isGodModeActive(ServerPlayer player) {
@@ -482,7 +571,9 @@ public final class ServerTweakManager {
                 allowedMask,
                 unlockedMask,
                 data.toMask(),
-                data.toValueMap()
+                data.toValueMap(),
+                ServerConfig.getTweakPhaseMap(),
+                ServerConfig.getPhaseRequirementSyncMap()
         );
         Services.PLATFORM.sendToPlayer(player, payload);
     }

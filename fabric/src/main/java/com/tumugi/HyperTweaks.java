@@ -11,9 +11,11 @@ import com.tumugi.menu.TrashCanMenu;
 import com.tumugi.menu.XpStorageMenu;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
+import com.tumugi.server.HyperTweaksCommands;
 import com.tumugi.server.ServerTweakManager;
 import java.util.Set;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -175,6 +177,7 @@ public class HyperTweaks implements ModInitializer {
 
         ServerLifecycleEvents.SERVER_STARTING.register(ServerTweakManager::onServerStarting);
         ServerLifecycleEvents.SERVER_STOPPING.register(ServerTweakManager::onServerStopping);
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> HyperTweaksCommands.register(dispatcher));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerTweakManager.onPlayerJoin(server, handler.getPlayer()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ServerTweakManager.onPlayerLeave(handler.getPlayer()));
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {

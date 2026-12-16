@@ -8,18 +8,21 @@
 実装順のロードマップ（`1.0.0+26.4` 正式リリースに向けた作業リスト）
 
 ### 1. Phase 制の拡張・データ駆動化（土台）
-- [ ] **Phase 4・Phase 5 の追加**:
+- [x] **Phase 4・Phase 5 の追加**:
   - Phase 4: ネザライトインゴット獲得 **または** エンダードラゴン討伐＆帰還
   - Phase 5: エリトラ獲得（進捗「空はどこまでも高く」）
-- [ ] **既存機能の解放 Phase を見直し**:
+- [x] **既存機能の解放 Phase を見直し**:
+  - X-Ray (`xray`): 初期解放 → Phase 1
   - サバイバル飛行 (`flight`): Phase 1 → Phase 2
   - 高速採掘 (`fast_break`): Phase 1 → Phase 2
   - 攻撃速度ブースト (`attack_speed`): Phase 2 → Phase 3
   - 無敵モード (`god_mode`): Phase 3 → Phase 4
-- [ ] **サーバー側での Phase カスタマイズ対応**:
+- [x] **サーバー側での Phase カスタマイズ対応**:
   - `hypertweaks-server.json` から各機能の割り当て Phase および Phase 解放条件を編集可能にする（0.9.0 設定ファイルからの後方互換を維持）。
-- [ ] **管理コマンドの追加**:
+- [x] **管理コマンドの追加**:
   - OP 向けの設定リロード（`/hypertweaks reload`）や解放状態の確認・リセットコマンドを実装。
+- [ ] **サバイバル飛行の調整**:
+  - クリエイティブモード中に ON にすることで、クリエイティブ飛行のスピードも変更できるようにする
 
 ### 2. 新規機能の実装
 - [ ] **精錬速度ブースト**（Phase 2）: 自分の周囲にあるかまど・溶鉱炉・燻製器の精錬速度を強化。
@@ -48,6 +51,32 @@
 
 ### 5. `1.0.0` リリース後
 - [ ] **Minecraft 1.21.1 への対応**（Fabric / NeoForge）。
+
+## [0.9.1+26.4] - 2026-12-16 (Beta)
+
+### Added
+- **Phase 4・Phase 5 を追加**:
+  - **Phase 4**: ネザライトインゴット獲得、またはエンダードラゴン討伐＆エンドポータル帰還（`seenCredits`）で到達。
+  - **Phase 5**: エリトラ獲得（または進捗 `minecraft:end/elytra`「空はどこまでも高く」）で到達。
+- **サーバー側での Phase データ駆動カスタマイズ (`hypertweaks-server.json`)**:
+  - `tweakPhases`（各機能の割り当て Phase `0`〜`5`）および `phaseConditions`（各 Phase の対象アイテム・アイテムタグ・進捗・エンド帰還判定・カスタム表示文）を追加。0.9.0 以前の設定ファイルを読み込んだ場合はデフォルト値を自動補完して後方互換を維持し、変更内容はクライアントへリアルタイム同期されます。
+- **OP 向け管理コマンド (`/hypertweaks`)**:
+  - `/hypertweaks reload`: `hypertweaks-server.json` を再読み込みしてオンライン中の全プレイヤーへ即時同期。
+  - `/hypertweaks status [<player>]`: 対象プレイヤーの権限状態・到達済み最高 Phase・解放済み／未解放機能の一覧を表示。
+  - `/hypertweaks reset <targets>`: 対象プレイヤーの解放状態をリセット（既存の達成済み進捗／エンド帰還で即座に再解放されないよう抑制記録し、インベントリ所有分や再達成分には反応）。
+  - `/hypertweaks unlock <targets> <all|phase <1..5>|tweak <id>|recheck>`: 全解放、指定 Phase まで解放、個別機能解放、条件の再判定を実行。
+- **MOD リストからの設定画面連携**:
+  - NeoForge 標準の Mods 画面の「設定」ボタン、および Fabric の **Mod Menu**（任意導入・未導入時もそのまま動作）の設定ボタンから Hyper Tweaks の設定 GUI を開けるように対応。
+
+### Changed
+- **一部既存機能のデフォルト解放 Phase を見直し**:
+  - X-Ray (`xray`): 初期解放 → **Phase 1**
+  - サバイバル飛行 (`flight`): Phase 1 → **Phase 2**
+  - 高速採掘 (`fast_break`): Phase 1 → **Phase 2**
+  - 攻撃速度ブースト (`attack_speed`): Phase 2 → **Phase 3**
+  - 無敵モード (`god_mode`): Phase 3 → **Phase 4**
+- **採掘時自動精錬 (`auto_smelt`) の対象を鉱石 4 種に限定**:
+  - 対象を「銅鉱石・鉄鉱石・金鉱石（深層岩バリアントを含む）・古代の残骸」に固定化し、幸運や複数ドロップを含むドロップ数すべてを精錬する仕様に変更。
 
 ## [0.9.0+26.4] - 2026-12-16 (Beta)
 

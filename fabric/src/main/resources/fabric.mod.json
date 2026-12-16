@@ -21,6 +21,9 @@
         ],
         "client": [
             "com.tumugi.HyperTweaksClient"
+        ],
+        "modmenu": [
+            "com.tumugi.compat.ModMenuIntegration"
         ]
     },
     "mixins": [

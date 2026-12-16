@@ -20,6 +20,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -48,7 +49,8 @@ public class MixinBlockDrops {
     ) {
         if (!(level instanceof ServerLevel serverLevel)
                 || !(entity instanceof ServerPlayer sp)
-                || !ServerTweakManager.isAutoSmeltActive(sp)) {
+                || !ServerTweakManager.isAutoSmeltActive(sp)
+                || !isAutoSmeltTarget(state)) {
             return;
         }
 
@@ -60,8 +62,11 @@ public class MixinBlockDrops {
         }
 
         List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, blockEntity, entity, tool);
-        float totalXp = 0.0F;
+        if (drops.isEmpty()) {
+            return;
+        }
 
+        float totalXp = 0.0F;
         for (ItemStack drop : drops) {
             if (drop.isEmpty()) {
                 continue;
@@ -73,13 +78,8 @@ public class MixinBlockDrops {
                 SmeltingRecipe recipe = recipeOpt.get().value();
                 ItemStack smelted = recipe.assemble(input);
                 if (!smelted.isEmpty()) {
-                    int remaining = smelted.getCount() * drop.getCount();
-                    int maxStack = Math.max(1, smelted.getMaxStackSize());
-                    while (remaining > 0) {
-                        int count = Math.min(remaining, maxStack);
-                        Block.popResource(serverLevel, pos, smelted.copyWithCount(count));
-                        remaining -= count;
-                    }
+                    int totalCount = smelted.getCount() * drop.getCount();
+                    popSplit(serverLevel, pos, smelted, totalCount);
                     totalXp += recipe.experience() * drop.getCount();
                     continue;
                 }
@@ -99,5 +99,25 @@ public class MixinBlockDrops {
 
         state.spawnAfterBreak(serverLevel, pos, tool, true, entity);
         ci.cancel();
+    }
+
+    private static boolean isAutoSmeltTarget(BlockState state) {
+        return state.is(Blocks.COPPER_ORE)
+                || state.is(Blocks.DEEPSLATE_COPPER_ORE)
+                || state.is(Blocks.IRON_ORE)
+                || state.is(Blocks.DEEPSLATE_IRON_ORE)
+                || state.is(Blocks.GOLD_ORE)
+                || state.is(Blocks.DEEPSLATE_GOLD_ORE)
+                || state.is(Blocks.ANCIENT_DEBRIS);
+    }
+
+    private static void popSplit(ServerLevel level, BlockPos pos, ItemStack template, int totalCount) {
+        int remaining = totalCount;
+        int maxStack = Math.max(1, template.getMaxStackSize());
+        while (remaining > 0) {
+            int count = Math.min(remaining, maxStack);
+            Block.popResource(level, pos, template.copyWithCount(count));
+            remaining -= count;
+        }
     }
 }

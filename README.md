@@ -49,7 +49,7 @@ Minecraft **26.4** の **Fabric** および **NeoForge** の両方に対応し�
 | **一括破壊: 全ブロック対象** | `vein_mine_all` | ON にすると鉱石・原木以外の任意の同種ブロックも一括破壊対象にします | なし |
 | **範囲破壊** | `area_mine` | 掘った面を中心に周囲の平面をまとめて破壊します | 範囲 (`3x3` / `5x5` / `7x7`) |
 | **右クリック収穫＆再植え付け** | `right_click_harvest` | 成熟した作物を右クリックで収穫し、自動で植え直します（初期解放） | なし |
-| **採掘時自動精錬** | `auto_smelt` | 採掘したブロックのドロップを自動で精錬し経験値も生成します（シルクタッチ優先） | なし |
+| **採掘時自動精錬** | `auto_smelt` | 銅・鉄・金鉱石（深層岩含む）と古代の残骸のドロップをすべて自動精錬し経験値も生成します（シルクタッチ優先） | なし |
 | **ブロック自動補充** | `auto_refill` | ブロック設置で手元を使い切った際、インベントリから自動補充します（オフハンド対応） | なし |
 
 ### 専用ブロック
@@ -76,19 +76,21 @@ Minecraft **26.4** の **Fabric** および **NeoForge** の両方に対応し�
 
 サバイバルモードではバランス調整のため、一部の強力な機能は初期状態で「未解放（OFF）」となっており、ワールド内で該当アイテム（または進捗）を取得するとそのワールドで恒久的に解放され、以降はいつでも ON/OFF できるようになります（クリエイティブモードでは最初からすべて解放されます）。
 
-| 解放 Phase | 条件（アイテムまたは進捗） | 解放される機能 |
+| 解放 Phase | デフォルト条件（アイテムまたは進捗など） | デフォルトで解放される機能 |
 | :--- | :--- | :--- |
-| **Phase 1** | 丸石・石を入手（または進捗「石器時代」） | サバイバル飛行 (`flight`)、移動速度ブースト (`speed_boost`)、高速採掘 (`fast_break`)、ブロック自動補充 (`auto_refill`) |
-| **Phase 2** | 鉄インゴットを入手（または進捗「金属を手に入れる」） | 落下ダメージ無効 (`no_fall`)、空腹なし (`no_hunger`)、攻撃力増加 (`attack_damage`)、攻撃速度ブースト (`attack_speed`)、採掘時自動精錬 (`auto_smelt`) |
-| **Phase 3** | ダイヤモンドを入手（または進捗「ダイヤモンド！」） | 無敵モード (`god_mode`)、経験値ブースト (`xp_boost`)、ドロップ増加 (`drop_boost`)、モブステルス (`mob_stealth`) |
+| **Phase 1** | 丸石・石を入手（または進捗「石器時代」） | 移動速度ブースト (`speed_boost`)、X-Ray (`xray`)、ブロック自動補充 (`auto_refill`) |
+| **Phase 2** | 鉄インゴットを入手（または進捗「金属を手に入れる」） | サバイバル飛行 (`flight`)、落下ダメージ無効 (`no_fall`)、空腹なし (`no_hunger`)、高速採掘 (`fast_break`)、攻撃力増加 (`attack_damage`)、採掘時自動精錬 (`auto_smelt`) |
+| **Phase 3** | ダイヤモンドを入手（または進捗「ダイヤモンド！」） | 攻撃速度ブースト (`attack_speed`)、経験値ブースト (`xp_boost`)、ドロップ増加 (`drop_boost`)、モブステルス (`mob_stealth`) |
+| **Phase 4** | ネザライトインゴットを入手 **または** エンドラ討伐＆帰還 | 無敵モード (`god_mode`) |
+| **Phase 5** | エリトラを入手（または進捗「空はどこまでも高く」） | 今後追加される最終段階向け機能の受け皿（サーバー設定で任意機能の割り当ても可） |
 
-上位の Phase を達成すると、下位の Phase（例: Phase 3 達成時は Phase 1・Phase 2 を含む）も一括で解放されます。解放状態はワールドごとに `<world>/data/hypertweaks-unlocks.json` へ保存されます。サーバー設定 `requireUnlockInSurvival` を `false` にすると条件なしで解放できます。
+上位の Phase を達成すると、下位の Phase（例: Phase 4 達成時は Phase 1〜3 を含む）も一括で解放されます。解放状態および到達済み Phase はワールドごとに `<world>/data/hypertweaks-unlocks.json` へ保存されます。サーバー設定 `requireUnlockInSurvival` を `false` にすると条件なしで解放できます。また、`hypertweaks-server.json` の `tweakPhases` と `phaseConditions` から各機能の割り当て Phase や条件をサーバーごとにカスタマイズ可能です。
 
 ---
 
 ## 操作方法
 
-- **専用設定画面を開く**: デフォルト **`H`** キー（ゲーム内の「操作設定」→「Hyper Tweaks」から変更可能）
+- **専用設定画面を開く**: デフォルト **`H`** キー（ゲーム内の「操作設定」→「Hyper Tweaks」から変更可能）、または NeoForge の「Mods」画面／Fabric の「Mod Menu」（任意導入）の設定ボタンから開けます。
 - **個別トグルキー**: 各機能それぞれにトグル用キーバインドが用意されています（デフォルト未割り当て）。キーで切り替えるとアクションバーに状態が表示されます。
 - **すべて OFF**: GUI 下部のボタンから有効中の機能を一括で OFF にできます。
 - **参加時に自動復元**: 前回の設定をワールド／許可サーバー参加時に自動で復元するかどうかを GUI 下部から切り替えられます。
@@ -113,9 +115,23 @@ Hyper Tweaks はサーバー同意・権限管理を前提とした設計にな�
   "allowCurseDisenchantInSurvival": false,
   "requiredPermissionLevel": 2,
   "allowedPlayers": [],
-  "disabledTweaks": []
+  "disabledTweaks": [],
+  "tweakPhases": {
+    "flight": 2,
+    "god_mode": 4
+  },
+  "phaseConditions": {
+    "phase_1": {
+      "items": ["minecraft:stone"],
+      "itemTags": ["minecraft:stone_tool_materials", "minecraft:stone_crafting_materials"],
+      "advancements": ["minecraft:story/mine_stone"],
+      "requireEndReturn": false,
+      "description": ""
+    }
+  }
 }
 ```
+（※実際には全機能分の `tweakPhases` と `phase_1`〜`phase_5` の `phaseConditions` が自動生成されます。0.9.0 の設定ファイルを読み込んだ場合も不足分を自動補完して後方互換を維持します。）
 
 - `allowSingleplayerOwner`: シングルプレイのワールドオーナーに無条件で許可するか（デフォルト: `true`）。`false` にするとシングルプレイでも権限レベル判定に従います。
 - `requireUnlockInSurvival`: サバイバルモードで対象機能の段階的解放条件を必須にするか（デフォルト: `true`）。`false` にすると最初から全機能が解放されます。
@@ -123,6 +139,17 @@ Hyper Tweaks はサーバー同意・権限管理を前提とした設計にな�
 - `requiredPermissionLevel`: 使用に必要な OP 権限レベル（`0` 〜 `4`、デフォルト: `2`）。`0` にするとサーバー内の全員が使用可能になります。
 - `allowedPlayers`: OP 権限がなくても使用を許可するプレイヤーの UUID またはプレイヤー名（MCID）のリスト。
 - `disabledTweaks`: サーバー全体で個別禁止したい機能の ID リスト（例: `["god_mode", "flight"]`）。
+- `tweakPhases`: 各機能 ID に割り当てる解放 Phase（`0` = 初期解放、`1` 〜 `5` = Phase 1〜5）。
+- `phaseConditions`: `phase_1` 〜 `phase_5` の解放条件（所持アイテム `items`、アイテムタグ `itemTags`、進捗 `advancements`、エンドラ討伐＆帰還判定 `requireEndReturn`、GUI 表示用の任意テキスト `description`）。
+
+### 管理コマンド (OP 権限レベル 2 以上)
+- `/hypertweaks reload`: `config/hypertweaks-server.json` を再読み込みし、オンライン中の全プレイヤーへ即時同期します。
+- `/hypertweaks status [<player>]`: 指定プレイヤー（省略時は自分）の権限・到達済み Phase・解放済み／未解放機能を確認します。
+- `/hypertweaks reset <targets>`: 対象プレイヤーの解放状態をリセットします。
+- `/hypertweaks unlock <targets> all`: 対象プレイヤーの全機能・全 Phase を解放します。
+- `/hypertweaks unlock <targets> phase <1..5>`: 対象プレイヤーの指定 Phase までを一括解放します。
+- `/hypertweaks unlock <targets> tweak <tweak_id>`: 対象プレイヤーの指定機能のみを個別解放します。
+- `/hypertweaks unlock <targets> recheck`: 対象プレイヤーの解放条件を現在の進捗・インベントリから再判定します。
 
 ### クライアント設定 (`config/hypertweaks-client.json`)
 GUI やキーバインドで変更した各機能の ON/OFF 状態、スライダーの数値、`autoRestoreOnJoin` の設定、および X-Ray で表示するブロック ID リスト（`xrayBlocks`）が保存されます。

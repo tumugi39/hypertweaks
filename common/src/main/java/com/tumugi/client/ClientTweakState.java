@@ -6,10 +6,18 @@ import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.platform.Services;
 import com.tumugi.tweak.PlayerTweakData;
 import com.tumugi.tweak.TweakId;
+import com.tumugi.tweak.TweakUnlockTier;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 
 public final class ClientTweakState {
 
@@ -21,6 +29,9 @@ public final class ClientTweakState {
     private static boolean restoredThisSession = false;
     private static volatile long effectiveMask = 0L;
     private static final PlayerTweakData ACTIVE_DATA = new PlayerTweakData();
+    private static final Map<TweakId, TweakUnlockTier> SYNCED_TWEAK_TIERS = new EnumMap<>(TweakId.class);
+    private static final Map<TweakUnlockTier, HyperTweaksPayloads.PhaseRequirementInfo> SYNCED_PHASE_REQUIREMENTS =
+            new EnumMap<>(TweakUnlockTier.class);
 
     private ClientTweakState() {
     }
@@ -47,6 +58,66 @@ public final class ClientTweakState {
 
     public static boolean isUsable(TweakId id) {
         return isAllowed(id) && isUnlocked(id);
+    }
+
+    public static TweakUnlockTier getEffectiveTier(TweakId id) {
+        TweakUnlockTier synced = SYNCED_TWEAK_TIERS.get(id);
+        return synced != null ? synced : id.defaultUnlockTier();
+    }
+
+    public static boolean requiresUnlock(TweakId id) {
+        return getEffectiveTier(id).requiresUnlock();
+    }
+
+    public static Component getRequirementText(TweakUnlockTier tier) {
+        if (!tier.requiresUnlock()) {
+            return Component.empty();
+        }
+        HyperTweaksPayloads.PhaseRequirementInfo info = SYNCED_PHASE_REQUIREMENTS.get(tier);
+        if (info == null) {
+            return tier.requirementText();
+        }
+        if (info.customDescription() != null && !info.customDescription().isBlank()) {
+            return Component.literal(info.customDescription());
+        }
+        if (info.isDefault()) {
+            return tier.requirementText();
+        }
+        List<Component> parts = new ArrayList<>();
+        for (String itemStr : info.items()) {
+            Identifier itemId = Identifier.tryParse(itemStr);
+            if (itemId != null) {
+                var itemOpt = BuiltInRegistries.ITEM.getOptional(itemId);
+                if (itemOpt.isPresent()) {
+                    var item = itemOpt.get();
+                    parts.add(item.getName(item.getDefaultInstance()));
+                    continue;
+                }
+            }
+            parts.add(Component.literal(itemStr));
+        }
+        for (String tagStr : info.itemTags()) {
+            String normalized = tagStr.startsWith("#") ? tagStr : "#" + tagStr;
+            parts.add(Component.literal(normalized));
+        }
+        for (String advStr : info.advancements()) {
+            parts.add(Component.literal(advStr));
+        }
+        if (info.requireEndReturn()) {
+            parts.add(Component.translatable("hypertweaks.unlock.condition.end_return"));
+        }
+        if (parts.isEmpty()) {
+            return Component.translatable("hypertweaks.unlock.custom_admin", tier.phaseLabel());
+        }
+        MutableComponent joined = Component.empty();
+        Component separator = Component.translatable("hypertweaks.unlock.condition.separator");
+        for (int i = 0; i < parts.size(); i++) {
+            if (i > 0) {
+                joined.append(separator);
+            }
+            joined.append(parts.get(i));
+        }
+        return Component.translatable("hypertweaks.unlock.custom", tier.phaseLabel(), joined);
     }
 
     public static boolean isEffectivelyEnabled(TweakId id) {
@@ -76,6 +147,26 @@ public final class ClientTweakState {
         long usableMask = allowedMask & unlockedMask;
         ACTIVE_DATA.applyMask(payload.activeMask() & usableMask);
         ACTIVE_DATA.applyValueMap(payload.values());
+
+        SYNCED_TWEAK_TIERS.clear();
+        if (payload.tweakPhases() != null) {
+            for (TweakId id : TweakId.values()) {
+                Integer phase = payload.tweakPhases().get(id.id());
+                if (phase != null) {
+                    SYNCED_TWEAK_TIERS.put(id, TweakUnlockTier.byPhaseNumberClamped(phase));
+                }
+            }
+        }
+        SYNCED_PHASE_REQUIREMENTS.clear();
+        if (payload.phaseRequirements() != null) {
+            for (Map.Entry<Integer, HyperTweaksPayloads.PhaseRequirementInfo> entry : payload.phaseRequirements().entrySet()) {
+                TweakUnlockTier tier = TweakUnlockTier.byPhaseNumber(entry.getKey());
+                if (tier.requiresUnlock()) {
+                    SYNCED_PHASE_REQUIREMENTS.put(tier, entry.getValue());
+                }
+            }
+        }
+
         updateEffectiveMask();
 
         if (firstHandshake && serverAllowed && ClientConfig.isAutoRestoreOnJoin() && !restoredThisSession) {
@@ -106,6 +197,8 @@ public final class ClientTweakState {
         unlockedMask = 0L;
         restoredThisSession = false;
         ACTIVE_DATA.clearEnabled();
+        SYNCED_TWEAK_TIERS.clear();
+        SYNCED_PHASE_REQUIREMENTS.clear();
         updateEffectiveMask();
         XRayHighlightRenderer.invalidateCache();
         reloadChunksIfXRayChanged(xrayBefore);
@@ -137,7 +230,7 @@ public final class ClientTweakState {
                 player.sendOverlayMessage(Component.translatable(
                         "hypertweaks.message.locked_not_unlocked",
                         id.displayName(),
-                        id.unlockTier().requirementText()
+                        getRequirementText(getEffectiveTier(id))
                 ).withStyle(ChatFormatting.GOLD));
             }
             return;

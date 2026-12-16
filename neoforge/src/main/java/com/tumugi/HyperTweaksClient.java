@@ -3,6 +3,7 @@ package com.tumugi;
 import com.tumugi.client.ClientTweakState;
 import com.tumugi.client.HyperTweaksKeyMappings;
 import com.tumugi.client.gui.DisenchantingTableScreen;
+import com.tumugi.client.gui.HyperTweaksScreen;
 import com.tumugi.client.gui.ItemDuplicatorScreen;
 import com.tumugi.client.gui.TrashCanScreen;
 import com.tumugi.client.gui.XpStorageScreen;
@@ -20,10 +21,12 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -32,8 +35,13 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 @Mod(value = Constants.MOD_ID, dist = Dist.CLIENT)
 public class HyperTweaksClient {
 
-    public HyperTweaksClient(IEventBus eventBus) {
+    public HyperTweaksClient(IEventBus eventBus, ModContainer modContainer) {
         ClientConfig.load();
+
+        modContainer.registerExtensionPoint(
+                IConfigScreenFactory.class,
+                (IConfigScreenFactory) (container, modListScreen) -> new HyperTweaksScreen(modListScreen)
+        );
 
         CommonClass.setClientPacketSender(payload -> {
             ClientPacketListener connection = Minecraft.getInstance().getConnection();

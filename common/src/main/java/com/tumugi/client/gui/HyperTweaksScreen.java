@@ -15,6 +15,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import org.jspecify.annotations.Nullable;
 
 public final class HyperTweaksScreen extends Screen {
 
@@ -26,6 +27,7 @@ public final class HyperTweaksScreen extends Screen {
     private static final int TAB_ROW_HEIGHT = 26;
     private static final int FOOTER_HEIGHT = 32;
 
+    private final @Nullable Screen parent;
     private TweakCategory selectedCategory = TweakCategory.ALL;
     private double scrollOffset = 0.0;
 
@@ -41,7 +43,12 @@ public final class HyperTweaksScreen extends Screen {
     private final List<TweakCard> cards = new ArrayList<>();
 
     public HyperTweaksScreen() {
+        this(null);
+    }
+
+    public HyperTweaksScreen(@Nullable Screen parent) {
         super(Component.translatable("hypertweaks.gui.title"));
+        this.parent = parent;
     }
 
     @Override
@@ -139,7 +146,7 @@ public final class HyperTweaksScreen extends Screen {
             boolean allowed = ClientTweakState.isAllowed(id);
             boolean unlocked = ClientTweakState.isUnlocked(id);
             boolean usable = allowed && unlocked;
-            boolean lockedByProgression = allowed && !unlocked && id.requiresUnlock();
+            boolean lockedByProgression = allowed && !unlocked && ClientTweakState.requiresUnlock(id);
             boolean enabled = ClientTweakState.isEffectivelyEnabled(id);
 
             Component toggleLabel;
@@ -185,8 +192,13 @@ public final class HyperTweaksScreen extends Screen {
                 controlsLeft = Math.min(controlsLeft, extraX);
                 extraButton = Button.builder(
                         Component.translatable("hypertweaks.gui.xray_targets"),
-                        btn -> this.minecraft.gui.setScreen(new XRayConfigScreen(this))
+                        btn -> {
+                            if (ClientTweakState.isUsable(TweakId.XRAY)) {
+                                this.minecraft.gui.setScreen(new XRayConfigScreen(this));
+                            }
+                        }
                 ).bounds(extraX, 0, extraButtonWidth, 20).build();
+                extraButton.active = usable;
                 this.addWidget(extraButton);
             }
 
@@ -194,7 +206,10 @@ public final class HyperTweaksScreen extends Screen {
             List<FormattedCharSequence> descLines = this.font.split(id.description(), textMaxWidth);
             List<FormattedCharSequence> unlockLines = lockedByProgression
                     ? this.font.split(
-                            Component.translatable("hypertweaks.gui.unlock_requirement", id.unlockTier().requirementText()),
+                            Component.translatable(
+                                    "hypertweaks.gui.unlock_requirement",
+                                    ClientTweakState.getRequirementText(ClientTweakState.getEffectiveTier(id))
+                            ),
                             textMaxWidth
                     )
                     : List.of();
@@ -260,7 +275,7 @@ public final class HyperTweaksScreen extends Screen {
             if (card.extraButton() != null) {
                 card.extraButton().setY(widgetY);
                 card.extraButton().setVisible(widgetVisible);
-                card.extraButton().active = widgetVisible;
+                card.extraButton().active = widgetVisible && usable;
             }
             y += card.height() + CARD_GAP;
         }
@@ -318,11 +333,12 @@ public final class HyperTweaksScreen extends Screen {
         graphics.text(this.font, this.title, this.panelLeft + 12, this.panelTop + 13, 0xFFF2F5FF);
 
         // Connection / permission status badge
+        boolean inWorld = this.minecraft != null && this.minecraft.level != null;
         Component statusText = getStatusBadge();
         int statusWidth = this.font.width(statusText);
         int badgeX = this.panelLeft + this.panelWidth - statusWidth - 18;
-        int badgeColor = ClientTweakState.isServerAllowed() ? 0xFF173A2B : 0xFF3E1C22;
-        int badgeOutline = ClientTweakState.isServerAllowed() ? 0xFF2ECC71 : 0xFFE74C3C;
+        int badgeColor = !inWorld ? 0xFF232838 : (ClientTweakState.isServerAllowed() ? 0xFF173A2B : 0xFF3E1C22);
+        int badgeOutline = !inWorld ? 0xFF6B7894 : (ClientTweakState.isServerAllowed() ? 0xFF2ECC71 : 0xFFE74C3C);
         graphics.fill(badgeX - 6, this.panelTop + 9, this.panelLeft + this.panelWidth - 10, this.panelTop + 26, badgeColor);
         graphics.outline(badgeX - 6, this.panelTop + 9, statusWidth + 14, 17, badgeOutline);
         graphics.text(this.font, statusText, badgeX, this.panelTop + 13, 0xFFFFFFFF);
@@ -340,7 +356,7 @@ public final class HyperTweaksScreen extends Screen {
             if (y + cardHeight >= this.listTop && y <= this.listBottom) {
                 boolean allowed = ClientTweakState.isAllowed(card.id());
                 boolean unlocked = ClientTweakState.isUnlocked(card.id());
-                boolean lockedByProgression = allowed && !unlocked && card.id().requiresUnlock();
+                boolean lockedByProgression = allowed && !unlocked && ClientTweakState.requiresUnlock(card.id());
                 boolean enabled = ClientTweakState.isEffectivelyEnabled(card.id());
                 int bgColor = enabled ? 0xFF182834 : 0xFF181C29;
                 int borderColor = enabled ? 0xFF34A8C7 : (lockedByProgression ? 0xFF5A4626 : (allowed ? 0xFF2A3145 : 0xFF232633));
@@ -397,6 +413,9 @@ public final class HyperTweaksScreen extends Screen {
     }
 
     private Component getStatusBadge() {
+        if (this.minecraft == null || this.minecraft.level == null) {
+            return Component.translatable("hypertweaks.status.title_screen").withStyle(ChatFormatting.GRAY);
+        }
         if (!ClientTweakState.hasHandshake()) {
             return Component.translatable("hypertweaks.status.no_server").withStyle(ChatFormatting.RED);
         }
@@ -411,12 +430,12 @@ public final class HyperTweaksScreen extends Screen {
 
     @Override
     public boolean isPauseScreen() {
-        return false;
+        return this.parent != null && this.parent.isPauseScreen();
     }
 
     @Override
     public void onClose() {
-        this.minecraft.gui.setScreen(null);
+        this.minecraft.gui.setScreen(this.parent);
     }
 
     private record TweakCard(

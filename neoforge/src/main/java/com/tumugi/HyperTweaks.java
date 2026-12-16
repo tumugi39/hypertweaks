@@ -11,6 +11,7 @@ import com.tumugi.menu.TrashCanMenu;
 import com.tumugi.menu.XpStorageMenu;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
+import com.tumugi.server.HyperTweaksCommands;
 import com.tumugi.server.ServerTweakManager;
 import java.util.Set;
 import net.minecraft.core.registries.Registries;
@@ -25,6 +26,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -61,6 +63,7 @@ public class HyperTweaks {
             }
         });
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, event -> ServerTweakManager.onServerTick(event.getServer()));
+        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event -> HyperTweaksCommands.register(event.getDispatcher()));
     }
 
     private void onRegister(RegisterEvent event) {
@@ -155,7 +158,7 @@ public class HyperTweaks {
     }
 
     private void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("4").optional();
+        PayloadRegistrar registrar = event.registrar("5").optional();
         registrar.playToClient(
                 HyperTweaksPayloads.S2CPermissionSyncPayload.TYPE,
                 HyperTweaksPayloads.S2CPermissionSyncPayload.STREAM_CODEC

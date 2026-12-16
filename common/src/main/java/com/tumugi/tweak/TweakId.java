@@ -13,7 +13,7 @@ public enum TweakId {
     FLIGHT(
             "flight",
             TweakCategory.MOVEMENT,
-            TweakUnlockTier.PHASE_1,
+            TweakUnlockTier.PHASE_2,
             true,
             0.05,
             0.05,
@@ -68,7 +68,7 @@ public enum TweakId {
     ATTACK_SPEED(
             "attack_speed",
             TweakCategory.COMBAT,
-            TweakUnlockTier.PHASE_2,
+            TweakUnlockTier.PHASE_3,
             true,
             2.0,
             1.5,
@@ -112,7 +112,7 @@ public enum TweakId {
     GOD_MODE(
             "god_mode",
             TweakCategory.PLAYER,
-            TweakUnlockTier.PHASE_3,
+            TweakUnlockTier.PHASE_4,
             false,
             0.0,
             0.0,
@@ -156,7 +156,7 @@ public enum TweakId {
     XRAY(
             "xray",
             TweakCategory.PLAYER,
-            TweakUnlockTier.NONE,
+            TweakUnlockTier.PHASE_1,
             false,
             0.0,
             0.0,
@@ -189,7 +189,7 @@ public enum TweakId {
     FAST_BREAK(
             "fast_break",
             TweakCategory.UTILITY,
-            TweakUnlockTier.PHASE_1,
+            TweakUnlockTier.PHASE_2,
             true,
             3.0,
             1.5,
@@ -326,6 +326,10 @@ public enum TweakId {
     }
 
     public TweakUnlockTier unlockTier() {
+        return this.unlockTier;
+    }
+
+    public TweakUnlockTier defaultUnlockTier() {
         return this.unlockTier;
     }
 

@@ -3,30 +3,48 @@ package com.tumugi.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.tumugi.Constants;
+import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.platform.Services;
+import com.tumugi.server.PlayerUnlockStore;
 import com.tumugi.tweak.TweakId;
+import com.tumugi.tweak.TweakUnlockTier;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import org.jspecify.annotations.Nullable;
 
 public final class ServerConfig {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final String FILE_NAME = Constants.MOD_ID + "-server.json";
 
-    private static Data data = new Data();
+    private static volatile Data data = createDefaultData();
 
     private ServerConfig() {
+    }
+
+    private static Data createDefaultData() {
+        Data defaults = new Data();
+        defaults.sanitize();
+        return defaults;
     }
 
     public static void load() {
@@ -36,16 +54,47 @@ public final class ServerConfig {
                 String json = Files.readString(path, StandardCharsets.UTF_8);
                 Data loaded = GSON.fromJson(json, Data.class);
                 if (loaded != null) {
-                    loaded.sanitize();
+                    boolean migrated = loaded.sanitize();
                     data = loaded;
+                    if (migrated) {
+                        save();
+                    }
                     return;
                 }
             } catch (Exception e) {
                 Constants.LOG.error("Failed to load server config from {}, using defaults", path, e);
+                data = createDefaultData();
+                return;
             }
         }
-        data = new Data();
+        data = createDefaultData();
         save();
+    }
+
+    public static ReloadResult reload() {
+        Path path = Services.PLATFORM.getConfigDir().resolve(FILE_NAME);
+        if (!Files.exists(path)) {
+            data = createDefaultData();
+            save();
+            return new ReloadResult(true, null);
+        }
+        try {
+            String json = Files.readString(path, StandardCharsets.UTF_8);
+            Data loaded = GSON.fromJson(json, Data.class);
+            if (loaded == null) {
+                return new ReloadResult(false, "Config file is empty or invalid JSON");
+            }
+            boolean migrated = loaded.sanitize();
+            data = loaded;
+            if (migrated) {
+                save();
+            }
+            return new ReloadResult(true, null);
+        } catch (Exception e) {
+            Constants.LOG.error("Failed to reload server config from {}", path, e);
+            String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            return new ReloadResult(false, msg);
+        }
     }
 
     public static void save() {
@@ -59,20 +108,21 @@ public final class ServerConfig {
     }
 
     public static boolean canUseTweaks(MinecraftServer server, ServerPlayer player) {
-        if (server.isSingleplayer() && data.allowSingleplayerOwner && server.isSingleplayerOwner(player.nameAndId())) {
+        Data current = data;
+        if (server.isSingleplayer() && current.allowSingleplayerOwner && server.isSingleplayerOwner(player.nameAndId())) {
             return true;
         }
-        if (data.requiredPermissionLevel <= 0) {
+        if (current.requiredPermissionLevel <= 0) {
             return true;
         }
-        int clampedLevel = Math.max(0, Math.min(4, data.requiredPermissionLevel));
+        int clampedLevel = Math.max(0, Math.min(4, current.requiredPermissionLevel));
         Permission required = new Permission.HasCommandLevel(PermissionLevel.byId(clampedLevel));
         if (player.permissions().hasPermission(required)) {
             return true;
         }
         String uuid = player.getStringUUID();
         String name = player.getScoreboardName();
-        for (String allowed : data.allowedPlayers) {
+        for (String allowed : current.allowedPlayers) {
             if (allowed != null && (allowed.equalsIgnoreCase(uuid) || allowed.equalsIgnoreCase(name))) {
                 return true;
             }
@@ -100,12 +150,7 @@ public final class ServerConfig {
     }
 
     public static boolean isItemDuplicatorDisabled() {
-        for (String entry : data.disabledTweaks) {
-            if (entry != null && entry.equalsIgnoreCase("item_duplicator")) {
-                return true;
-            }
-        }
-        return false;
+        return isFeatureDisabled("item_duplicator");
     }
 
     public static boolean canUseItemDuplicator(MinecraftServer server, ServerPlayer player) {
@@ -113,12 +158,7 @@ public final class ServerConfig {
     }
 
     public static boolean isTrashCanDisabled() {
-        for (String entry : data.disabledTweaks) {
-            if (entry != null && entry.equalsIgnoreCase("trash_can")) {
-                return true;
-            }
-        }
-        return false;
+        return isFeatureDisabled("trash_can");
     }
 
     public static boolean canUseTrashCan(MinecraftServer server, ServerPlayer player) {
@@ -126,12 +166,7 @@ public final class ServerConfig {
     }
 
     public static boolean isDisenchantingTableDisabled() {
-        for (String entry : data.disabledTweaks) {
-            if (entry != null && entry.equalsIgnoreCase("disenchanting_table")) {
-                return true;
-            }
-        }
-        return false;
+        return isFeatureDisabled("disenchanting_table");
     }
 
     public static boolean canUseDisenchantingTable(MinecraftServer server, ServerPlayer player) {
@@ -139,16 +174,20 @@ public final class ServerConfig {
     }
 
     public static boolean isXpStorageDisabled() {
-        for (String entry : data.disabledTweaks) {
-            if (entry != null && entry.equalsIgnoreCase("xp_storage")) {
-                return true;
-            }
-        }
-        return false;
+        return isFeatureDisabled("xp_storage");
     }
 
     public static boolean canUseXpStorage(MinecraftServer server, ServerPlayer player) {
         return canUseTweaks(server, player) && !isXpStorageDisabled();
+    }
+
+    private static boolean isFeatureDisabled(String featureId) {
+        for (String entry : data.disabledTweaks) {
+            if (entry != null && entry.equalsIgnoreCase(featureId)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static boolean isRequireUnlockInSurvival() {
@@ -159,6 +198,279 @@ public final class ServerConfig {
         return data.allowCurseDisenchantInSurvival;
     }
 
+    public static int getTweakPhase(TweakId id) {
+        Integer configured = data.tweakPhases.get(id.id());
+        if (configured == null) {
+            return id.defaultUnlockTier().phaseNumber();
+        }
+        return Math.max(TweakUnlockTier.MIN_PHASE, Math.min(TweakUnlockTier.MAX_PHASE, configured));
+    }
+
+    public static TweakUnlockTier getTweakTier(TweakId id) {
+        return TweakUnlockTier.byPhaseNumberClamped(getTweakPhase(id));
+    }
+
+    public static boolean requiresUnlock(TweakId id) {
+        return getTweakPhase(id) > 0;
+    }
+
+    public static long getAlwaysUnlockedMask() {
+        long mask = 0L;
+        for (TweakId id : TweakId.values()) {
+            if (!requiresUnlock(id)) {
+                mask |= id.bit();
+            }
+        }
+        return mask;
+    }
+
+    public static long getMaskUpToPhase(int maxPhase) {
+        if (maxPhase <= 0) {
+            return 0L;
+        }
+        long mask = 0L;
+        for (TweakId id : TweakId.values()) {
+            int phase = getTweakPhase(id);
+            if (phase > 0 && phase <= maxPhase) {
+                mask |= id.bit();
+            }
+        }
+        return mask;
+    }
+
+    public static Map<String, Integer> getTweakPhaseMap() {
+        Map<String, Integer> map = new LinkedHashMap<>();
+        for (TweakId id : TweakId.values()) {
+            map.put(id.id(), getTweakPhase(id));
+        }
+        return map;
+    }
+
+    public static PhaseCondition getPhaseCondition(TweakUnlockTier tier) {
+        if (!tier.requiresUnlock()) {
+            return new PhaseCondition();
+        }
+        PhaseCondition condition = data.phaseConditions.get(tier.id());
+        if (condition == null) {
+            PhaseCondition fallback = PhaseCondition.defaultFor(tier);
+            fallback.sanitizeAndCompile();
+            return fallback;
+        }
+        return condition;
+    }
+
+    public static List<Identifier> getAllConfiguredAdvancements() {
+        List<Identifier> result = new ArrayList<>();
+        for (TweakUnlockTier tier : TweakUnlockTier.values()) {
+            if (!tier.requiresUnlock()) {
+                continue;
+            }
+            for (Identifier advId : getPhaseCondition(tier).compiledAdvancements()) {
+                if (!result.contains(advId)) {
+                    result.add(advId);
+                }
+            }
+        }
+        return result;
+    }
+
+    public static boolean matchesPhaseCondition(MinecraftServer server, ServerPlayer player, TweakUnlockTier tier) {
+        if (!tier.requiresUnlock()) {
+            return true;
+        }
+        PhaseCondition condition = getPhaseCondition(tier);
+        if (condition.matchesInventory(player)) {
+            return true;
+        }
+        for (Identifier advId : condition.compiledAdvancements()) {
+            if (PlayerUnlockStore.isAdvancementSuppressed(player.getUUID(), advId)) {
+                continue;
+            }
+            AdvancementHolder holder = server.getAdvancements().get(advId);
+            if (holder != null && player.getAdvancements().getOrStartProgress(holder).isDone()) {
+                return true;
+            }
+        }
+        if (condition.requireEndReturn && player.seenCredits && !PlayerUnlockStore.isEndReturnSuppressed(player.getUUID())) {
+            return true;
+        }
+        return false;
+    }
+
+    public static Map<Integer, HyperTweaksPayloads.PhaseRequirementInfo> getPhaseRequirementSyncMap() {
+        Map<Integer, HyperTweaksPayloads.PhaseRequirementInfo> map = new LinkedHashMap<>();
+        for (TweakUnlockTier tier : TweakUnlockTier.values()) {
+            if (!tier.requiresUnlock()) {
+                continue;
+            }
+            PhaseCondition condition = getPhaseCondition(tier);
+            map.put(tier.phaseNumber(), new HyperTweaksPayloads.PhaseRequirementInfo(
+                    condition.matchesDefault(tier),
+                    condition.description == null ? "" : condition.description.trim(),
+                    List.copyOf(condition.items),
+                    List.copyOf(condition.itemTags),
+                    List.copyOf(condition.advancements),
+                    condition.requireEndReturn
+            ));
+        }
+        return map;
+    }
+
+    public record ReloadResult(boolean success, @Nullable String errorMessage) {
+    }
+
+    public static final class PhaseCondition {
+        public List<String> items = new ArrayList<>();
+        public List<String> itemTags = new ArrayList<>();
+        public List<String> advancements = new ArrayList<>();
+        public boolean requireEndReturn = false;
+        public String description = "";
+
+        private transient List<Identifier> compiledItems = List.of();
+        private transient List<TagKey<Item>> compiledItemTags = List.of();
+        private transient List<Identifier> compiledAdvancements = List.of();
+
+        public static PhaseCondition defaultFor(TweakUnlockTier tier) {
+            PhaseCondition condition = new PhaseCondition();
+            condition.items = new ArrayList<>(tier.defaultItems());
+            condition.itemTags = new ArrayList<>(tier.defaultItemTags());
+            condition.advancements = new ArrayList<>(tier.defaultAdvancements());
+            condition.requireEndReturn = tier.defaultRequireEndReturn();
+            condition.description = "";
+            condition.sanitizeAndCompile();
+            return condition;
+        }
+
+        private boolean sanitizeAndCompile() {
+            boolean modified = false;
+            if (this.items == null) {
+                this.items = new ArrayList<>();
+                modified = true;
+            }
+            if (this.itemTags == null) {
+                this.itemTags = new ArrayList<>();
+                modified = true;
+            }
+            if (this.advancements == null) {
+                this.advancements = new ArrayList<>();
+                modified = true;
+            }
+            if (this.description == null) {
+                this.description = "";
+                modified = true;
+            }
+
+            List<Identifier> parsedItems = new ArrayList<>();
+            List<String> cleanedItems = new ArrayList<>();
+            for (String raw : this.items) {
+                if (raw == null || raw.isBlank()) {
+                    modified = true;
+                    continue;
+                }
+                String trimmed = raw.trim();
+                Identifier id = Identifier.tryParse(trimmed);
+                if (id != null) {
+                    cleanedItems.add(id.toString());
+                    if (!id.toString().equals(raw)) {
+                        modified = true;
+                    }
+                    parsedItems.add(id);
+                } else {
+                    Constants.LOG.warn("Ignoring invalid item ID in server phaseConditions: '{}'", raw);
+                    cleanedItems.add(trimmed);
+                }
+            }
+            this.items = cleanedItems;
+            this.compiledItems = List.copyOf(parsedItems);
+
+            List<TagKey<Item>> parsedTags = new ArrayList<>();
+            List<String> cleanedTags = new ArrayList<>();
+            for (String raw : this.itemTags) {
+                if (raw == null || raw.isBlank()) {
+                    modified = true;
+                    continue;
+                }
+                String trimmed = raw.trim();
+                String normalized = trimmed.startsWith("#") ? trimmed.substring(1).trim() : trimmed;
+                Identifier id = Identifier.tryParse(normalized);
+                if (id != null) {
+                    cleanedTags.add(id.toString());
+                    if (!id.toString().equals(raw)) {
+                        modified = true;
+                    }
+                    parsedTags.add(TagKey.create(Registries.ITEM, id));
+                } else {
+                    Constants.LOG.warn("Ignoring invalid item tag in server phaseConditions: '{}'", raw);
+                    cleanedTags.add(trimmed);
+                }
+            }
+            this.itemTags = cleanedTags;
+            this.compiledItemTags = List.copyOf(parsedTags);
+
+            List<Identifier> parsedAdvancements = new ArrayList<>();
+            List<String> cleanedAdvancements = new ArrayList<>();
+            for (String raw : this.advancements) {
+                if (raw == null || raw.isBlank()) {
+                    modified = true;
+                    continue;
+                }
+                String trimmed = raw.trim();
+                Identifier id = Identifier.tryParse(trimmed);
+                if (id != null) {
+                    cleanedAdvancements.add(id.toString());
+                    if (!id.toString().equals(raw)) {
+                        modified = true;
+                    }
+                    parsedAdvancements.add(id);
+                } else {
+                    Constants.LOG.warn("Ignoring invalid advancement ID in server phaseConditions: '{}'", raw);
+                    cleanedAdvancements.add(trimmed);
+                }
+            }
+            this.advancements = cleanedAdvancements;
+            this.compiledAdvancements = List.copyOf(parsedAdvancements);
+
+            return modified;
+        }
+
+        public List<Identifier> compiledItems() {
+            return this.compiledItems;
+        }
+
+        public List<TagKey<Item>> compiledItemTags() {
+            return this.compiledItemTags;
+        }
+
+        public List<Identifier> compiledAdvancements() {
+            return this.compiledAdvancements;
+        }
+
+        public boolean matchesInventory(ServerPlayer player) {
+            for (Identifier itemId : this.compiledItems) {
+                var itemOpt = BuiltInRegistries.ITEM.getOptional(itemId);
+                if (itemOpt.isPresent()) {
+                    Item targetItem = itemOpt.get();
+                    if (player.getInventory().contains(stack -> stack.is(targetItem))) {
+                        return true;
+                    }
+                }
+            }
+            for (TagKey<Item> tag : this.compiledItemTags) {
+                if (player.getInventory().contains(stack -> stack.is(tag))) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public boolean matchesDefault(TweakUnlockTier tier) {
+            return this.items.equals(tier.defaultItems())
+                    && this.itemTags.equals(tier.defaultItemTags())
+                    && this.advancements.equals(tier.defaultAdvancements())
+                    && this.requireEndReturn == tier.defaultRequireEndReturn();
+        }
+    }
+
     public static final class Data {
         public boolean allowSingleplayerOwner = true;
         public boolean requireUnlockInSurvival = true;
@@ -166,19 +478,91 @@ public final class ServerConfig {
         public int requiredPermissionLevel = 2;
         public List<String> allowedPlayers = new ArrayList<>();
         public List<String> disabledTweaks = new ArrayList<>();
+        public Map<String, Integer> tweakPhases = new LinkedHashMap<>();
+        public Map<String, PhaseCondition> phaseConditions = new LinkedHashMap<>();
 
-        private void sanitize() {
+        private boolean sanitize() {
+            boolean modified = false;
             if (this.requiredPermissionLevel < 0) {
                 this.requiredPermissionLevel = 0;
+                modified = true;
             } else if (this.requiredPermissionLevel > 4) {
                 this.requiredPermissionLevel = 4;
+                modified = true;
             }
             if (this.allowedPlayers == null) {
                 this.allowedPlayers = new ArrayList<>();
+                modified = true;
             }
             if (this.disabledTweaks == null) {
                 this.disabledTweaks = new ArrayList<>();
+                modified = true;
             }
+
+            if (this.tweakPhases == null) {
+                this.tweakPhases = new LinkedHashMap<>();
+                modified = true;
+            }
+            Map<String, Integer> normalizedTweakPhases = new LinkedHashMap<>();
+            for (Map.Entry<String, Integer> entry : this.tweakPhases.entrySet()) {
+                if (entry.getKey() == null || entry.getValue() == null) {
+                    modified = true;
+                    continue;
+                }
+                String key = entry.getKey().trim().toLowerCase(Locale.ROOT);
+                if (!key.equals(entry.getKey())) {
+                    modified = true;
+                }
+                int clamped = Math.max(TweakUnlockTier.MIN_PHASE, Math.min(TweakUnlockTier.MAX_PHASE, entry.getValue()));
+                if (clamped != entry.getValue()) {
+                    modified = true;
+                }
+                normalizedTweakPhases.put(key, clamped);
+            }
+            for (TweakId id : TweakId.values()) {
+                if (!normalizedTweakPhases.containsKey(id.id())) {
+                    normalizedTweakPhases.put(id.id(), id.defaultUnlockTier().phaseNumber());
+                    modified = true;
+                }
+            }
+            this.tweakPhases = normalizedTweakPhases;
+
+            if (this.phaseConditions == null) {
+                this.phaseConditions = new LinkedHashMap<>();
+                modified = true;
+            }
+            Map<String, PhaseCondition> rawConditions = new LinkedHashMap<>();
+            for (Map.Entry<String, PhaseCondition> entry : this.phaseConditions.entrySet()) {
+                if (entry.getKey() == null || entry.getValue() == null) {
+                    modified = true;
+                    continue;
+                }
+                String key = entry.getKey().trim().toLowerCase(Locale.ROOT);
+                if (key.length() == 1 && Character.isDigit(key.charAt(0))) {
+                    key = "phase_" + key;
+                    modified = true;
+                } else if (!key.equals(entry.getKey())) {
+                    modified = true;
+                }
+                rawConditions.put(key, entry.getValue());
+            }
+
+            Map<String, PhaseCondition> normalizedConditions = new LinkedHashMap<>();
+            for (TweakUnlockTier tier : TweakUnlockTier.values()) {
+                if (!tier.requiresUnlock()) {
+                    continue;
+                }
+                PhaseCondition condition = rawConditions.get(tier.id());
+                if (condition == null) {
+                    condition = PhaseCondition.defaultFor(tier);
+                    modified = true;
+                } else if (condition.sanitizeAndCompile()) {
+                    modified = true;
+                }
+                normalizedConditions.put(tier.id(), condition);
+            }
+            this.phaseConditions = normalizedConditions;
+            return modified;
         }
     }
 }
