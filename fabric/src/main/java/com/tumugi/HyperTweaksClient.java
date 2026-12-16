@@ -2,11 +2,15 @@ package com.tumugi;
 
 import com.tumugi.client.ClientTweakState;
 import com.tumugi.client.HyperTweaksKeyMappings;
+import com.tumugi.client.gui.DisenchantingTableScreen;
 import com.tumugi.client.gui.ItemDuplicatorScreen;
 import com.tumugi.client.gui.TrashCanScreen;
+import com.tumugi.client.gui.XpStorageScreen;
 import com.tumugi.config.ClientConfig;
+import com.tumugi.menu.DisenchantingTableMenu;
 import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.menu.TrashCanMenu;
+import com.tumugi.menu.XpStorageMenu;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
 import net.fabricmc.api.ClientModInitializer;
@@ -34,6 +38,16 @@ public class HyperTweaksClient implements ClientModInitializer {
                 BuiltInClientRegistries.MENU_SCREEN,
                 ModRegistries.TRASH_CAN_ID,
                 (MenuScreens.ScreenConstructor<TrashCanMenu, TrashCanScreen>) TrashCanScreen::new
+        );
+        Registry.register(
+                BuiltInClientRegistries.MENU_SCREEN,
+                ModRegistries.DISENCHANTING_TABLE_ID,
+                (MenuScreens.ScreenConstructor<DisenchantingTableMenu, DisenchantingTableScreen>) DisenchantingTableScreen::new
+        );
+        Registry.register(
+                BuiltInClientRegistries.MENU_SCREEN,
+                ModRegistries.XP_STORAGE_ID,
+                (MenuScreens.ScreenConstructor<XpStorageMenu, XpStorageScreen>) XpStorageScreen::new
         );
 
         CommonClass.setClientPacketSender(payload -> {

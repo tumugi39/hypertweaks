@@ -1,12 +1,18 @@
 package com.tumugi;
 
+import com.tumugi.block.DisenchantingTableBlock;
 import com.tumugi.block.ItemDuplicatorBlock;
 import com.tumugi.block.TrashCanBlock;
+import com.tumugi.block.XpStorageBlock;
+import com.tumugi.block.entity.XpStorageBlockEntity;
+import com.tumugi.menu.DisenchantingTableMenu;
 import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.menu.TrashCanMenu;
+import com.tumugi.menu.XpStorageMenu;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
 import com.tumugi.server.ServerTweakManager;
+import java.util.Set;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -22,6 +28,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class HyperTweaks implements ModInitializer {
 
@@ -77,10 +84,67 @@ public class HyperTweaks implements ModInitializer {
         );
         ModRegistries.setTrashCanMenuType(trashCanMenu);
 
+        Block disenchantBlock = Registry.register(
+                BuiltInRegistries.BLOCK,
+                ModRegistries.DISENCHANTING_TABLE_ID,
+                new DisenchantingTableBlock()
+        );
+        ModRegistries.setDisenchantingTableBlock(disenchantBlock);
+
+        Item disenchantItem = Registry.register(
+                BuiltInRegistries.ITEM,
+                ModRegistries.DISENCHANTING_TABLE_ID,
+                new BlockItem(
+                        disenchantBlock,
+                        new Item.Properties().setId(ModRegistries.DISENCHANTING_TABLE_ITEM_KEY).useBlockDescriptionPrefix()
+                )
+        );
+        ModRegistries.setDisenchantingTable(disenchantItem);
+
+        MenuType<DisenchantingTableMenu> disenchantMenu = Registry.register(
+                BuiltInRegistries.MENU,
+                ModRegistries.DISENCHANTING_TABLE_ID,
+                new MenuType<>(DisenchantingTableMenu::new, FeatureFlags.VANILLA_SET)
+        );
+        ModRegistries.setDisenchantingTableMenuType(disenchantMenu);
+
+        Block xpStorageBlock = Registry.register(
+                BuiltInRegistries.BLOCK,
+                ModRegistries.XP_STORAGE_ID,
+                new XpStorageBlock()
+        );
+        ModRegistries.setXpStorageBlock(xpStorageBlock);
+
+        Item xpStorageItem = Registry.register(
+                BuiltInRegistries.ITEM,
+                ModRegistries.XP_STORAGE_ID,
+                new BlockItem(
+                        xpStorageBlock,
+                        new Item.Properties().setId(ModRegistries.XP_STORAGE_ITEM_KEY).useBlockDescriptionPrefix()
+                )
+        );
+        ModRegistries.setXpStorage(xpStorageItem);
+
+        BlockEntityType<XpStorageBlockEntity> xpStorageBeType = Registry.register(
+                BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                ModRegistries.XP_STORAGE_ID,
+                new BlockEntityType<>(XpStorageBlockEntity::new, Set.of(xpStorageBlock))
+        );
+        ModRegistries.setXpStorageBlockEntityType(xpStorageBeType);
+
+        MenuType<XpStorageMenu> xpStorageMenu = Registry.register(
+                BuiltInRegistries.MENU,
+                ModRegistries.XP_STORAGE_ID,
+                new MenuType<>(XpStorageMenu::new, FeatureFlags.VANILLA_SET)
+        );
+        ModRegistries.setXpStorageMenuType(xpStorageMenu);
+
         CreativeModeTabEvents.modifyOutputEvent(ModRegistries.FUNCTIONAL_BLOCKS_TAB)
                 .register(output -> {
                     output.accept(duplicatorItem);
                     output.accept(trashCanItem);
+                    output.accept(disenchantItem);
+                    output.accept(xpStorageItem);
                 });
 
         PayloadTypeRegistry.clientboundPlay().register(

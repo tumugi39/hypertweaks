@@ -21,6 +21,9 @@
   "key.hypertweaks.toggle.vein_mine": "Toggle Vein Mine",
   "key.hypertweaks.toggle.vein_mine_all": "Toggle Vein Mine (All Blocks)",
   "key.hypertweaks.toggle.area_mine": "Toggle Area Mine",
+  "key.hypertweaks.toggle.right_click_harvest": "Toggle Right-Click Harvest",
+  "key.hypertweaks.toggle.auto_smelt": "Toggle Auto-Smelt",
+  "key.hypertweaks.toggle.auto_refill": "Toggle Block Auto-Refill",
 
   "hypertweaks.gui.title": "Hyper Tweaks",
   "hypertweaks.gui.disable_all": "Disable All",
@@ -50,9 +53,13 @@
   "hypertweaks.state.locked": "LOCKED",
   "hypertweaks.state.not_unlocked": "LOCKED",
 
-  "hypertweaks.unlock.stone": "Obtain Cobblestone or Stone",
-  "hypertweaks.unlock.iron": "Obtain an Iron Ingot",
-  "hypertweaks.unlock.diamond": "Obtain a Diamond",
+  "hypertweaks.phase.phase_1": "Phase 1",
+  "hypertweaks.phase.phase_2": "Phase 2",
+  "hypertweaks.phase.phase_3": "Phase 3",
+
+  "hypertweaks.unlock.phase_1": "Phase 1 (Obtain Cobblestone or Stone)",
+  "hypertweaks.unlock.phase_2": "Phase 2 (Obtain an Iron Ingot)",
+  "hypertweaks.unlock.phase_3": "Phase 3 (Obtain a Diamond)",
 
   "hypertweaks.status.singleplayer": "Singleplayer (Allowed)",
   "hypertweaks.status.server_allowed": "Server Allowed",
@@ -65,8 +72,11 @@
   "hypertweaks.message.locked_disabled_by_server": "[Hyper Tweaks] %s is disabled by server config.",
   "hypertweaks.message.locked_not_unlocked": "[Hyper Tweaks] %s is locked (Unlock: %s).",
   "hypertweaks.message.unlocked": "[Hyper Tweaks] Unlocked tweaks: %s",
+  "hypertweaks.message.unlocked_phase": "[Hyper Tweaks] %s complete! Unlocked tweaks: %s",
   "hypertweaks.message.duplicator_disabled": "[Hyper Tweaks] Item Duplicator is disabled by server config.",
   "hypertweaks.message.trash_can_disabled": "[Hyper Tweaks] Trash Can is disabled by server config.",
+  "hypertweaks.message.disenchanting_table_disabled": "[Hyper Tweaks] Disenchanting Table is disabled by server config.",
+  "hypertweaks.message.xp_storage_disabled": "[Hyper Tweaks] XP Storage is disabled by server config.",
 
   "block.hypertweaks.item_duplicator": "Item Duplicator",
   "item.hypertweaks.item_duplicator": "Item Duplicator",
@@ -80,6 +90,31 @@
   "hypertweaks.trash_can.title": "Trash Can",
   "hypertweaks.trash_can.hint": "Deleted on close",
   "hypertweaks.trash_can.btn.clear": "Clear",
+
+  "block.hypertweaks.disenchanting_table": "Disenchanting Table",
+  "item.hypertweaks.disenchanting_table": "Disenchanting Table",
+  "hypertweaks.disenchanting_table.title": "Disenchanting Table",
+  "hypertweaks.disenchanting_table.mode.one": "Mode: One by One",
+  "hypertweaks.disenchanting_table.mode.all": "Mode: Extract All",
+  "hypertweaks.disenchanting_table.curse_blocked": "Curses cannot be removed in Survival mode",
+  "hypertweaks.disenchanting_table.xp_refund": "XP Refund: +%d-%d XP",
+
+  "block.hypertweaks.xp_storage": "XP Storage",
+  "item.hypertweaks.xp_storage": "XP Storage",
+  "hypertweaks.xp_storage.title": "XP Storage",
+  "hypertweaks.xp_storage.stored_label": "Stored Total XP",
+  "hypertweaks.xp_storage.stored_value": "%s XP (~Lv.%d)",
+  "hypertweaks.xp_storage.player_value": "Your XP: %s XP (Lv.%d)",
+  "hypertweaks.xp_storage.deposit_label": "Deposit",
+  "hypertweaks.xp_storage.withdraw_label": "Withdraw",
+  "hypertweaks.xp_storage.btn.plus_100": "+100",
+  "hypertweaks.xp_storage.btn.plus_1000": "+1000",
+  "hypertweaks.xp_storage.btn.deposit_1lv": "1 Lv",
+  "hypertweaks.xp_storage.btn.deposit_all": "All",
+  "hypertweaks.xp_storage.btn.minus_100": "-100",
+  "hypertweaks.xp_storage.btn.minus_1000": "-1000",
+  "hypertweaks.xp_storage.btn.withdraw_1lv": "+1 Lv",
+  "hypertweaks.xp_storage.btn.withdraw_all": "All",
 
   "hypertweaks.tweak.flight": "Survival Flight",
   "hypertweaks.tweak.flight.desc": "Allows creative-style flying in survival mode.",
@@ -151,5 +186,14 @@
 
   "hypertweaks.tweak.area_mine": "Area Mine",
   "hypertweaks.tweak.area_mine.desc": "Breaks blocks in a 3x3 to 7x7 area around the mined face.",
-  "hypertweaks.param.area_mine": "Area"
+  "hypertweaks.param.area_mine": "Area",
+
+  "hypertweaks.tweak.right_click_harvest": "Right-Click Harvest",
+  "hypertweaks.tweak.right_click_harvest.desc": "Harvest mature crops with right-click and automatically replant them.",
+
+  "hypertweaks.tweak.auto_smelt": "Auto-Smelt",
+  "hypertweaks.tweak.auto_smelt.desc": "Automatically smelts drops from mined blocks (Silk Touch takes priority).",
+
+  "hypertweaks.tweak.auto_refill": "Block Auto-Refill",
+  "hypertweaks.tweak.auto_refill.desc": "Automatically refills depleted block stacks from inventory (works in offhand too)."
 }

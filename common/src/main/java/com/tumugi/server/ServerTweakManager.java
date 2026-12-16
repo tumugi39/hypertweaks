@@ -205,22 +205,24 @@ public final class ServerTweakManager {
             return 0L;
         }
         long existing = PlayerUnlockStore.getPersistedUnlockedMask(player.getUUID());
-        long candidateMask = 0L;
+        if ((existing & TweakId.allMask()) == TweakId.allMask()) {
+            return 0L;
+        }
+        TweakUnlockTier highestMatched = TweakUnlockTier.NONE;
         for (TweakUnlockTier tier : TweakUnlockTier.values()) {
             if (!tier.requiresUnlock()) {
                 continue;
             }
-            long tierMask = TweakId.maskForTier(tier);
-            if ((existing & tierMask) == tierMask) {
-                continue;
-            }
-            if (tier.matchesAdvancement(server, player) || tier.matchesInventory(player)) {
-                candidateMask |= tierMask;
+            if (tier.phaseNumber() > highestMatched.phaseNumber()
+                    && (tier.matchesAdvancement(server, player) || tier.matchesInventory(player))) {
+                highestMatched = tier;
             }
         }
-        if (candidateMask == 0L) {
+        if (!highestMatched.requiresUnlock()) {
             return 0L;
         }
+        // Unlock the achieved Phase and all lower Phases at once
+        long candidateMask = TweakId.maskUpToPhase(highestMatched.phaseNumber());
         long newlyUnlocked = PlayerUnlockStore.grantUnlocks(player.getUUID(), candidateMask);
         if (newlyUnlocked != 0L && notifyPlayer) {
             long allowedMask = ServerConfig.getAllowedMask(server, player);
@@ -238,7 +240,8 @@ public final class ServerTweakManager {
                     }
                 }
                 player.sendSystemMessage(
-                        Component.translatable("hypertweaks.message.unlocked", names).withStyle(ChatFormatting.GOLD)
+                        Component.translatable("hypertweaks.message.unlocked_phase", highestMatched.phaseLabel(), names)
+                                .withStyle(ChatFormatting.GOLD)
                 );
                 player.level().playSound(
                         null,
@@ -277,6 +280,18 @@ public final class ServerTweakManager {
 
     public static boolean isKeepInventoryActive(ServerPlayer player) {
         return isTweakActive(player, TweakId.KEEP_INVENTORY);
+    }
+
+    public static boolean isRightClickHarvestActive(ServerPlayer player) {
+        return isTweakActive(player, TweakId.RIGHT_CLICK_HARVEST);
+    }
+
+    public static boolean isAutoSmeltActive(ServerPlayer player) {
+        return isTweakActive(player, TweakId.AUTO_SMELT);
+    }
+
+    public static boolean isAutoRefillActive(ServerPlayer player) {
+        return isTweakActive(player, TweakId.AUTO_REFILL);
     }
 
     public static boolean isTweakActive(ServerPlayer player, TweakId id) {

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass",
+    "E": "minecraft:emerald"
+  },
+  "pattern": [
+    "IGI",
+    "GEG",
+    "III"
+  ],
+  "result": {
+    "id": "hypertweaks:xp_storage"
+  }
+}

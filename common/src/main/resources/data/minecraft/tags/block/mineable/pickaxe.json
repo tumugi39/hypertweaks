@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "hypertweaks:item_duplicator",
-    "hypertweaks:trash_can"
+    "hypertweaks:trash_can",
+    "hypertweaks:disenchanting_table",
+    "hypertweaks:xp_storage"
   ]
 }

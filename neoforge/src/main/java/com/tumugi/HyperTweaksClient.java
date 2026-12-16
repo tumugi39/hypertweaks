@@ -2,11 +2,15 @@ package com.tumugi;
 
 import com.tumugi.client.ClientTweakState;
 import com.tumugi.client.HyperTweaksKeyMappings;
+import com.tumugi.client.gui.DisenchantingTableScreen;
 import com.tumugi.client.gui.ItemDuplicatorScreen;
 import com.tumugi.client.gui.TrashCanScreen;
+import com.tumugi.client.gui.XpStorageScreen;
 import com.tumugi.config.ClientConfig;
+import com.tumugi.menu.DisenchantingTableMenu;
 import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.menu.TrashCanMenu;
+import com.tumugi.menu.XpStorageMenu;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
 import net.minecraft.client.KeyMapping;
@@ -55,6 +59,14 @@ public class HyperTweaksClient {
             helper.register(
                     ModRegistries.TRASH_CAN_ID,
                     (MenuScreens.ScreenConstructor<TrashCanMenu, TrashCanScreen>) TrashCanScreen::new
+            );
+            helper.register(
+                    ModRegistries.DISENCHANTING_TABLE_ID,
+                    (MenuScreens.ScreenConstructor<DisenchantingTableMenu, DisenchantingTableScreen>) DisenchantingTableScreen::new
+            );
+            helper.register(
+                    ModRegistries.XP_STORAGE_ID,
+                    (MenuScreens.ScreenConstructor<XpStorageMenu, XpStorageScreen>) XpStorageScreen::new
             );
         });
     }

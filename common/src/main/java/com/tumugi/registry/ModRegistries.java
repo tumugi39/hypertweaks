@@ -1,8 +1,11 @@
 package com.tumugi.registry;
 
 import com.tumugi.Constants;
+import com.tumugi.block.entity.XpStorageBlockEntity;
+import com.tumugi.menu.DisenchantingTableMenu;
 import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.menu.TrashCanMenu;
+import com.tumugi.menu.XpStorageMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -10,6 +13,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public final class ModRegistries {
 
@@ -25,6 +29,14 @@ public final class ModRegistries {
     public static final ResourceKey<Block> TRASH_CAN_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, TRASH_CAN_ID);
     public static final ResourceKey<Item> TRASH_CAN_ITEM_KEY = ResourceKey.create(Registries.ITEM, TRASH_CAN_ID);
 
+    public static final Identifier DISENCHANTING_TABLE_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "disenchanting_table");
+    public static final ResourceKey<Block> DISENCHANTING_TABLE_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, DISENCHANTING_TABLE_ID);
+    public static final ResourceKey<Item> DISENCHANTING_TABLE_ITEM_KEY = ResourceKey.create(Registries.ITEM, DISENCHANTING_TABLE_ID);
+
+    public static final Identifier XP_STORAGE_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "xp_storage");
+    public static final ResourceKey<Block> XP_STORAGE_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, XP_STORAGE_ID);
+    public static final ResourceKey<Item> XP_STORAGE_ITEM_KEY = ResourceKey.create(Registries.ITEM, XP_STORAGE_ID);
+
     private static Block itemDuplicatorBlock;
     private static Item itemDuplicator;
     private static MenuType<ItemDuplicatorMenu> itemDuplicatorMenuType;
@@ -32,6 +44,15 @@ public final class ModRegistries {
     private static Block trashCanBlock;
     private static Item trashCan;
     private static MenuType<TrashCanMenu> trashCanMenuType;
+
+    private static Block disenchantingTableBlock;
+    private static Item disenchantingTable;
+    private static MenuType<DisenchantingTableMenu> disenchantingTableMenuType;
+
+    private static Block xpStorageBlock;
+    private static Item xpStorage;
+    private static BlockEntityType<XpStorageBlockEntity> xpStorageBlockEntityType;
+    private static MenuType<XpStorageMenu> xpStorageMenuType;
 
     private ModRegistries() {
     }
@@ -82,5 +103,61 @@ public final class ModRegistries {
 
     public static void setTrashCanMenuType(MenuType<TrashCanMenu> menuType) {
         trashCanMenuType = menuType;
+    }
+
+    public static Block disenchantingTableBlock() {
+        return disenchantingTableBlock;
+    }
+
+    public static void setDisenchantingTableBlock(Block block) {
+        disenchantingTableBlock = block;
+    }
+
+    public static Item disenchantingTable() {
+        return disenchantingTable;
+    }
+
+    public static void setDisenchantingTable(Item item) {
+        disenchantingTable = item;
+    }
+
+    public static MenuType<DisenchantingTableMenu> disenchantingTableMenuType() {
+        return disenchantingTableMenuType;
+    }
+
+    public static void setDisenchantingTableMenuType(MenuType<DisenchantingTableMenu> menuType) {
+        disenchantingTableMenuType = menuType;
+    }
+
+    public static Block xpStorageBlock() {
+        return xpStorageBlock;
+    }
+
+    public static void setXpStorageBlock(Block block) {
+        xpStorageBlock = block;
+    }
+
+    public static Item xpStorage() {
+        return xpStorage;
+    }
+
+    public static void setXpStorage(Item item) {
+        xpStorage = item;
+    }
+
+    public static BlockEntityType<XpStorageBlockEntity> xpStorageBlockEntityType() {
+        return xpStorageBlockEntityType;
+    }
+
+    public static void setXpStorageBlockEntityType(BlockEntityType<XpStorageBlockEntity> blockEntityType) {
+        xpStorageBlockEntityType = blockEntityType;
+    }
+
+    public static MenuType<XpStorageMenu> xpStorageMenuType() {
+        return xpStorageMenuType;
+    }
+
+    public static void setXpStorageMenuType(MenuType<XpStorageMenu> menuType) {
+        xpStorageMenuType = menuType;
     }
 }

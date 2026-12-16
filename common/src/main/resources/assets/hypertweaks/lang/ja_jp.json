@@ -21,6 +21,9 @@
   "key.hypertweaks.toggle.vein_mine": "一括破壊 切替",
   "key.hypertweaks.toggle.vein_mine_all": "一括破壊 (全ブロック対象) 切替",
   "key.hypertweaks.toggle.area_mine": "範囲破壊 切替",
+  "key.hypertweaks.toggle.right_click_harvest": "右クリック収穫＆再植え付け 切替",
+  "key.hypertweaks.toggle.auto_smelt": "採掘時自動精錬 切替",
+  "key.hypertweaks.toggle.auto_refill": "ブロック自動補充 切替",
 
   "hypertweaks.gui.title": "Hyper Tweaks",
   "hypertweaks.gui.disable_all": "すべてOFF",
@@ -50,9 +53,13 @@
   "hypertweaks.state.locked": "ロック中",
   "hypertweaks.state.not_unlocked": "未解放",
 
-  "hypertweaks.unlock.stone": "丸石・石を入手",
-  "hypertweaks.unlock.iron": "鉄インゴットを入手",
-  "hypertweaks.unlock.diamond": "ダイヤモンドを入手",
+  "hypertweaks.phase.phase_1": "Phase 1",
+  "hypertweaks.phase.phase_2": "Phase 2",
+  "hypertweaks.phase.phase_3": "Phase 3",
+
+  "hypertweaks.unlock.phase_1": "Phase 1（丸石・石を入手）",
+  "hypertweaks.unlock.phase_2": "Phase 2（鉄インゴットを入手）",
+  "hypertweaks.unlock.phase_3": "Phase 3（ダイヤモンドを入手）",
 
   "hypertweaks.status.singleplayer": "シングルプレイ (許可済み)",
   "hypertweaks.status.server_allowed": "サーバー許可済み",
@@ -65,8 +72,11 @@
   "hypertweaks.message.locked_disabled_by_server": "[Hyper Tweaks] %s はサーバー設定で無効化されています。",
   "hypertweaks.message.locked_not_unlocked": "[Hyper Tweaks] %s は未解放です（解放条件: %s）",
   "hypertweaks.message.unlocked": "[Hyper Tweaks] 機能を解放しました: %s",
+  "hypertweaks.message.unlocked_phase": "[Hyper Tweaks] %s 達成！機能を解放しました: %s",
   "hypertweaks.message.duplicator_disabled": "[Hyper Tweaks] アイテム複製機はサーバー設定で無効化されています。",
   "hypertweaks.message.trash_can_disabled": "[Hyper Tweaks] 簡易ゴミ箱はサーバー設定で無効化されています。",
+  "hypertweaks.message.disenchanting_table_disabled": "[Hyper Tweaks] アンエンチャントテーブルはサーバー設定で無効化されています。",
+  "hypertweaks.message.xp_storage_disabled": "[Hyper Tweaks] 経験値貯蔵庫はサーバー設定で無効化されています。",
 
   "block.hypertweaks.item_duplicator": "アイテム複製機",
   "item.hypertweaks.item_duplicator": "アイテム複製機",
@@ -80,6 +90,31 @@
   "hypertweaks.trash_can.title": "簡易ゴミ箱",
   "hypertweaks.trash_can.hint": "閉じると即時削除",
   "hypertweaks.trash_can.btn.clear": "今すぐ削除",
+
+  "block.hypertweaks.disenchanting_table": "アンエンチャントテーブル",
+  "item.hypertweaks.disenchanting_table": "アンエンチャントテーブル",
+  "hypertweaks.disenchanting_table.title": "アンエンチャントテーブル",
+  "hypertweaks.disenchanting_table.mode.one": "モード: 1つずつ抽出",
+  "hypertweaks.disenchanting_table.mode.all": "モード: すべて一括",
+  "hypertweaks.disenchanting_table.curse_blocked": "呪いのエンチャントはサバイバルでは解除できません",
+  "hypertweaks.disenchanting_table.xp_refund": "返還経験値: +%d〜%d XP",
+
+  "block.hypertweaks.xp_storage": "経験値貯蔵庫",
+  "item.hypertweaks.xp_storage": "経験値貯蔵庫",
+  "hypertweaks.xp_storage.title": "経験値貯蔵庫",
+  "hypertweaks.xp_storage.stored_label": "貯蔵中の総経験値",
+  "hypertweaks.xp_storage.stored_value": "%s XP (Lv.%d 相当)",
+  "hypertweaks.xp_storage.player_value": "所持経験値: %s XP (Lv.%d)",
+  "hypertweaks.xp_storage.deposit_label": "預ける",
+  "hypertweaks.xp_storage.withdraw_label": "引き出す",
+  "hypertweaks.xp_storage.btn.plus_100": "+100",
+  "hypertweaks.xp_storage.btn.plus_1000": "+1000",
+  "hypertweaks.xp_storage.btn.deposit_1lv": "1 Lv",
+  "hypertweaks.xp_storage.btn.deposit_all": "すべて",
+  "hypertweaks.xp_storage.btn.minus_100": "-100",
+  "hypertweaks.xp_storage.btn.minus_1000": "-1000",
+  "hypertweaks.xp_storage.btn.withdraw_1lv": "+1 Lv",
+  "hypertweaks.xp_storage.btn.withdraw_all": "すべて",
 
   "hypertweaks.tweak.flight": "サバイバル飛行",
   "hypertweaks.tweak.flight.desc": "サバイバルモードでもクリエイティブ同様に飛行できます。",
@@ -151,5 +186,14 @@
 
   "hypertweaks.tweak.area_mine": "範囲破壊",
   "hypertweaks.tweak.area_mine.desc": "掘った面を中心に 3x3 〜 7x7 の範囲をまとめて破壊します。",
-  "hypertweaks.param.area_mine": "範囲"
+  "hypertweaks.param.area_mine": "範囲",
+
+  "hypertweaks.tweak.right_click_harvest": "右クリック収穫＆再植え付け",
+  "hypertweaks.tweak.right_click_harvest.desc": "成熟した作物を右クリックで収穫し、自動で植え直します。",
+
+  "hypertweaks.tweak.auto_smelt": "採掘時自動精錬",
+  "hypertweaks.tweak.auto_smelt.desc": "採掘したブロックのドロップを自動で精錬します（シルクタッチ優先）。",
+
+  "hypertweaks.tweak.auto_refill": "ブロック自動補充",
+  "hypertweaks.tweak.auto_refill.desc": "手元のブロックを使い切った際、インベントリから自動補充します（オフハンド対応）。"
 }

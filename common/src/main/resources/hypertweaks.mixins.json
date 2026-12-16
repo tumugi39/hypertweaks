@@ -9,7 +9,8 @@
     "MixinPlayer",
     "MixinMob",
     "MixinExperienceOrb",
-    "MixinLivingEntity"
+    "MixinLivingEntity",
+    "MixinBlockDrops"
   ],
   "client": [
     "MixinLightmapRenderStateExtractor",

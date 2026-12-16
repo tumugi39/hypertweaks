@@ -125,13 +125,44 @@ public final class ServerConfig {
         return canUseTweaks(server, player) && !isTrashCanDisabled();
     }
 
+    public static boolean isDisenchantingTableDisabled() {
+        for (String entry : data.disabledTweaks) {
+            if (entry != null && entry.equalsIgnoreCase("disenchanting_table")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean canUseDisenchantingTable(MinecraftServer server, ServerPlayer player) {
+        return canUseTweaks(server, player) && !isDisenchantingTableDisabled();
+    }
+
+    public static boolean isXpStorageDisabled() {
+        for (String entry : data.disabledTweaks) {
+            if (entry != null && entry.equalsIgnoreCase("xp_storage")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean canUseXpStorage(MinecraftServer server, ServerPlayer player) {
+        return canUseTweaks(server, player) && !isXpStorageDisabled();
+    }
+
     public static boolean isRequireUnlockInSurvival() {
         return data.requireUnlockInSurvival;
+    }
+
+    public static boolean isAllowCurseDisenchantInSurvival() {
+        return data.allowCurseDisenchantInSurvival;
     }
 
     public static final class Data {
         public boolean allowSingleplayerOwner = true;
         public boolean requireUnlockInSurvival = true;
+        public boolean allowCurseDisenchantInSurvival = false;
         public int requiredPermissionLevel = 2;
         public List<String> allowedPlayers = new ArrayList<>();
         public List<String> disabledTweaks = new ArrayList<>();

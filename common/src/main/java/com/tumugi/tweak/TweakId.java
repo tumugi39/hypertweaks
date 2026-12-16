@@ -13,7 +13,7 @@ public enum TweakId {
     FLIGHT(
             "flight",
             TweakCategory.MOVEMENT,
-            TweakUnlockTier.STONE,
+            TweakUnlockTier.PHASE_1,
             true,
             0.05,
             0.05,
@@ -24,7 +24,7 @@ public enum TweakId {
     SPEED_BOOST(
             "speed_boost",
             TweakCategory.MOVEMENT,
-            TweakUnlockTier.STONE,
+            TweakUnlockTier.PHASE_1,
             true,
             1.5,
             1.0,
@@ -35,7 +35,7 @@ public enum TweakId {
     NO_FALL(
             "no_fall",
             TweakCategory.MOVEMENT,
-            TweakUnlockTier.IRON,
+            TweakUnlockTier.PHASE_2,
             false,
             0.0,
             0.0,
@@ -57,7 +57,7 @@ public enum TweakId {
     ATTACK_DAMAGE(
             "attack_damage",
             TweakCategory.COMBAT,
-            TweakUnlockTier.IRON,
+            TweakUnlockTier.PHASE_2,
             true,
             2.0,
             1.5,
@@ -68,7 +68,7 @@ public enum TweakId {
     ATTACK_SPEED(
             "attack_speed",
             TweakCategory.COMBAT,
-            TweakUnlockTier.IRON,
+            TweakUnlockTier.PHASE_2,
             true,
             2.0,
             1.5,
@@ -79,7 +79,7 @@ public enum TweakId {
     XP_BOOST(
             "xp_boost",
             TweakCategory.COMBAT,
-            TweakUnlockTier.DIAMOND,
+            TweakUnlockTier.PHASE_3,
             true,
             2.0,
             2.0,
@@ -90,7 +90,7 @@ public enum TweakId {
     DROP_BOOST(
             "drop_boost",
             TweakCategory.COMBAT,
-            TweakUnlockTier.DIAMOND,
+            TweakUnlockTier.PHASE_3,
             true,
             2.0,
             2.0,
@@ -101,7 +101,7 @@ public enum TweakId {
     MOB_STEALTH(
             "mob_stealth",
             TweakCategory.COMBAT,
-            TweakUnlockTier.DIAMOND,
+            TweakUnlockTier.PHASE_3,
             false,
             0.0,
             0.0,
@@ -112,7 +112,7 @@ public enum TweakId {
     GOD_MODE(
             "god_mode",
             TweakCategory.PLAYER,
-            TweakUnlockTier.DIAMOND,
+            TweakUnlockTier.PHASE_3,
             false,
             0.0,
             0.0,
@@ -123,7 +123,7 @@ public enum TweakId {
     NO_HUNGER(
             "no_hunger",
             TweakCategory.PLAYER,
-            TweakUnlockTier.IRON,
+            TweakUnlockTier.PHASE_2,
             false,
             0.0,
             0.0,
@@ -189,7 +189,7 @@ public enum TweakId {
     FAST_BREAK(
             "fast_break",
             TweakCategory.UTILITY,
-            TweakUnlockTier.STONE,
+            TweakUnlockTier.PHASE_1,
             true,
             3.0,
             1.5,
@@ -232,6 +232,39 @@ public enum TweakId {
                 int size = (int) Math.round(v);
                 return size + "x" + size;
             }
+    ),
+    RIGHT_CLICK_HARVEST(
+            "right_click_harvest",
+            TweakCategory.UTILITY,
+            TweakUnlockTier.NONE,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            v -> ""
+    ),
+    AUTO_SMELT(
+            "auto_smelt",
+            TweakCategory.UTILITY,
+            TweakUnlockTier.PHASE_2,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            v -> ""
+    ),
+    AUTO_REFILL(
+            "auto_refill",
+            TweakCategory.UTILITY,
+            TweakUnlockTier.PHASE_1,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            v -> ""
     );
 
     private static final Map<String, TweakId> BY_ID = Arrays.stream(values())
@@ -375,6 +408,20 @@ public enum TweakId {
         long mask = 0L;
         for (TweakId id : values()) {
             if (id.unlockTier == tier) {
+                mask |= id.bit();
+            }
+        }
+        return mask;
+    }
+
+    public static long maskUpToPhase(int maxPhase) {
+        if (maxPhase <= 0) {
+            return 0L;
+        }
+        long mask = 0L;
+        for (TweakId id : values()) {
+            int phase = id.unlockTier.phaseNumber();
+            if (phase > 0 && phase <= maxPhase) {
                 mask |= id.bit();
             }
         }

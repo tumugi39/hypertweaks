@@ -1,12 +1,18 @@
 package com.tumugi;
 
+import com.tumugi.block.DisenchantingTableBlock;
 import com.tumugi.block.ItemDuplicatorBlock;
 import com.tumugi.block.TrashCanBlock;
+import com.tumugi.block.XpStorageBlock;
+import com.tumugi.block.entity.XpStorageBlockEntity;
+import com.tumugi.menu.DisenchantingTableMenu;
 import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.menu.TrashCanMenu;
+import com.tumugi.menu.XpStorageMenu;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
 import com.tumugi.server.ServerTweakManager;
+import java.util.Set;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.flag.FeatureFlags;
@@ -14,6 +20,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -65,6 +72,14 @@ public class HyperTweaks {
             Block trashCanBlock = new TrashCanBlock();
             ModRegistries.setTrashCanBlock(trashCanBlock);
             helper.register(ModRegistries.TRASH_CAN_ID, trashCanBlock);
+
+            Block disenchantBlock = new DisenchantingTableBlock();
+            ModRegistries.setDisenchantingTableBlock(disenchantBlock);
+            helper.register(ModRegistries.DISENCHANTING_TABLE_ID, disenchantBlock);
+
+            Block xpStorageBlock = new XpStorageBlock();
+            ModRegistries.setXpStorageBlock(xpStorageBlock);
+            helper.register(ModRegistries.XP_STORAGE_ID, xpStorageBlock);
         });
         event.register(Registries.ITEM, helper -> {
             Item item = new BlockItem(
@@ -80,6 +95,28 @@ public class HyperTweaks {
             );
             ModRegistries.setTrashCan(trashCanItem);
             helper.register(ModRegistries.TRASH_CAN_ID, trashCanItem);
+
+            Item disenchantItem = new BlockItem(
+                    ModRegistries.disenchantingTableBlock(),
+                    new Item.Properties().setId(ModRegistries.DISENCHANTING_TABLE_ITEM_KEY).useBlockDescriptionPrefix()
+            );
+            ModRegistries.setDisenchantingTable(disenchantItem);
+            helper.register(ModRegistries.DISENCHANTING_TABLE_ID, disenchantItem);
+
+            Item xpStorageItem = new BlockItem(
+                    ModRegistries.xpStorageBlock(),
+                    new Item.Properties().setId(ModRegistries.XP_STORAGE_ITEM_KEY).useBlockDescriptionPrefix()
+            );
+            ModRegistries.setXpStorage(xpStorageItem);
+            helper.register(ModRegistries.XP_STORAGE_ID, xpStorageItem);
+        });
+        event.register(Registries.BLOCK_ENTITY_TYPE, helper -> {
+            BlockEntityType<XpStorageBlockEntity> xpStorageBeType = new BlockEntityType<>(
+                    XpStorageBlockEntity::new,
+                    Set.of(ModRegistries.xpStorageBlock())
+            );
+            ModRegistries.setXpStorageBlockEntityType(xpStorageBeType);
+            helper.register(ModRegistries.XP_STORAGE_ID, xpStorageBeType);
         });
         event.register(Registries.MENU, helper -> {
             MenuType<ItemDuplicatorMenu> menuType = new MenuType<>(ItemDuplicatorMenu::new, FeatureFlags.VANILLA_SET);
@@ -89,6 +126,14 @@ public class HyperTweaks {
             MenuType<TrashCanMenu> trashCanMenuType = new MenuType<>(TrashCanMenu::new, FeatureFlags.VANILLA_SET);
             ModRegistries.setTrashCanMenuType(trashCanMenuType);
             helper.register(ModRegistries.TRASH_CAN_ID, trashCanMenuType);
+
+            MenuType<DisenchantingTableMenu> disenchantMenuType = new MenuType<>(DisenchantingTableMenu::new, FeatureFlags.VANILLA_SET);
+            ModRegistries.setDisenchantingTableMenuType(disenchantMenuType);
+            helper.register(ModRegistries.DISENCHANTING_TABLE_ID, disenchantMenuType);
+
+            MenuType<XpStorageMenu> xpStorageMenuType = new MenuType<>(XpStorageMenu::new, FeatureFlags.VANILLA_SET);
+            ModRegistries.setXpStorageMenuType(xpStorageMenuType);
+            helper.register(ModRegistries.XP_STORAGE_ID, xpStorageMenuType);
         });
     }
 
@@ -100,11 +145,17 @@ public class HyperTweaks {
             if (ModRegistries.trashCan() != null) {
                 event.accept(ModRegistries.trashCan());
             }
+            if (ModRegistries.disenchantingTable() != null) {
+                event.accept(ModRegistries.disenchantingTable());
+            }
+            if (ModRegistries.xpStorage() != null) {
+                event.accept(ModRegistries.xpStorage());
+            }
         }
     }
 
     private void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("3").optional();
+        PayloadRegistrar registrar = event.registrar("4").optional();
         registrar.playToClient(
                 HyperTweaksPayloads.S2CPermissionSyncPayload.TYPE,
                 HyperTweaksPayloads.S2CPermissionSyncPayload.STREAM_CODEC

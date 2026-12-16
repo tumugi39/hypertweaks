@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "hypertweaks:block/xp_storage_top",
+    "side": "hypertweaks:block/xp_storage_side",
+    "bottom": "hypertweaks:block/xp_storage_bottom"
+  }
+}
