@@ -1,6 +1,3 @@
-以下をそのまま本文欄に貼り付けてください。
-
-```markdown
 # Hyper Tweaks
 
 **Hyper Tweaks** is a MultiLoader (**Fabric** & **NeoForge**) collection of cheat and quality-of-life (QoL) tweaks designed for **singleplayer** and **permission-controlled multiplayer servers**.
