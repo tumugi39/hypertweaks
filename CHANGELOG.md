@@ -47,7 +47,7 @@
 - [ ] **実機テスト（Fabric / NeoForge 両環境）**:
   - 未導入サーバー接続・LAN 公開切替・複合機能同時 ON・ブロック破壊／爆発・描画系 MOD 共存チェック。
 - [ ] **正式リリース切替**:
-  - `.github/workflows/release.yml` のリリース種別を `release` へ変更（＋Modrinth 自動公開の追加検討）。
+  - `.github/workflows/release.yml` のリリース種別を `release` へ変更。
   - `gradle.properties` を `1.0.0` に更新、`README.md`・`CHANGELOG.md`・配布ページ用スクショ／英語概要を整備。
 
 ### 5. `1.0.0` リリース後
