@@ -17,6 +17,7 @@ public final class ClientTweakState {
     private static boolean serverAllowed = false;
     private static boolean singleplayer = false;
     private static long allowedMask = 0L;
+    private static long unlockedMask = 0L;
     private static boolean restoredThisSession = false;
     private static volatile long effectiveMask = 0L;
     private static final PlayerTweakData ACTIVE_DATA = new PlayerTweakData();
@@ -40,12 +41,20 @@ public final class ClientTweakState {
         return serverHandshakeReceived && serverAllowed && (allowedMask & id.bit()) != 0L;
     }
 
+    public static boolean isUnlocked(TweakId id) {
+        return serverHandshakeReceived && (unlockedMask & id.bit()) != 0L;
+    }
+
+    public static boolean isUsable(TweakId id) {
+        return isAllowed(id) && isUnlocked(id);
+    }
+
     public static boolean isEffectivelyEnabled(TweakId id) {
         return (effectiveMask & id.bit()) != 0L;
     }
 
     private static void updateEffectiveMask() {
-        effectiveMask = (serverHandshakeReceived && serverAllowed) ? (ACTIVE_DATA.toMask() & allowedMask) : 0L;
+        effectiveMask = (serverHandshakeReceived && serverAllowed) ? (ACTIVE_DATA.toMask() & allowedMask & unlockedMask) : 0L;
     }
 
     public static double getValue(TweakId id) {
@@ -62,14 +71,16 @@ public final class ClientTweakState {
         serverAllowed = payload.serverAllowed();
         singleplayer = payload.singleplayer();
         allowedMask = payload.allowedMask();
+        unlockedMask = payload.unlockedMask();
 
-        ACTIVE_DATA.applyMask(payload.activeMask() & allowedMask);
+        long usableMask = allowedMask & unlockedMask;
+        ACTIVE_DATA.applyMask(payload.activeMask() & usableMask);
         ACTIVE_DATA.applyValueMap(payload.values());
         updateEffectiveMask();
 
         if (firstHandshake && serverAllowed && ClientConfig.isAutoRestoreOnJoin() && !restoredThisSession) {
             restoredThisSession = true;
-            long desiredMask = ClientConfig.getSavedEnabledMask() & allowedMask;
+            long desiredMask = ClientConfig.getSavedEnabledMask() & usableMask;
             if (desiredMask != 0L || !ClientConfig.getSavedValueMap().isEmpty()) {
                 Services.PLATFORM.sendToServer(new HyperTweaksPayloads.C2SBatchSyncPayload(
                         desiredMask,
@@ -92,6 +103,7 @@ public final class ClientTweakState {
         serverAllowed = false;
         singleplayer = false;
         allowedMask = 0L;
+        unlockedMask = 0L;
         restoredThisSession = false;
         ACTIVE_DATA.clearEnabled();
         updateEffectiveMask();
@@ -117,6 +129,16 @@ public final class ClientTweakState {
         if (!isAllowed(id)) {
             if (showOverlay && player != null) {
                 player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_disabled_by_server", id.displayName()).withStyle(ChatFormatting.RED));
+            }
+            return;
+        }
+        if (!isUnlocked(id)) {
+            if (showOverlay && player != null) {
+                player.sendOverlayMessage(Component.translatable(
+                        "hypertweaks.message.locked_not_unlocked",
+                        id.displayName(),
+                        id.unlockTier().requirementText()
+                ).withStyle(ChatFormatting.GOLD));
             }
             return;
         }
@@ -146,7 +168,7 @@ public final class ClientTweakState {
         }
         double snapped = id.clampAndSnap(rawValue);
         ClientConfig.setSavedValue(id, snapped);
-        if (!isAllowed(id)) {
+        if (!isUsable(id)) {
             return;
         }
         ACTIVE_DATA.setValue(id, snapped);

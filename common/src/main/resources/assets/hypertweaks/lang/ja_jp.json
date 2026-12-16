@@ -20,6 +20,7 @@
   "hypertweaks.gui.disable_all": "すべてOFF",
   "hypertweaks.gui.auto_restore": "参加時に自動復元: %s",
   "hypertweaks.gui.xray_targets": "対象設定",
+  "hypertweaks.gui.unlock_requirement": "解放条件: %s",
 
   "hypertweaks.xray_config.title": "X-Ray 対象ブロック設定",
   "hypertweaks.xray_config.count": "%d 件選択中",
@@ -40,6 +41,11 @@
   "hypertweaks.state.on": "ON",
   "hypertweaks.state.off": "OFF",
   "hypertweaks.state.locked": "ロック中",
+  "hypertweaks.state.not_unlocked": "未解放",
+
+  "hypertweaks.unlock.stone": "丸石・石を入手",
+  "hypertweaks.unlock.iron": "鉄インゴットを入手",
+  "hypertweaks.unlock.diamond": "ダイヤモンドを入手",
 
   "hypertweaks.status.singleplayer": "シングルプレイ (許可済み)",
   "hypertweaks.status.server_allowed": "サーバー許可済み",
@@ -50,6 +56,8 @@
   "hypertweaks.message.locked_no_server": "[Hyper Tweaks] ロック中: このサーバーにはMODが導入されていません。",
   "hypertweaks.message.locked_no_permission": "[Hyper Tweaks] ロック中: 使用権限がありません。",
   "hypertweaks.message.locked_disabled_by_server": "[Hyper Tweaks] %s はサーバー設定で無効化されています。",
+  "hypertweaks.message.locked_not_unlocked": "[Hyper Tweaks] %s は未解放です（解放条件: %s）",
+  "hypertweaks.message.unlocked": "[Hyper Tweaks] 機能を解放しました: %s",
   "hypertweaks.message.duplicator_disabled": "[Hyper Tweaks] アイテム複製機はサーバー設定で無効化されています。",
 
   "block.hypertweaks.item_duplicator": "アイテム複製機",

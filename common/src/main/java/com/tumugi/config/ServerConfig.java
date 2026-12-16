@@ -112,8 +112,13 @@ public final class ServerConfig {
         return canUseTweaks(server, player) && !isItemDuplicatorDisabled();
     }
 
+    public static boolean isRequireUnlockInSurvival() {
+        return data.requireUnlockInSurvival;
+    }
+
     public static final class Data {
         public boolean allowSingleplayerOwner = true;
+        public boolean requireUnlockInSurvival = true;
         public int requiredPermissionLevel = 2;
         public List<String> allowedPlayers = new ArrayList<>();
         public List<String> disabledTweaks = new ArrayList<>();

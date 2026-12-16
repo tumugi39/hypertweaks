@@ -82,7 +82,7 @@ public class HyperTweaks {
     }
 
     private void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1").optional();
+        PayloadRegistrar registrar = event.registrar("2").optional();
         registrar.playToClient(
                 HyperTweaksPayloads.S2CPermissionSyncPayload.TYPE,
                 HyperTweaksPayloads.S2CPermissionSyncPayload.STREAM_CODEC

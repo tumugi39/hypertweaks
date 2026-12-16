@@ -137,11 +137,16 @@ public final class HyperTweaksScreen extends Screen {
 
         for (TweakId id : filtered) {
             boolean allowed = ClientTweakState.isAllowed(id);
+            boolean unlocked = ClientTweakState.isUnlocked(id);
+            boolean usable = allowed && unlocked;
+            boolean lockedByProgression = allowed && !unlocked && id.requiresUnlock();
             boolean enabled = ClientTweakState.isEffectivelyEnabled(id);
 
             Component toggleLabel;
             if (!allowed) {
                 toggleLabel = Component.translatable("hypertweaks.state.locked").withStyle(ChatFormatting.DARK_GRAY);
+            } else if (!unlocked) {
+                toggleLabel = Component.translatable("hypertweaks.state.not_unlocked").withStyle(ChatFormatting.GOLD);
             } else if (enabled) {
                 toggleLabel = Component.translatable("hypertweaks.state.on").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD);
             } else {
@@ -155,7 +160,7 @@ public final class HyperTweaksScreen extends Screen {
                 ClientTweakState.toggleTweak(id, false);
                 refreshFromState();
             }).bounds(toggleX, 0, toggleWidth, 20).build();
-            toggleButton.active = allowed;
+            toggleButton.active = usable;
             this.addWidget(toggleButton);
 
             TweakSlider slider = null;
@@ -170,7 +175,7 @@ public final class HyperTweaksScreen extends Screen {
                         id,
                         ClientTweakState.getValue(id)
                 );
-                slider.active = allowed;
+                slider.active = usable;
                 this.addWidget(slider);
             }
 
@@ -187,10 +192,18 @@ public final class HyperTweaksScreen extends Screen {
 
             int textMaxWidth = Math.max(60, controlsLeft - (this.listLeft + 11) - 8);
             List<FormattedCharSequence> descLines = this.font.split(id.description(), textMaxWidth);
-            int descTopOffset = descLines.size() <= 1 ? 23 : 20;
-            int cardHeight = Math.max(MIN_CARD_HEIGHT, descTopOffset + descLines.size() * DESC_LINE_HEIGHT + 6);
+            List<FormattedCharSequence> unlockLines = lockedByProgression
+                    ? this.font.split(
+                            Component.translatable("hypertweaks.gui.unlock_requirement", id.unlockTier().requirementText()),
+                            textMaxWidth
+                    )
+                    : List.of();
+            int totalLines = descLines.size() + unlockLines.size();
+            int descTopOffset = totalLines <= 1 ? 23 : 20;
+            int extraGap = unlockLines.isEmpty() ? 0 : 2;
+            int cardHeight = Math.max(MIN_CARD_HEIGHT, descTopOffset + totalLines * DESC_LINE_HEIGHT + extraGap + 6);
 
-            this.cards.add(new TweakCard(id, toggleButton, slider, extraButton, descLines, cardHeight));
+            this.cards.add(new TweakCard(id, toggleButton, slider, extraButton, descLines, unlockLines, cardHeight));
         }
 
         clampScroll();
@@ -232,16 +245,16 @@ public final class HyperTweaksScreen extends Screen {
         for (TweakCard card : this.cards) {
             int widgetY = y + (card.height() - 20) / 2;
             boolean widgetVisible = (widgetY + 20) > this.listTop && widgetY < this.listBottom;
-            boolean allowed = ClientTweakState.isAllowed(card.id());
+            boolean usable = ClientTweakState.isUsable(card.id());
 
             card.toggleButton().setY(widgetY);
             card.toggleButton().setVisible(widgetVisible);
-            card.toggleButton().active = widgetVisible && allowed;
+            card.toggleButton().active = widgetVisible && usable;
 
             if (card.slider() != null) {
                 card.slider().setY(widgetY);
                 card.slider().setVisible(widgetVisible);
-                card.slider().active = widgetVisible && allowed;
+                card.slider().active = widgetVisible && usable;
             }
 
             if (card.extraButton() != null) {
@@ -326,25 +339,35 @@ public final class HyperTweaksScreen extends Screen {
             int cardHeight = card.height();
             if (y + cardHeight >= this.listTop && y <= this.listBottom) {
                 boolean allowed = ClientTweakState.isAllowed(card.id());
+                boolean unlocked = ClientTweakState.isUnlocked(card.id());
+                boolean lockedByProgression = allowed && !unlocked && card.id().requiresUnlock();
                 boolean enabled = ClientTweakState.isEffectivelyEnabled(card.id());
                 int bgColor = enabled ? 0xFF182834 : 0xFF181C29;
-                int borderColor = enabled ? 0xFF34A8C7 : (allowed ? 0xFF2A3145 : 0xFF232633);
+                int borderColor = enabled ? 0xFF34A8C7 : (lockedByProgression ? 0xFF5A4626 : (allowed ? 0xFF2A3145 : 0xFF232633));
 
                 graphics.fill(this.listLeft, y, this.listRight, y + cardHeight, bgColor);
                 graphics.outline(this.listLeft, y, cardWidth, cardHeight, borderColor);
 
                 // Left accent stripe
-                int stripeColor = enabled ? 0xFF38D39F : (allowed ? 0xFF3B445E : 0xFF55333A);
+                int stripeColor = enabled ? 0xFF38D39F : (lockedByProgression ? 0xFFD49B35 : (allowed ? 0xFF3B445E : 0xFF55333A));
                 graphics.fill(this.listLeft + 1, y + 1, this.listLeft + 4, y + cardHeight - 1, stripeColor);
 
-                int titleColor = !allowed ? 0xFF7B8194 : (enabled ? 0xFF7CE8FF : 0xFFE8ECF7);
-                int titleY = y + (card.descLines().size() <= 1 ? 8 : 7);
+                int titleColor = !allowed ? 0xFF7B8194 : (lockedByProgression ? 0xFFB8A98C : (enabled ? 0xFF7CE8FF : 0xFFE8ECF7));
+                int totalLines = card.descLines().size() + card.unlockLines().size();
+                int titleY = y + (totalLines <= 1 ? 8 : 7);
                 graphics.text(this.font, card.id().displayName(), this.listLeft + 11, titleY, titleColor);
 
-                int descY = y + (card.descLines().size() <= 1 ? 23 : 20);
+                int descY = y + (totalLines <= 1 ? 23 : 20);
                 for (FormattedCharSequence line : card.descLines()) {
                     graphics.text(this.font, line, this.listLeft + 11, descY, 0xFF9AA3B8);
                     descY += DESC_LINE_HEIGHT;
+                }
+                if (!card.unlockLines().isEmpty()) {
+                    descY += 2;
+                    for (FormattedCharSequence line : card.unlockLines()) {
+                        graphics.text(this.font, line, this.listLeft + 11, descY, 0xFFE6B450);
+                        descY += DESC_LINE_HEIGHT;
+                    }
                 }
 
                 card.toggleButton().extractRenderState(graphics);
@@ -402,6 +425,7 @@ public final class HyperTweaksScreen extends Screen {
             TweakSlider slider,
             Button extraButton,
             List<FormattedCharSequence> descLines,
+            List<FormattedCharSequence> unlockLines,
             int height
     ) {
     }

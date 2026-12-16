@@ -1,0 +1,158 @@
+name: Release & Publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version_type:
+        description: 'Release channel (alpha / beta / release)'
+        type: choice
+        options:
+          - alpha
+          - beta
+          - release
+        default: alpha # 安定版になったら 'release' に変更
+      publish_github_release:
+        description: 'Create GitHub Release'
+        type: boolean
+        default: true
+      publish_curseforge:
+        description: 'Publish to CurseForge'
+        type: boolean
+        default: true
+
+env:
+  CURSEFORGE_PROJECT_ID: 1874058
+  DEFAULT_VERSION_TYPE: alpha # 安定版になったら 'release' に変更
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Read metadata and extract changelog
+        id: meta
+        shell: bash
+        run: |
+          MOD_VERSION=$(grep '^version=' gradle.properties | cut -d= -f2- | tr -d '\r')
+          MC_VERSION=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2- | tr -d '\r')
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION_TYPE="${{ inputs.version_type }}"
+            TAG_NAME="v${MOD_VERSION%%+*}"
+          else
+            TAG_NAME="${GITHUB_REF_NAME}"
+            if [[ "${TAG_NAME}" == *"-alpha"* ]]; then
+              VERSION_TYPE="alpha"
+            elif [[ "${TAG_NAME}" == *"-beta"* ]]; then
+              VERSION_TYPE="beta"
+            else
+              VERSION_TYPE="${DEFAULT_VERSION_TYPE}"
+            fi
+          fi
+
+          mkdir -p build
+          MOD_VERSION="${MOD_VERSION}" python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          mod_version = os.environ["MOD_VERSION"]
+          changelog_path = Path("CHANGELOG.md")
+          out_path = Path("build/release-changelog.md")
+
+          if not changelog_path.exists():
+              out_path.write_text(f"Release {mod_version}\n", encoding="utf-8")
+              raise SystemExit(0)
+
+          text = changelog_path.read_text(encoding="utf-8")
+          sections = re.split(r"(?m)^(?=## \[)", text)
+
+          target = None
+          fallback = None
+          for sec in sections:
+              m = re.match(r"^## \[([^\]]+)\]", sec)
+              if not m:
+                  continue
+              heading = m.group(1)
+              if heading == mod_version:
+                  target = sec.strip()
+                  break
+              if fallback is None and heading.lower() != "unreleased":
+                  fallback = sec.strip()
+
+          chosen = target or fallback or f"Release {mod_version}"
+          out_path.write_text(chosen + "\n", encoding="utf-8")
+          PY
+
+          echo "mod_version=${MOD_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "mc_version=${MC_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "version_type=${VERSION_TYPE}" >> "$GITHUB_OUTPUT"
+          echo "tag_name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "fabric_jar=fabric/build/libs/hypertweaks-fabric-${MOD_VERSION}.jar" >> "$GITHUB_OUTPUT"
+          echo "neoforge_jar=neoforge/build/libs/hypertweaks-neoforge-${MOD_VERSION}.jar" >> "$GITHUB_OUTPUT"
+
+      - name: Build Fabric & NeoForge JARs
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew :fabric:build :neoforge:build --no-daemon
+          test -f "${{ steps.meta.outputs.fabric_jar }}"
+          test -f "${{ steps.meta.outputs.neoforge_jar }}"
+
+      - name: Publish to GitHub Releases
+        if: github.event_name == 'push' || inputs.publish_github_release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag_name }}
+          name: Hyper Tweaks ${{ steps.meta.outputs.mod_version }}
+          body_path: build/release-changelog.md
+          prerelease: ${{ steps.meta.outputs.version_type != 'release' }}
+          files: |
+            ${{ steps.meta.outputs.fabric_jar }}
+            ${{ steps.meta.outputs.neoforge_jar }}
+
+      - name: Publish Fabric to CurseForge
+        if: github.event_name == 'push' || inputs.publish_curseforge
+        uses: Kir-Antipov/mc-publish@v3
+        with:
+          curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: ${{ steps.meta.outputs.fabric_jar }}
+          name: Hyper Tweaks ${{ steps.meta.outputs.mod_version }} (Fabric)
+          version: ${{ steps.meta.outputs.mod_version }}-fabric
+          version-type: ${{ steps.meta.outputs.version_type }}
+          loaders: fabric
+          game-versions: ${{ steps.meta.outputs.mc_version }}
+          dependencies: fabric-api(required){curseforge:306612}
+          changelog-file: build/release-changelog.md
+
+      - name: Publish NeoForge to CurseForge
+        if: github.event_name == 'push' || inputs.publish_curseforge
+        uses: Kir-Antipov/mc-publish@v3
+        with:
+          curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: ${{ steps.meta.outputs.neoforge_jar }}
+          name: Hyper Tweaks ${{ steps.meta.outputs.mod_version }} (NeoForge)
+          version: ${{ steps.meta.outputs.mod_version }}-neoforge
+          version-type: ${{ steps.meta.outputs.version_type }}
+          loaders: neoforge
+          game-versions: ${{ steps.meta.outputs.mc_version }}
+          changelog-file: build/release-changelog.md

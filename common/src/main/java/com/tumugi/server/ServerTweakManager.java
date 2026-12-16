@@ -6,16 +6,22 @@ import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.platform.Services;
 import com.tumugi.tweak.PlayerTweakData;
 import com.tumugi.tweak.TweakId;
+import com.tumugi.tweak.TweakUnlockTier;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -42,32 +48,45 @@ public final class ServerTweakManager {
     private static final Map<UUID, PlayerTweakData> PLAYER_DATA = new ConcurrentHashMap<>();
     private static final Set<UUID> GRANTED_FLIGHT = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, Long> LAST_ALLOWED_MASK = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_UNLOCKED_MASK = new ConcurrentHashMap<>();
+    private static int unlockCheckTickCounter = 0;
 
     private ServerTweakManager() {
     }
 
     public static void onServerStarting(MinecraftServer server) {
         ServerConfig.load();
+        PlayerUnlockStore.load(server);
         PLAYER_DATA.clear();
         GRANTED_FLIGHT.clear();
         LAST_ALLOWED_MASK.clear();
+        LAST_UNLOCKED_MASK.clear();
+        unlockCheckTickCounter = 0;
     }
 
     public static void onServerStopping(MinecraftServer server) {
+        PlayerUnlockStore.saveIfDirty();
+        PlayerUnlockStore.clear();
         PLAYER_DATA.clear();
         GRANTED_FLIGHT.clear();
         LAST_ALLOWED_MASK.clear();
+        LAST_UNLOCKED_MASK.clear();
+        unlockCheckTickCounter = 0;
     }
 
     public static void onPlayerJoin(MinecraftServer server, ServerPlayer player) {
         UUID uuid = player.getUUID();
         PLAYER_DATA.computeIfAbsent(uuid, ignored -> new PlayerTweakData());
+        evaluateUnlocks(server, player, false);
         long allowedMask = ServerConfig.getAllowedMask(server, player);
+        long unlockedMask = getEffectiveUnlockedMask(server, player);
+        long usableMask = allowedMask & unlockedMask;
         LAST_ALLOWED_MASK.put(uuid, allowedMask);
+        LAST_UNLOCKED_MASK.put(uuid, unlockedMask);
         PlayerTweakData data = PLAYER_DATA.get(uuid);
-        data.filterByAllowedMask(allowedMask);
-        applyPersistentEffects(player, data, allowedMask);
-        syncToPlayer(server, player, allowedMask, data);
+        data.filterByAllowedMask(usableMask);
+        applyPersistentEffects(player, data, usableMask);
+        syncToPlayer(server, player, allowedMask, unlockedMask, data);
     }
 
     public static void onPlayerLeave(ServerPlayer player) {
@@ -76,6 +95,7 @@ public final class ServerTweakManager {
         revokeGrantedFlight(player);
         PLAYER_DATA.remove(uuid);
         LAST_ALLOWED_MASK.remove(uuid);
+        LAST_UNLOCKED_MASK.remove(uuid);
         MiningTweakHandler.clearPlayer(uuid);
     }
 
@@ -83,61 +103,79 @@ public final class ServerTweakManager {
         UUID uuid = player.getUUID();
         PlayerTweakData data = PLAYER_DATA.computeIfAbsent(uuid, ignored -> new PlayerTweakData());
         long allowedMask = ServerConfig.getAllowedMask(server, player);
+        long unlockedMask = getEffectiveUnlockedMask(server, player);
+        long usableMask = allowedMask & unlockedMask;
         LAST_ALLOWED_MASK.put(uuid, allowedMask);
-        data.filterByAllowedMask(allowedMask);
-        applyPersistentEffects(player, data, allowedMask);
-        syncToPlayer(server, player, allowedMask, data);
+        LAST_UNLOCKED_MASK.put(uuid, unlockedMask);
+        data.filterByAllowedMask(usableMask);
+        applyPersistentEffects(player, data, usableMask);
+        syncToPlayer(server, player, allowedMask, unlockedMask, data);
     }
 
     public static void handleUpdate(MinecraftServer server, ServerPlayer player, HyperTweaksPayloads.C2STweakUpdatePayload payload) {
         UUID uuid = player.getUUID();
         PlayerTweakData data = PLAYER_DATA.computeIfAbsent(uuid, ignored -> new PlayerTweakData());
         long allowedMask = ServerConfig.getAllowedMask(server, player);
+        long unlockedMask = getEffectiveUnlockedMask(server, player);
+        long usableMask = allowedMask & unlockedMask;
         LAST_ALLOWED_MASK.put(uuid, allowedMask);
+        LAST_UNLOCKED_MASK.put(uuid, unlockedMask);
 
         TweakId id = TweakId.byId(payload.tweakId());
-        if (id != null && (allowedMask & id.bit()) != 0L) {
+        if (id != null && (usableMask & id.bit()) != 0L) {
             data.setEnabled(id, payload.enabled());
             if (id.hasParameter()) {
                 data.setValue(id, payload.value());
             }
         }
-        data.filterByAllowedMask(allowedMask);
-        applyPersistentEffects(player, data, allowedMask);
-        syncToPlayer(server, player, allowedMask, data);
+        data.filterByAllowedMask(usableMask);
+        applyPersistentEffects(player, data, usableMask);
+        syncToPlayer(server, player, allowedMask, unlockedMask, data);
     }
 
     public static void handleBatchSync(MinecraftServer server, ServerPlayer player, HyperTweaksPayloads.C2SBatchSyncPayload payload) {
         UUID uuid = player.getUUID();
         PlayerTweakData data = PLAYER_DATA.computeIfAbsent(uuid, ignored -> new PlayerTweakData());
         long allowedMask = ServerConfig.getAllowedMask(server, player);
+        long unlockedMask = getEffectiveUnlockedMask(server, player);
+        long usableMask = allowedMask & unlockedMask;
         LAST_ALLOWED_MASK.put(uuid, allowedMask);
+        LAST_UNLOCKED_MASK.put(uuid, unlockedMask);
 
         data.applyValueMap(payload.values());
-        data.applyMask(payload.enabledMask() & allowedMask);
-        applyPersistentEffects(player, data, allowedMask);
-        syncToPlayer(server, player, allowedMask, data);
+        data.applyMask(payload.enabledMask() & usableMask);
+        applyPersistentEffects(player, data, usableMask);
+        syncToPlayer(server, player, allowedMask, unlockedMask, data);
     }
 
     public static void onServerTick(MinecraftServer server) {
+        unlockCheckTickCounter++;
+        boolean checkUnlocks = (unlockCheckTickCounter % 10 == 0);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             UUID uuid = player.getUUID();
             PlayerTweakData data = PLAYER_DATA.computeIfAbsent(uuid, ignored -> new PlayerTweakData());
+            if (checkUnlocks) {
+                evaluateUnlocks(server, player, true);
+            }
             long allowedMask = ServerConfig.getAllowedMask(server, player);
-            Long previousMask = LAST_ALLOWED_MASK.put(uuid, allowedMask);
-            if (previousMask == null || previousMask != allowedMask) {
-                data.filterByAllowedMask(allowedMask);
-                applyPersistentEffects(player, data, allowedMask);
-                syncToPlayer(server, player, allowedMask, data);
+            long unlockedMask = getEffectiveUnlockedMask(server, player);
+            long usableMask = allowedMask & unlockedMask;
+            Long previousAllowed = LAST_ALLOWED_MASK.put(uuid, allowedMask);
+            Long previousUnlocked = LAST_UNLOCKED_MASK.put(uuid, unlockedMask);
+            if (previousAllowed == null || previousAllowed != allowedMask
+                    || previousUnlocked == null || previousUnlocked != unlockedMask) {
+                data.filterByAllowedMask(usableMask);
+                applyPersistentEffects(player, data, usableMask);
+                syncToPlayer(server, player, allowedMask, unlockedMask, data);
             }
 
-            if (allowedMask == 0L) {
+            if (usableMask == 0L) {
                 continue;
             }
 
-            applyFlightTick(player, data, allowedMask);
+            applyFlightTick(player, data, usableMask);
 
-            if (isEffective(data, allowedMask, TweakId.NO_HUNGER)) {
+            if (isEffective(data, usableMask, TweakId.NO_HUNGER)) {
                 FoodData food = player.getFoodData();
                 if (food.getFoodLevel() < 20) {
                     food.setFoodLevel(20);
@@ -147,10 +185,72 @@ public final class ServerTweakManager {
                 }
             }
 
-            if (isEffective(data, allowedMask, TweakId.ITEM_MAGNET) && player.isAlive() && !player.isSpectator()) {
+            if (isEffective(data, usableMask, TweakId.ITEM_MAGNET) && player.isAlive() && !player.isSpectator()) {
                 applyItemMagnet(player, data.getValue(TweakId.ITEM_MAGNET));
             }
         }
+    }
+
+    private static long getEffectiveUnlockedMask(MinecraftServer server, ServerPlayer player) {
+        if (!ServerConfig.isRequireUnlockInSurvival() || player.isCreative()) {
+            return TweakId.allMask();
+        }
+        return PlayerUnlockStore.getPersistedUnlockedMask(player.getUUID());
+    }
+
+    private static long evaluateUnlocks(MinecraftServer server, ServerPlayer player, boolean notifyPlayer) {
+        if (!ServerConfig.isRequireUnlockInSurvival() || player.isCreative() || player.isSpectator()) {
+            return 0L;
+        }
+        long existing = PlayerUnlockStore.getPersistedUnlockedMask(player.getUUID());
+        long candidateMask = 0L;
+        for (TweakUnlockTier tier : TweakUnlockTier.values()) {
+            if (!tier.requiresUnlock()) {
+                continue;
+            }
+            long tierMask = TweakId.maskForTier(tier);
+            if ((existing & tierMask) == tierMask) {
+                continue;
+            }
+            if (tier.matchesAdvancement(server, player) || tier.matchesInventory(player)) {
+                candidateMask |= tierMask;
+            }
+        }
+        if (candidateMask == 0L) {
+            return 0L;
+        }
+        long newlyUnlocked = PlayerUnlockStore.grantUnlocks(player.getUUID(), candidateMask);
+        if (newlyUnlocked != 0L && notifyPlayer) {
+            long allowedMask = ServerConfig.getAllowedMask(server, player);
+            long visibleMask = newlyUnlocked & allowedMask;
+            if (visibleMask != 0L) {
+                MutableComponent names = Component.empty();
+                boolean first = true;
+                for (TweakId id : TweakId.values()) {
+                    if ((visibleMask & id.bit()) != 0L) {
+                        if (!first) {
+                            names.append(", ");
+                        }
+                        names.append(id.displayName());
+                        first = false;
+                    }
+                }
+                player.sendSystemMessage(
+                        Component.translatable("hypertweaks.message.unlocked", names).withStyle(ChatFormatting.GOLD)
+                );
+                player.level().playSound(
+                        null,
+                        player.getX(),
+                        player.getY(),
+                        player.getZ(),
+                        SoundEvents.PLAYER_LEVELUP,
+                        SoundSource.PLAYERS,
+                        0.5F,
+                        1.2F
+                );
+            }
+        }
+        return newlyUnlocked;
     }
 
     public static boolean isGodModeActive(ServerPlayer player) {
@@ -167,7 +267,9 @@ public final class ServerTweakManager {
             return false;
         }
         Long allowedMask = LAST_ALLOWED_MASK.get(player.getUUID());
-        return allowedMask != null && (allowedMask & id.bit()) != 0L;
+        Long unlockedMask = LAST_UNLOCKED_MASK.get(player.getUUID());
+        return allowedMask != null && unlockedMask != null
+                && ((allowedMask & unlockedMask) & id.bit()) != 0L;
     }
 
     public static double getTweakValue(ServerPlayer player, TweakId id) {
@@ -324,11 +426,12 @@ public final class ServerTweakManager {
         removeModifier(player, Attributes.BLOCK_BREAK_SPEED, MOD_FAST_BREAK);
     }
 
-    private static void syncToPlayer(MinecraftServer server, ServerPlayer player, long allowedMask, PlayerTweakData data) {
+    private static void syncToPlayer(MinecraftServer server, ServerPlayer player, long allowedMask, long unlockedMask, PlayerTweakData data) {
         HyperTweaksPayloads.S2CPermissionSyncPayload payload = new HyperTweaksPayloads.S2CPermissionSyncPayload(
                 allowedMask != 0L,
                 server.isSingleplayer(),
                 allowedMask,
+                unlockedMask,
                 data.toMask(),
                 data.toValueMap()
         );

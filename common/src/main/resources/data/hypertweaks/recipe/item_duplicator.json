@@ -2,14 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": "minecraft:gold_ingot",
-    "D": "minecraft:diamond",
-    "E": "minecraft:ender_pearl"
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "D": "minecraft:diamond"
   },
   "pattern": [
-    "GDG",
-    "DED",
-    "GDG"
+    "IRI",
+    "RDR",
+    "IRI"
   ],
   "result": {
     "id": "hypertweaks:item_duplicator"

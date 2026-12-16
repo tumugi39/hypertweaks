@@ -44,6 +44,7 @@ public final class HyperTweaksPayloads {
             boolean serverAllowed,
             boolean singleplayer,
             long allowedMask,
+            long unlockedMask,
             long activeMask,
             Map<String, Double> values
     ) implements CustomPacketPayload {
@@ -57,12 +58,14 @@ public final class HyperTweaksPayloads {
                     buf.writeBoolean(payload.serverAllowed());
                     buf.writeBoolean(payload.singleplayer());
                     buf.writeLong(payload.allowedMask());
+                    buf.writeLong(payload.unlockedMask());
                     buf.writeLong(payload.activeMask());
                     writeValueMap(buf, payload.values());
                 },
                 buf -> new S2CPermissionSyncPayload(
                         buf.readBoolean(),
                         buf.readBoolean(),
+                        buf.readLong(),
                         buf.readLong(),
                         buf.readLong(),
                         readValueMap(buf)

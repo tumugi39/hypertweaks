@@ -1,5 +1,7 @@
 # Hyper Tweaks
 
+[![CurseForge](https://img.shields.io/badge/CurseForge-Hyper%20Tweaks-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/hypertweaks)
+
 **Hyper Tweaks** は、シングルプレイや権限管理されたマルチプレイサーバー向けに作られた、チート＆便利（QoL）機能集 MOD です。  
 Minecraft **26.4** の **Fabric** および **NeoForge** の両方に対応しています。
 
@@ -40,8 +42,22 @@ Minecraft **26.4** の **Fabric** および **NeoForge** の両方に対応し�
 ### 専用ブロック
 - **アイテム複製機 (`hypertweaks:item_duplicator`)**
   - ワールドに設置して右クリックで専用 GUI を開き、左の原本スロットに置いたアイテムを右スロットから無限取り出し、または **`+1` / `+1スタック` / `満タン`** ボタンで複製できます。
-  - クリエイティブタブ「機能ブロック」またはサバイバルのクラフトレシピ（四隅に金インゴット、上下左右にダイヤモンド、中央にエンダーパール）から入手可能。破壊して回収できます（適正ツール: ツルハシ）。
+  - クリエイティブタブ「機能ブロック」またはサバイバルのクラフトレシピ（四隅に鉄インゴット、上下左右にレッドストーンダスト、中央にダイヤモンド）から入手可能。破壊して回収できます（適正ツール: ツルハシ）。
   - サーバー側で権限チェックが行われ、`disabledTweaks` に `"item_duplicator"` を追加すると無効化できます。
+
+---
+
+## サバイバル解放条件
+
+サバイバルモードではバランス調整のため、一部の強力な機能は初期状態で「未解放（OFF）」となっており、ワールド内で該当アイテム（または進捗）を取得するとそのワールドで恒久的に解放され、以降はいつでも ON/OFF できるようになります（クリエイティブモードでは最初からすべて解放されます）。
+
+| 解放段階 | 条件（アイテムまたは進捗） | 解放される機能 |
+| :--- | :--- | :--- |
+| **石段階** | 丸石・石を入手（または進捗「石器時代」） | サバイバル飛行 (`flight`)、移動速度ブースト (`speed_boost`)、高速採掘 (`fast_break`) |
+| **鉄段階** | 鉄インゴットを入手（または進捗「鉄の時代」） | 落下ダメージ無効 (`no_fall`)、空腹なし (`no_hunger`) |
+| **ダイヤ段階** | ダイヤモンドを入手（または進捗「ダイヤモンド！」） | 無敵モード (`god_mode`) |
+
+解放状態はワールドごとに `<world>/data/hypertweaks-unlocks.json` へ保存されます。サーバー設定 `requireUnlockInSurvival` を `false` にすると条件なしで解放できます。
 
 ---
 
@@ -68,6 +84,7 @@ Hyper Tweaks はサーバー同意・権限管理を前提とした設計にな�
 ```json
 {
   "allowSingleplayerOwner": true,
+  "requireUnlockInSurvival": true,
   "requiredPermissionLevel": 2,
   "allowedPlayers": [],
   "disabledTweaks": []
@@ -75,6 +92,7 @@ Hyper Tweaks はサーバー同意・権限管理を前提とした設計にな�
 ```
 
 - `allowSingleplayerOwner`: シングルプレイのワールドオーナーに無条件で許可するか（デフォルト: `true`）。`false` にするとシングルプレイでも権限レベル判定に従います。
+- `requireUnlockInSurvival`: サバイバルモードで対象機能の段階的解放条件を必須にするか（デフォルト: `true`）。`false` にすると最初から全機能が解放されます。
 - `requiredPermissionLevel`: 使用に必要な OP 権限レベル（`0` 〜 `4`、デフォルト: `2`）。`0` にするとサーバー内の全員が使用可能になります。
 - `allowedPlayers`: OP 権限がなくても使用を許可するプレイヤーの UUID またはプレイヤー名（MCID）のリスト。
 - `disabledTweaks`: サーバー全体で個別禁止したい機能の ID リスト（例: `["god_mode", "flight"]`）。
@@ -91,7 +109,7 @@ GUI やキーバインドで変更した各機能の ON/OFF 状態、スライ�
 - **Fabric 版**: Fabric Loader `0.20.1` 以上 / **Fabric API（必須）**
 - **NeoForge 版**: NeoForge `26.4` 以上 / **前提 MOD なし**
 
-ダウンロードしたローダーに対応する JAR ファイルを `mods` フォルダに入れて起動してください。マルチプレイで使用する場合は、クライアントとサーバーの両方に導入する必要があります。
+[CurseForge](https://www.curseforge.com/minecraft/mc-mods/hypertweaks) からダウンロードしたローダーに対応する JAR ファイルを `mods` フォルダに入れて起動してください。マルチプレイで使用する場合は、クライアントとサーバーの両方に導入する必要があります。
 
 ---
 

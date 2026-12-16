@@ -20,6 +20,7 @@
   "hypertweaks.gui.disable_all": "Disable All",
   "hypertweaks.gui.auto_restore": "Auto Restore: %s",
   "hypertweaks.gui.xray_targets": "Targets",
+  "hypertweaks.gui.unlock_requirement": "Unlock: %s",
 
   "hypertweaks.xray_config.title": "X-Ray Target Blocks",
   "hypertweaks.xray_config.count": "%d selected",
@@ -40,6 +41,11 @@
   "hypertweaks.state.on": "ON",
   "hypertweaks.state.off": "OFF",
   "hypertweaks.state.locked": "LOCKED",
+  "hypertweaks.state.not_unlocked": "LOCKED",
+
+  "hypertweaks.unlock.stone": "Obtain Cobblestone or Stone",
+  "hypertweaks.unlock.iron": "Obtain an Iron Ingot",
+  "hypertweaks.unlock.diamond": "Obtain a Diamond",
 
   "hypertweaks.status.singleplayer": "Singleplayer (Allowed)",
   "hypertweaks.status.server_allowed": "Server Allowed",
@@ -50,6 +56,8 @@
   "hypertweaks.message.locked_no_server": "[Hyper Tweaks] Locked: Mod is not installed on this server.",
   "hypertweaks.message.locked_no_permission": "[Hyper Tweaks] Locked: You do not have permission on this server.",
   "hypertweaks.message.locked_disabled_by_server": "[Hyper Tweaks] %s is disabled by server config.",
+  "hypertweaks.message.locked_not_unlocked": "[Hyper Tweaks] %s is locked (Unlock: %s).",
+  "hypertweaks.message.unlocked": "[Hyper Tweaks] Unlocked tweaks: %s",
   "hypertweaks.message.duplicator_disabled": "[Hyper Tweaks] Item Duplicator is disabled by server config.",
 
   "block.hypertweaks.item_duplicator": "Item Duplicator",
