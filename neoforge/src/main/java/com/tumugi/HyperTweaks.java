@@ -1,7 +1,9 @@
 package com.tumugi;
 
 import com.tumugi.block.ItemDuplicatorBlock;
+import com.tumugi.block.TrashCanBlock;
 import com.tumugi.menu.ItemDuplicatorMenu;
+import com.tumugi.menu.TrashCanMenu;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
 import com.tumugi.server.ServerTweakManager;
@@ -59,6 +61,10 @@ public class HyperTweaks {
             Block block = new ItemDuplicatorBlock();
             ModRegistries.setItemDuplicatorBlock(block);
             helper.register(ModRegistries.ITEM_DUPLICATOR_ID, block);
+
+            Block trashCanBlock = new TrashCanBlock();
+            ModRegistries.setTrashCanBlock(trashCanBlock);
+            helper.register(ModRegistries.TRASH_CAN_ID, trashCanBlock);
         });
         event.register(Registries.ITEM, helper -> {
             Item item = new BlockItem(
@@ -67,22 +73,38 @@ public class HyperTweaks {
             );
             ModRegistries.setItemDuplicator(item);
             helper.register(ModRegistries.ITEM_DUPLICATOR_ID, item);
+
+            Item trashCanItem = new BlockItem(
+                    ModRegistries.trashCanBlock(),
+                    new Item.Properties().setId(ModRegistries.TRASH_CAN_ITEM_KEY).useBlockDescriptionPrefix()
+            );
+            ModRegistries.setTrashCan(trashCanItem);
+            helper.register(ModRegistries.TRASH_CAN_ID, trashCanItem);
         });
         event.register(Registries.MENU, helper -> {
             MenuType<ItemDuplicatorMenu> menuType = new MenuType<>(ItemDuplicatorMenu::new, FeatureFlags.VANILLA_SET);
             ModRegistries.setItemDuplicatorMenuType(menuType);
             helper.register(ModRegistries.ITEM_DUPLICATOR_ID, menuType);
+
+            MenuType<TrashCanMenu> trashCanMenuType = new MenuType<>(TrashCanMenu::new, FeatureFlags.VANILLA_SET);
+            ModRegistries.setTrashCanMenuType(trashCanMenuType);
+            helper.register(ModRegistries.TRASH_CAN_ID, trashCanMenuType);
         });
     }
 
     private void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey().equals(ModRegistries.FUNCTIONAL_BLOCKS_TAB) && ModRegistries.itemDuplicator() != null) {
-            event.accept(ModRegistries.itemDuplicator());
+        if (event.getTabKey().equals(ModRegistries.FUNCTIONAL_BLOCKS_TAB)) {
+            if (ModRegistries.itemDuplicator() != null) {
+                event.accept(ModRegistries.itemDuplicator());
+            }
+            if (ModRegistries.trashCan() != null) {
+                event.accept(ModRegistries.trashCan());
+            }
         }
     }
 
     private void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("2").optional();
+        PayloadRegistrar registrar = event.registrar("3").optional();
         registrar.playToClient(
                 HyperTweaksPayloads.S2CPermissionSyncPayload.TYPE,
                 HyperTweaksPayloads.S2CPermissionSyncPayload.STREAM_CODEC

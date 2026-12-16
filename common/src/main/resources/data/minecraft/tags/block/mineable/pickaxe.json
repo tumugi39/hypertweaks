@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "hypertweaks:item_duplicator"
+    "hypertweaks:item_duplicator",
+    "hypertweaks:trash_can"
   ]
 }

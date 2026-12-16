@@ -5,8 +5,14 @@
   "key.hypertweaks.toggle.speed_boost": "移動速度ブースト 切替",
   "key.hypertweaks.toggle.no_fall": "落下ダメージ無効 切替",
   "key.hypertweaks.toggle.step_assist": "ステップアシスト 切替",
+  "key.hypertweaks.toggle.attack_damage": "攻撃力増加 切替",
+  "key.hypertweaks.toggle.attack_speed": "攻撃速度ブースト 切替",
+  "key.hypertweaks.toggle.xp_boost": "経験値ブースト 切替",
+  "key.hypertweaks.toggle.drop_boost": "ドロップ増加 切替",
+  "key.hypertweaks.toggle.mob_stealth": "モブステルス 切替",
   "key.hypertweaks.toggle.god_mode": "無敵モード 切替",
   "key.hypertweaks.toggle.no_hunger": "空腹なし 切替",
+  "key.hypertweaks.toggle.keep_inventory": "キープインベントリ 切替",
   "key.hypertweaks.toggle.fullbright": "フルブライト 切替",
   "key.hypertweaks.toggle.xray": "X-Ray 切替",
   "key.hypertweaks.toggle.item_magnet": "アイテムマグネット 切替",
@@ -35,6 +41,7 @@
 
   "hypertweaks.category.all": "すべて",
   "hypertweaks.category.movement": "移動",
+  "hypertweaks.category.combat": "戦闘",
   "hypertweaks.category.player": "プレイヤー",
   "hypertweaks.category.utility": "便利",
 
@@ -59,6 +66,7 @@
   "hypertweaks.message.locked_not_unlocked": "[Hyper Tweaks] %s は未解放です（解放条件: %s）",
   "hypertweaks.message.unlocked": "[Hyper Tweaks] 機能を解放しました: %s",
   "hypertweaks.message.duplicator_disabled": "[Hyper Tweaks] アイテム複製機はサーバー設定で無効化されています。",
+  "hypertweaks.message.trash_can_disabled": "[Hyper Tweaks] 簡易ゴミ箱はサーバー設定で無効化されています。",
 
   "block.hypertweaks.item_duplicator": "アイテム複製機",
   "item.hypertweaks.item_duplicator": "アイテム複製機",
@@ -66,6 +74,12 @@
   "hypertweaks.duplicator.btn.one": "+1",
   "hypertweaks.duplicator.btn.stack": "+1スタック",
   "hypertweaks.duplicator.btn.fill": "満タン",
+
+  "block.hypertweaks.trash_can": "簡易ゴミ箱",
+  "item.hypertweaks.trash_can": "簡易ゴミ箱",
+  "hypertweaks.trash_can.title": "簡易ゴミ箱",
+  "hypertweaks.trash_can.hint": "閉じると即時削除",
+  "hypertweaks.trash_can.btn.clear": "今すぐ削除",
 
   "hypertweaks.tweak.flight": "サバイバル飛行",
   "hypertweaks.tweak.flight.desc": "サバイバルモードでもクリエイティブ同様に飛行できます。",
@@ -82,11 +96,33 @@
   "hypertweaks.tweak.step_assist.desc": "ジャンプせずに段差を自動で登れるようにします。",
   "hypertweaks.param.step_assist": "高さ",
 
+  "hypertweaks.tweak.attack_damage": "攻撃力増加",
+  "hypertweaks.tweak.attack_damage.desc": "プレイヤーの攻撃ダメージを倍率強化します。",
+  "hypertweaks.param.attack_damage": "倍率",
+
+  "hypertweaks.tweak.attack_speed": "攻撃速度ブースト",
+  "hypertweaks.tweak.attack_speed.desc": "武器の攻撃クールダウン速度を倍率強化します。",
+  "hypertweaks.param.attack_speed": "倍率",
+
+  "hypertweaks.tweak.xp_boost": "経験値ブースト",
+  "hypertweaks.tweak.xp_boost.desc": "経験値オーブ回収時の獲得経験値を倍率増加します。",
+  "hypertweaks.param.xp_boost": "倍率",
+
+  "hypertweaks.tweak.drop_boost": "ドロップ増加",
+  "hypertweaks.tweak.drop_boost.desc": "モブ討伐時のアイテムドロップ抽選回数を増やします。",
+  "hypertweaks.param.drop_boost": "倍率",
+
+  "hypertweaks.tweak.mob_stealth": "モブステルス",
+  "hypertweaks.tweak.mob_stealth.desc": "敵対モブに視認・ターゲットされなくなります。",
+
   "hypertweaks.tweak.god_mode": "無敵モード",
   "hypertweaks.tweak.god_mode.desc": "あらゆるダメージを無効化します。",
 
   "hypertweaks.tweak.no_hunger": "空腹なし",
   "hypertweaks.tweak.no_hunger.desc": "満腹度と隠し満腹度を常に最大で維持します。",
+
+  "hypertweaks.tweak.keep_inventory": "キープインベントリ",
+  "hypertweaks.tweak.keep_inventory.desc": "死亡時にアイテムと経験値を失わなくなります。",
 
   "hypertweaks.tweak.fullbright": "フルブライト",
   "hypertweaks.tweak.fullbright.desc": "暗闇をなくし、どこでも明るく見やすくします。",

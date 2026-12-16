@@ -54,6 +54,61 @@ public enum TweakId {
             0.2,
             v -> String.format(Locale.ROOT, "%.1f blocks", v)
     ),
+    ATTACK_DAMAGE(
+            "attack_damage",
+            TweakCategory.COMBAT,
+            TweakUnlockTier.IRON,
+            true,
+            2.0,
+            1.5,
+            10.0,
+            0.5,
+            v -> String.format(Locale.ROOT, "x%.1f", v)
+    ),
+    ATTACK_SPEED(
+            "attack_speed",
+            TweakCategory.COMBAT,
+            TweakUnlockTier.IRON,
+            true,
+            2.0,
+            1.5,
+            5.0,
+            0.5,
+            v -> String.format(Locale.ROOT, "x%.1f", v)
+    ),
+    XP_BOOST(
+            "xp_boost",
+            TweakCategory.COMBAT,
+            TweakUnlockTier.DIAMOND,
+            true,
+            2.0,
+            2.0,
+            10.0,
+            1.0,
+            v -> String.format(Locale.ROOT, "x%.0f", v)
+    ),
+    DROP_BOOST(
+            "drop_boost",
+            TweakCategory.COMBAT,
+            TweakUnlockTier.DIAMOND,
+            true,
+            2.0,
+            2.0,
+            5.0,
+            1.0,
+            v -> String.format(Locale.ROOT, "x%.0f", v)
+    ),
+    MOB_STEALTH(
+            "mob_stealth",
+            TweakCategory.COMBAT,
+            TweakUnlockTier.DIAMOND,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            v -> ""
+    ),
     GOD_MODE(
             "god_mode",
             TweakCategory.PLAYER,
@@ -69,6 +124,17 @@ public enum TweakId {
             "no_hunger",
             TweakCategory.PLAYER,
             TweakUnlockTier.IRON,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            v -> ""
+    ),
+    KEEP_INVENTORY(
+            "keep_inventory",
+            TweakCategory.PLAYER,
+            TweakUnlockTier.NONE,
             false,
             0.0,
             0.0,

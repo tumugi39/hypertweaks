@@ -112,6 +112,19 @@ public final class ServerConfig {
         return canUseTweaks(server, player) && !isItemDuplicatorDisabled();
     }
 
+    public static boolean isTrashCanDisabled() {
+        for (String entry : data.disabledTweaks) {
+            if (entry != null && entry.equalsIgnoreCase("trash_can")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean canUseTrashCan(MinecraftServer server, ServerPlayer player) {
+        return canUseTweaks(server, player) && !isTrashCanDisabled();
+    }
+
     public static boolean isRequireUnlockInSurvival() {
         return data.requireUnlockInSurvival;
     }

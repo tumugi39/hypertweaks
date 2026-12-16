@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:cobblestone"
+  },
+  "pattern": [
+    "III",
+    "C C",
+    "CCC"
+  ],
+  "result": {
+    "id": "hypertweaks:trash_can"
+  }
+}

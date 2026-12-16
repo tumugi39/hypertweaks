@@ -1,7 +1,9 @@
 package com.tumugi;
 
 import com.tumugi.block.ItemDuplicatorBlock;
+import com.tumugi.block.TrashCanBlock;
 import com.tumugi.menu.ItemDuplicatorMenu;
+import com.tumugi.menu.TrashCanMenu;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
 import com.tumugi.server.ServerTweakManager;
@@ -51,8 +53,35 @@ public class HyperTweaks implements ModInitializer {
         );
         ModRegistries.setItemDuplicatorMenuType(duplicatorMenu);
 
+        Block trashCanBlock = Registry.register(
+                BuiltInRegistries.BLOCK,
+                ModRegistries.TRASH_CAN_ID,
+                new TrashCanBlock()
+        );
+        ModRegistries.setTrashCanBlock(trashCanBlock);
+
+        Item trashCanItem = Registry.register(
+                BuiltInRegistries.ITEM,
+                ModRegistries.TRASH_CAN_ID,
+                new BlockItem(
+                        trashCanBlock,
+                        new Item.Properties().setId(ModRegistries.TRASH_CAN_ITEM_KEY).useBlockDescriptionPrefix()
+                )
+        );
+        ModRegistries.setTrashCan(trashCanItem);
+
+        MenuType<TrashCanMenu> trashCanMenu = Registry.register(
+                BuiltInRegistries.MENU,
+                ModRegistries.TRASH_CAN_ID,
+                new MenuType<>(TrashCanMenu::new, FeatureFlags.VANILLA_SET)
+        );
+        ModRegistries.setTrashCanMenuType(trashCanMenu);
+
         CreativeModeTabEvents.modifyOutputEvent(ModRegistries.FUNCTIONAL_BLOCKS_TAB)
-                .register(output -> output.accept(duplicatorItem));
+                .register(output -> {
+                    output.accept(duplicatorItem);
+                    output.accept(trashCanItem);
+                });
 
         PayloadTypeRegistry.clientboundPlay().register(
                 HyperTweaksPayloads.S2CPermissionSyncPayload.TYPE,

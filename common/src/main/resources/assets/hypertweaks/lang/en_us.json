@@ -5,8 +5,14 @@
   "key.hypertweaks.toggle.speed_boost": "Toggle Speed Boost",
   "key.hypertweaks.toggle.no_fall": "Toggle No Fall Damage",
   "key.hypertweaks.toggle.step_assist": "Toggle Step Assist",
+  "key.hypertweaks.toggle.attack_damage": "Toggle Attack Damage",
+  "key.hypertweaks.toggle.attack_speed": "Toggle Attack Speed",
+  "key.hypertweaks.toggle.xp_boost": "Toggle XP Boost",
+  "key.hypertweaks.toggle.drop_boost": "Toggle Drop Boost",
+  "key.hypertweaks.toggle.mob_stealth": "Toggle Mob Stealth",
   "key.hypertweaks.toggle.god_mode": "Toggle God Mode",
   "key.hypertweaks.toggle.no_hunger": "Toggle No Hunger",
+  "key.hypertweaks.toggle.keep_inventory": "Toggle Keep Inventory",
   "key.hypertweaks.toggle.fullbright": "Toggle Fullbright",
   "key.hypertweaks.toggle.xray": "Toggle X-Ray",
   "key.hypertweaks.toggle.item_magnet": "Toggle Item Magnet",
@@ -35,6 +41,7 @@
 
   "hypertweaks.category.all": "All",
   "hypertweaks.category.movement": "Movement",
+  "hypertweaks.category.combat": "Combat",
   "hypertweaks.category.player": "Player",
   "hypertweaks.category.utility": "Utility",
 
@@ -59,6 +66,7 @@
   "hypertweaks.message.locked_not_unlocked": "[Hyper Tweaks] %s is locked (Unlock: %s).",
   "hypertweaks.message.unlocked": "[Hyper Tweaks] Unlocked tweaks: %s",
   "hypertweaks.message.duplicator_disabled": "[Hyper Tweaks] Item Duplicator is disabled by server config.",
+  "hypertweaks.message.trash_can_disabled": "[Hyper Tweaks] Trash Can is disabled by server config.",
 
   "block.hypertweaks.item_duplicator": "Item Duplicator",
   "item.hypertweaks.item_duplicator": "Item Duplicator",
@@ -66,6 +74,12 @@
   "hypertweaks.duplicator.btn.one": "+1",
   "hypertweaks.duplicator.btn.stack": "+1 Stack",
   "hypertweaks.duplicator.btn.fill": "Fill",
+
+  "block.hypertweaks.trash_can": "Trash Can",
+  "item.hypertweaks.trash_can": "Trash Can",
+  "hypertweaks.trash_can.title": "Trash Can",
+  "hypertweaks.trash_can.hint": "Deleted on close",
+  "hypertweaks.trash_can.btn.clear": "Clear",
 
   "hypertweaks.tweak.flight": "Survival Flight",
   "hypertweaks.tweak.flight.desc": "Allows creative-style flying in survival mode.",
@@ -82,11 +96,33 @@
   "hypertweaks.tweak.step_assist.desc": "Automatically step up full blocks without jumping.",
   "hypertweaks.param.step_assist": "Height",
 
+  "hypertweaks.tweak.attack_damage": "Attack Damage",
+  "hypertweaks.tweak.attack_damage.desc": "Multiplies player attack damage.",
+  "hypertweaks.param.attack_damage": "Power",
+
+  "hypertweaks.tweak.attack_speed": "Attack Speed",
+  "hypertweaks.tweak.attack_speed.desc": "Multiplies weapon attack cooldown speed.",
+  "hypertweaks.param.attack_speed": "Speed",
+
+  "hypertweaks.tweak.xp_boost": "XP Boost",
+  "hypertweaks.tweak.xp_boost.desc": "Multiplies experience points gained from XP orbs.",
+  "hypertweaks.param.xp_boost": "Multiplier",
+
+  "hypertweaks.tweak.drop_boost": "Drop Boost",
+  "hypertweaks.tweak.drop_boost.desc": "Multiplies loot table drops when defeating mobs.",
+  "hypertweaks.param.drop_boost": "Multiplier",
+
+  "hypertweaks.tweak.mob_stealth": "Mob Stealth",
+  "hypertweaks.tweak.mob_stealth.desc": "Prevents hostile mobs from seeing or targeting you.",
+
   "hypertweaks.tweak.god_mode": "God Mode",
   "hypertweaks.tweak.god_mode.desc": "Grants invulnerability against all incoming damage.",
 
   "hypertweaks.tweak.no_hunger": "No Hunger",
   "hypertweaks.tweak.no_hunger.desc": "Keeps food and saturation levels permanently full.",
+
+  "hypertweaks.tweak.keep_inventory": "Keep Inventory",
+  "hypertweaks.tweak.keep_inventory.desc": "Keep your items and experience when you die.",
 
   "hypertweaks.tweak.fullbright": "Fullbright",
   "hypertweaks.tweak.fullbright.desc": "Removes darkness and illuminates every area evenly.",

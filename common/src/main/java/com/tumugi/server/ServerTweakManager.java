@@ -41,6 +41,8 @@ public final class ServerTweakManager {
     private static final Identifier MOD_SPEED = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "speed_boost");
     private static final Identifier MOD_NO_FALL = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "no_fall");
     private static final Identifier MOD_STEP_ASSIST = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "step_assist");
+    private static final Identifier MOD_ATTACK_DAMAGE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "attack_damage");
+    private static final Identifier MOD_ATTACK_SPEED = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "attack_speed");
     private static final Identifier MOD_REACH_BLOCK = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "reach_block");
     private static final Identifier MOD_REACH_ENTITY = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "reach_entity");
     private static final Identifier MOD_FAST_BREAK = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "fast_break");
@@ -261,6 +263,22 @@ public final class ServerTweakManager {
         return isTweakActive(player, TweakId.NO_FALL);
     }
 
+    public static boolean isXpBoostActive(ServerPlayer player) {
+        return isTweakActive(player, TweakId.XP_BOOST);
+    }
+
+    public static boolean isDropBoostActive(ServerPlayer player) {
+        return isTweakActive(player, TweakId.DROP_BOOST);
+    }
+
+    public static boolean isMobStealthActive(ServerPlayer player) {
+        return isTweakActive(player, TweakId.MOB_STEALTH);
+    }
+
+    public static boolean isKeepInventoryActive(ServerPlayer player) {
+        return isTweakActive(player, TweakId.KEEP_INVENTORY);
+    }
+
     public static boolean isTweakActive(ServerPlayer player, TweakId id) {
         PlayerTweakData data = PLAYER_DATA.get(player.getUUID());
         if (data == null || !data.isEnabled(id)) {
@@ -321,6 +339,20 @@ public final class ServerTweakManager {
             setModifier(player, Attributes.BLOCK_BREAK_SPEED, MOD_FAST_BREAK, multiplier - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         } else {
             removeModifier(player, Attributes.BLOCK_BREAK_SPEED, MOD_FAST_BREAK);
+        }
+
+        if (isEffective(data, allowedMask, TweakId.ATTACK_DAMAGE)) {
+            double multiplier = data.getValue(TweakId.ATTACK_DAMAGE);
+            setModifier(player, Attributes.ATTACK_DAMAGE, MOD_ATTACK_DAMAGE, multiplier - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        } else {
+            removeModifier(player, Attributes.ATTACK_DAMAGE, MOD_ATTACK_DAMAGE);
+        }
+
+        if (isEffective(data, allowedMask, TweakId.ATTACK_SPEED)) {
+            double multiplier = data.getValue(TweakId.ATTACK_SPEED);
+            setModifier(player, Attributes.ATTACK_SPEED, MOD_ATTACK_SPEED, multiplier - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        } else {
+            removeModifier(player, Attributes.ATTACK_SPEED, MOD_ATTACK_SPEED);
         }
     }
 
@@ -424,6 +456,8 @@ public final class ServerTweakManager {
         removeModifier(player, Attributes.BLOCK_INTERACTION_RANGE, MOD_REACH_BLOCK);
         removeModifier(player, Attributes.ENTITY_INTERACTION_RANGE, MOD_REACH_ENTITY);
         removeModifier(player, Attributes.BLOCK_BREAK_SPEED, MOD_FAST_BREAK);
+        removeModifier(player, Attributes.ATTACK_DAMAGE, MOD_ATTACK_DAMAGE);
+        removeModifier(player, Attributes.ATTACK_SPEED, MOD_ATTACK_SPEED);
     }
 
     private static void syncToPlayer(MinecraftServer server, ServerPlayer player, long allowedMask, long unlockedMask, PlayerTweakData data) {

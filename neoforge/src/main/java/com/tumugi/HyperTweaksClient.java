@@ -3,8 +3,10 @@ package com.tumugi;
 import com.tumugi.client.ClientTweakState;
 import com.tumugi.client.HyperTweaksKeyMappings;
 import com.tumugi.client.gui.ItemDuplicatorScreen;
+import com.tumugi.client.gui.TrashCanScreen;
 import com.tumugi.config.ClientConfig;
 import com.tumugi.menu.ItemDuplicatorMenu;
+import com.tumugi.menu.TrashCanMenu;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
 import net.minecraft.client.KeyMapping;
@@ -45,10 +47,16 @@ public class HyperTweaksClient {
     }
 
     private void onRegisterClient(RegisterEvent event) {
-        event.register(ClientRegistries.MENU_SCREEN, helper -> helper.register(
-                ModRegistries.ITEM_DUPLICATOR_ID,
-                (MenuScreens.ScreenConstructor<ItemDuplicatorMenu, ItemDuplicatorScreen>) ItemDuplicatorScreen::new
-        ));
+        event.register(ClientRegistries.MENU_SCREEN, helper -> {
+            helper.register(
+                    ModRegistries.ITEM_DUPLICATOR_ID,
+                    (MenuScreens.ScreenConstructor<ItemDuplicatorMenu, ItemDuplicatorScreen>) ItemDuplicatorScreen::new
+            );
+            helper.register(
+                    ModRegistries.TRASH_CAN_ID,
+                    (MenuScreens.ScreenConstructor<TrashCanMenu, TrashCanScreen>) TrashCanScreen::new
+            );
+        });
     }
 
     private void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {

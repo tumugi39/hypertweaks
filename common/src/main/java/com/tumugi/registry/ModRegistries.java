@@ -2,6 +2,7 @@ package com.tumugi.registry;
 
 import com.tumugi.Constants;
 import com.tumugi.menu.ItemDuplicatorMenu;
+import com.tumugi.menu.TrashCanMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -20,9 +21,17 @@ public final class ModRegistries {
             Identifier.withDefaultNamespace("functional_blocks")
     );
 
+    public static final Identifier TRASH_CAN_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "trash_can");
+    public static final ResourceKey<Block> TRASH_CAN_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, TRASH_CAN_ID);
+    public static final ResourceKey<Item> TRASH_CAN_ITEM_KEY = ResourceKey.create(Registries.ITEM, TRASH_CAN_ID);
+
     private static Block itemDuplicatorBlock;
     private static Item itemDuplicator;
     private static MenuType<ItemDuplicatorMenu> itemDuplicatorMenuType;
+
+    private static Block trashCanBlock;
+    private static Item trashCan;
+    private static MenuType<TrashCanMenu> trashCanMenuType;
 
     private ModRegistries() {
     }
@@ -49,5 +58,29 @@ public final class ModRegistries {
 
     public static void setItemDuplicatorMenuType(MenuType<ItemDuplicatorMenu> menuType) {
         itemDuplicatorMenuType = menuType;
+    }
+
+    public static Block trashCanBlock() {
+        return trashCanBlock;
+    }
+
+    public static void setTrashCanBlock(Block block) {
+        trashCanBlock = block;
+    }
+
+    public static Item trashCan() {
+        return trashCan;
+    }
+
+    public static void setTrashCan(Item item) {
+        trashCan = item;
+    }
+
+    public static MenuType<TrashCanMenu> trashCanMenuType() {
+        return trashCanMenuType;
+    }
+
+    public static void setTrashCanMenuType(MenuType<TrashCanMenu> menuType) {
+        trashCanMenuType = menuType;
     }
 }

@@ -5,6 +5,7 @@ import net.minecraft.network.chat.Component;
 public enum TweakCategory {
     ALL("all"),
     MOVEMENT("movement"),
+    COMBAT("combat"),
     PLAYER("player"),
     UTILITY("utility");
 
