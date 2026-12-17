@@ -49,7 +49,7 @@ Manage every tweak from a dark-themed in-game GUI (**`H`** by default) with cate
 ### Special Blocks
 - **Item Duplicator (`hypertweaks:item_duplicator`)**:
   - Place in the world and right-click to open its GUI. Place a template item in the source slot to take unlimited copies or use the **`+1` / `+1 Stack` / `Fill`** buttons.
-  - Obtainable from the **Functional Blocks** creative tab or via a Survival crafting recipe (4 Iron Ingots in corners, 4 Redstone Dust on edges, 1 Diamond in the center). Mineable with a pickaxe.
+  - Obtainable from the **Functional Blocks** creative tab or via a Survival crafting recipe (4 Diamonds in corners, 4 Eyes of Ender on edges, 1 Netherite Ingot in the center). Mineable with a pickaxe.
   - Respects server permissions and can be disabled individually via `disabledTweaks` (`"item_duplicator"`).
 - **Trash Can (`hypertweaks:trash_can`)**:
   - 27-slot disposal block whose contents are immediately deleted as soon as you close the GUI (also includes a **Clear** button).
@@ -65,15 +65,14 @@ Manage every tweak from a dark-themed in-game GUI (**`H`** by default) with cate
   - Crafted with Lapis Lazuli, Glowstone Dust, Amethyst Shards, a Diamond, and Iron Ingots. Respects server permissions and `"spawn_blocker"` in `disabledTweaks`.
 - **Chunk Loader (`hypertweaks:chunk_loader`)**:
   - Force-loads its chunk while the world/server is running, automatically re-applying on restart and cleanly unloading on break, explosion, `/setblock`, or config reload (piston-immovable).
-  - Crafted with Obsidian, an Eye of Ender, Netherite Ingots, and a Lodestone. Supports server-wide per-player limits (`maxChunkLoadersPerPlayer`, default `4`, `-1` for unlimited) and `"chunk_loader"` in `disabledTweaks`.
+  - Crafted with Obsidian, a Netherite Ingot, Eyes of Ender, and a Lodestone (Top: Obsidian + Netherite Ingot + Obsidian, Middle: Eye of Ender + Lodestone + Eye of Ender, Bottom: 3 Obsidian). Supports server-wide per-player limits (`maxChunkLoadersPerPlayer`, default `4`, `-1` for unlimited) and `"chunk_loader"` in `disabledTweaks`.
 
-### Survival Unlock Progression (Phase 1–5)
-- Powerful Survival tweaks unlock progressively per world upon reaching milestone items, advancements, or End completion (fully customizable via `tweakPhases` and `phaseConditions` in `hypertweaks-server.json`):
-  - **Phase 1** (Cobblestone/Stone): `speed_boost`, `xray`, `auto_refill`, `direct_crafting_table` *(also requires crafting/obtaining a Crafting Table)*
-  - **Phase 2** (Iron Ingot): `flight`, `no_fall`, `no_hunger`, `fast_break`, `attack_damage`, `auto_smelt`, `smelting_boost`
-  - **Phase 3** (Diamond): `attack_speed`, `xp_boost`, `drop_boost`, `mob_stealth`, `direct_anvil` *(also requires crafting/obtaining an Anvil)*
-  - **Phase 4** (Netherite Ingot or Ender Dragon defeat & return): `god_mode`, `direct_ender_chest` *(also requires crafting/obtaining an Ender Chest)*
-  - **Phase 5** (Elytra): `environment_control` *(Singleplayer only)*
+### Survival Unlock Progression (Phase 1–4)
+- Starter QoL tweaks are available immediately (**Phase 0**: `step_assist`, `keep_inventory`, `fullbright`, `item_magnet`, `vein_mine`, `right_click_harvest`), while stronger Survival tweaks unlock progressively per world upon reaching milestone items, advancements, or End completion (fully customizable via `tweakPhases` and `phaseConditions` in `hypertweaks-server.json`):
+  - **Phase 1** (Cobblestone/Stone): `speed_boost`, `xray`, `vein_mine_all`, `auto_refill`, `direct_crafting_table` *(also requires crafting/obtaining a Crafting Table)*
+  - **Phase 2** (Iron Ingot): `flight`, `no_fall`, `attack_damage`, `no_hunger`, `extended_reach`, `fast_break`, `area_mine`, `auto_smelt`, `smelting_boost`
+  - **Phase 3** (Diamond): `attack_speed`, `xp_boost`, `drop_boost`, `mob_stealth`, `direct_anvil` *(also requires crafting/obtaining an Anvil)*, `direct_ender_chest` *(also requires crafting/obtaining an Ender Chest)*
+  - **Phase 4** (Netherite Ingot or Ender Dragon defeat & return): `god_mode`, `environment_control` *(Singleplayer only)*
 - Reaching a higher Phase automatically unlocks all lower Phases as well; Creative mode and `requireUnlockInSurvival: false` bypass this. Admin commands (`/hypertweaks reload`, `status`, `reset`, `unlock`) are available for server operators.
 
 ---
@@ -117,7 +116,7 @@ Automatically generated on first launch:
 - `maxChunkLoadersPerPlayer`: Maximum Chunk Loaders each player can place (`4` by default, `-1` for unlimited).
 - `allowedPlayers`: List of player UUIDs or usernames allowed to use tweaks without OP.
 - `disabledTweaks`: List of tweak IDs or special block IDs (`"item_duplicator"`, `"spawn_blocker"`, `"chunk_loader"`, etc.) disabled server-wide.
-- `tweakPhases` & `phaseConditions`: Customize each tweak's assigned Phase (`0`–`5`) and unlock requirements (`items`, `itemTags`, `advancements`, `requireEndReturn`, `description`) with `/hypertweaks reload` live reload support.
+- `tweakPhases` & `phaseConditions`: Customize each tweak's assigned Phase (`0`–`4`) and unlock requirements (`items`, `itemTags`, `advancements`, `requireEndReturn`, `description`) with `/hypertweaks reload` live reload support.
 
 ### Client Config (`config/hypertweaks-client.json`)
 Stores your toggle states, slider values, `autoRestoreOnJoin` preference, and custom `xrayBlocks` list.
@@ -143,7 +142,7 @@ Stores your toggle states, slider values, `autoRestoreOnJoin` preference, and cu
 - **プレイヤー**: 無敵モード、空腹なし、キープインベントリ、フルブライト、対象ブロックを GUI から自由に設定できる X-Ray
 - **便利**: アイテムマグネット、リーチ延長、高速採掘、一括破壊（鉱石・原木／全ブロック）、範囲破壊（`3x3`〜`7x7`）、右クリック収穫＆再植え付け、採掘時自動精錬、ブロック自動補充、精錬速度ブースト、ダイレクト作業台／金床／エンダーチェスト、環境コントロール（シングル限定）
 - **専用ブロック**: アイテム複製機 (`hypertweaks:item_duplicator`)、簡易ゴミ箱 (`hypertweaks:trash_can`)、アンエンチャントテーブル (`hypertweaks:disenchanting_table`)、経験値貯蔵庫 (`hypertweaks:xp_storage`)、湧き潰しブロック (`hypertweaks:spawn_blocker`)、チャンクローダー (`hypertweaks:chunk_loader`)
-- **サバイバル段階解放 (Phase 1〜5)**: 石 (Phase 1)・鉄 (Phase 2)・ダイヤ (Phase 3)・ネザライトまたはエンドラ討伐＆帰還 (Phase 4)・エリトラ (Phase 5) に応じて強力機能を段階解放（サーバー設定で割り当てや条件を自由に変更可能、`/hypertweaks` 管理コマンド対応）
+- **サバイバル段階解放 (Phase 1〜4)**: 初期解放に加え、石 (Phase 1)・鉄 (Phase 2)・ダイヤ (Phase 3)・ネザライトまたはエンドラ討伐＆帰還 (Phase 4) に応じて強力機能を段階解放（サーバー設定で割り当てや条件を自由に変更可能、`/hypertweaks` 管理コマンド対応）
 - **安心の権限管理**: シングルプレイまたはサーバー導入＋OP/ホワイトリスト許可制。MOD 未導入のサーバーでは全機能が自動でロックされます。
 - **AI 利用の開示**: 方向性の決定とアイコン以外は Google Antigravity（生成 AI）を用いて開発しています。
 

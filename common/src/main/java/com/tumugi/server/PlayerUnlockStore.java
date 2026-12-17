@@ -46,7 +46,9 @@ public final class PlayerUnlockStore {
                 String json = Files.readString(filePath, StandardCharsets.UTF_8);
                 StoreData loaded = GSON.fromJson(json, StoreData.class);
                 if (loaded != null) {
-                    loaded.sanitize();
+                    if (loaded.sanitize()) {
+                        dirty = true;
+                    }
                     data = loaded;
                 }
             } catch (Exception e) {
@@ -326,49 +328,76 @@ public final class PlayerUnlockStore {
         public boolean envTimeLocked = false;
         public boolean envWeatherLocked = false;
 
-        private void sanitize() {
+        private boolean sanitize() {
+            boolean modified = false;
             if (this.playerUnlocks == null) {
                 this.playerUnlocks = new LinkedHashMap<>();
+                modified = true;
             } else {
                 for (Map.Entry<String, List<String>> entry : this.playerUnlocks.entrySet()) {
                     if (entry.getValue() == null) {
                         entry.setValue(new ArrayList<>());
+                        modified = true;
                     }
                 }
             }
             if (this.highestPhases == null) {
                 this.highestPhases = new LinkedHashMap<>();
+                modified = true;
+            } else {
+                Map<String, Integer> normalizedPhases = new LinkedHashMap<>();
+                for (Map.Entry<String, Integer> entry : this.highestPhases.entrySet()) {
+                    if (entry.getKey() == null || entry.getValue() == null) {
+                        modified = true;
+                        continue;
+                    }
+                    int raw = entry.getValue();
+                    int clamped = Math.max(TweakUnlockTier.MIN_PHASE, Math.min(TweakUnlockTier.MAX_PHASE, raw));
+                    if (clamped != raw) {
+                        modified = true;
+                    }
+                    normalizedPhases.put(entry.getKey(), clamped);
+                }
+                this.highestPhases = normalizedPhases;
             }
             if (this.suppressedAdvancements == null) {
                 this.suppressedAdvancements = new LinkedHashMap<>();
+                modified = true;
             } else {
                 for (Map.Entry<String, List<String>> entry : this.suppressedAdvancements.entrySet()) {
                     if (entry.getValue() == null) {
                         entry.setValue(new ArrayList<>());
+                        modified = true;
                     }
                 }
             }
             if (this.suppressedEndReturns == null) {
                 this.suppressedEndReturns = new LinkedHashMap<>();
+                modified = true;
             }
             if (this.obtainedItems == null) {
                 this.obtainedItems = new LinkedHashMap<>();
+                modified = true;
             } else {
                 for (Map.Entry<String, List<String>> entry : this.obtainedItems.entrySet()) {
                     if (entry.getValue() == null) {
                         entry.setValue(new ArrayList<>());
+                        modified = true;
                     }
                 }
             }
             if (this.suppressedItemStats == null) {
                 this.suppressedItemStats = new LinkedHashMap<>();
+                modified = true;
             } else {
                 for (Map.Entry<String, List<String>> entry : this.suppressedItemStats.entrySet()) {
                     if (entry.getValue() == null) {
                         entry.setValue(new ArrayList<>());
+                        modified = true;
                     }
                 }
             }
+            return modified;
         }
     }
 }

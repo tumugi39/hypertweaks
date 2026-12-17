@@ -41,18 +41,10 @@ public enum TweakUnlockTier {
             List.of(),
             List.of(),
             true
-    ),
-    PHASE_5(
-            5,
-            "phase_5",
-            List.of("minecraft:elytra"),
-            List.of(),
-            List.of("minecraft:end/elytra"),
-            false
     );
 
     public static final int MIN_PHASE = 0;
-    public static final int MAX_PHASE = 5;
+    public static final int MAX_PHASE = 4;
 
     private static final Map<String, TweakUnlockTier> BY_ID = Arrays.stream(values())
             .collect(Collectors.toUnmodifiableMap(TweakUnlockTier::id, Function.identity()));

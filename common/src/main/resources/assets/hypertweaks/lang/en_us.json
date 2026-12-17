@@ -73,13 +73,11 @@
   "hypertweaks.phase.phase_2": "Phase 2",
   "hypertweaks.phase.phase_3": "Phase 3",
   "hypertweaks.phase.phase_4": "Phase 4",
-  "hypertweaks.phase.phase_5": "Phase 5",
 
   "hypertweaks.unlock.phase_1": "Phase 1 (Obtain Cobblestone or Stone)",
   "hypertweaks.unlock.phase_2": "Phase 2 (Obtain an Iron Ingot)",
   "hypertweaks.unlock.phase_3": "Phase 3 (Obtain a Diamond)",
   "hypertweaks.unlock.phase_4": "Phase 4 (Obtain a Netherite Ingot or Defeat Ender Dragon & Return)",
-  "hypertweaks.unlock.phase_5": "Phase 5 (Obtain an Elytra)",
   "hypertweaks.unlock.custom": "%s (%s)",
   "hypertweaks.unlock.custom_admin": "%s (Unlocked by admin command)",
   "hypertweaks.unlock.condition.end_return": "Defeat Ender Dragon & Return",

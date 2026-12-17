@@ -73,13 +73,11 @@
   "hypertweaks.phase.phase_2": "Phase 2",
   "hypertweaks.phase.phase_3": "Phase 3",
   "hypertweaks.phase.phase_4": "Phase 4",
-  "hypertweaks.phase.phase_5": "Phase 5",
 
   "hypertweaks.unlock.phase_1": "Phase 1（丸石・石を入手）",
   "hypertweaks.unlock.phase_2": "Phase 2（鉄インゴットを入手）",
   "hypertweaks.unlock.phase_3": "Phase 3（ダイヤモンドを入手）",
   "hypertweaks.unlock.phase_4": "Phase 4（ネザライトインゴット入手 または エンドラ討伐＆帰還）",
-  "hypertweaks.unlock.phase_5": "Phase 5（エリトラを入手）",
   "hypertweaks.unlock.custom": "%s（%s）",
   "hypertweaks.unlock.custom_admin": "%s（管理者コマンドで解放）",
   "hypertweaks.unlock.condition.end_return": "エンドラ討伐＆帰還",

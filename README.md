@@ -60,7 +60,7 @@ Minecraft **26.4** の **Fabric** および **NeoForge** の両方に対応し�
 ### 専用ブロック
 - **アイテム複製機 (`hypertweaks:item_duplicator`)**
   - ワールドに設置して右クリックで専用 GUI を開き、左の原本スロットに置いたアイテムを右スロットから無限取り出し、または **`+1` / `+1スタック` / `満タン`** ボタンで複製できます。
-  - クリエイティブタブ「機能ブロック」またはサバイバルのクラフトレシピ（四隅に鉄インゴット、上下左右にレッドストーンダスト、中央にダイヤモンド）から入手可能。破壊して回収できます（適正ツール: ツルハシ）。
+  - クリエイティブタブ「機能ブロック」またはサバイバルのクラフトレシピ（四隅にダイヤモンド ×4、上下左右にエンダーアイ ×4、中央にネザライトインゴット ×1）から入手可能。破壊して回収できます（適正ツール: ツルハシ）。
   - サーバー側で権限チェックが行われ、`disabledTweaks` に `"item_duplicator"` を追加すると無効化できます。
 - **簡易ゴミ箱 (`hypertweaks:trash_can`)**
   - ワールドに設置して右クリックで 27 スロットの専用 GUI を開き、入れたアイテムを **GUI を閉じた瞬間に即時削除**（「今すぐ削除」ボタンでの即時消去も可能）できます。
@@ -79,7 +79,7 @@ Minecraft **26.4** の **Fabric** および **NeoForge** の両方に対応し�
   - クラフトレシピ（上段: ラピスラズリ＋グロウストーンダスト＋ラピスラズリ、中段: アメジストのかけら＋ダイヤモンド＋アメジストのかけら、下段: 鉄インゴット ×3）で入手可能。ピストン移動不可、`disabledTweaks` (`"spawn_blocker"`)・サーバー権限チェック対応。
 - **チャンクローダー (`hypertweaks:chunk_loader`)**
   - 設置したチャンクをワールド／サーバー稼働中に強制ロードし続けます（破壊・爆発時は即時解除、複数個設置時の参照カウント管理および定期整合性検証あり）。
-  - クラフトレシピ（上段: 黒曜石＋エンダーアイ＋黒曜石、中段: ネザライトインゴット＋ロードストーン＋ネザライトインゴット、下段: 黒曜石 ×3）で入手可能。ピストン移動不可、`maxChunkLoadersPerPlayer` による 1 人あたりの設置上限管理および `disabledTweaks` (`"chunk_loader"`) に対応しています。
+  - クラフトレシピ（上段: 黒曜石＋ネザライトインゴット＋黒曜石、中段: エンダーアイ＋ロードストーン＋エンダーアイ、下段: 黒曜石 ×3）で入手可能。ピストン移動不可、`maxChunkLoadersPerPlayer` による 1 人あたりの設置上限管理および `disabledTweaks` (`"chunk_loader"`) に対応しています。
 
 ---
 
@@ -89,11 +89,11 @@ Minecraft **26.4** の **Fabric** および **NeoForge** の両方に対応し�
 
 | 解放 Phase | デフォルト条件（アイテムまたは進捗など） | デフォルトで解放される機能 |
 | :--- | :--- | :--- |
-| **Phase 1** | 丸石・石を入手（または進捗「石器時代」） | 移動速度ブースト (`speed_boost`)、X-Ray (`xray`)、ブロック自動補充 (`auto_refill`)、ダイレクト作業台 (`direct_crafting_table`※) |
-| **Phase 2** | 鉄インゴットを入手（または進捗「金属を手に入れる」） | サバイバル飛行 (`flight`)、落下ダメージ無効 (`no_fall`)、空腹なし (`no_hunger`)、高速採掘 (`fast_break`)、攻撃力増加 (`attack_damage`)、採掘時自動精錬 (`auto_smelt`)、精錬速度ブースト (`smelting_boost`) |
-| **Phase 3** | ダイヤモンドを入手（または進捗「ダイヤモンド！」） | 攻撃速度ブースト (`attack_speed`)、経験値ブースト (`xp_boost`)、ドロップ増加 (`drop_boost`)、モブステルス (`mob_stealth`)、ダイレクト金床 (`direct_anvil`※) |
-| **Phase 4** | ネザライトインゴットを入手 **または** エンドラ討伐＆帰還 | 無敵モード (`god_mode`)、ダイレクトエンダーチェスト (`direct_ender_chest`※) |
-| **Phase 5** | エリトラを入手（または進捗「空はどこまでも高く」） | 環境コントロール (`environment_control`・シングルプレイ限定) |
+| **Phase 0（初期解放）** | 条件なし（ワールド開始時から利用可能） | ステップアシスト (`step_assist`)、キープインベントリ (`keep_inventory`)、フルブライト (`fullbright`)、アイテムマグネット (`item_magnet`)、一括破壊 (`vein_mine`)、右クリック収穫＆再植え付け (`right_click_harvest`) |
+| **Phase 1** | 丸石・石を入手（または進捗「石器時代」） | 移動速度ブースト (`speed_boost`)、X-Ray (`xray`)、一括破壊: 全ブロック対象 (`vein_mine_all`)、ブロック自動補充 (`auto_refill`)、ダイレクト作業台 (`direct_crafting_table`※) |
+| **Phase 2** | 鉄インゴットを入手（または進捗「金属を手に入れる」） | サバイバル飛行 (`flight`)、落下ダメージ無効 (`no_fall`)、攻撃力増加 (`attack_damage`)、空腹なし (`no_hunger`)、リーチ延長 (`extended_reach`)、高速採掘 (`fast_break`)、範囲破壊 (`area_mine`)、採掘時自動精錬 (`auto_smelt`)、精錬速度ブースト (`smelting_boost`) |
+| **Phase 3** | ダイヤモンドを入手（または進捗「ダイヤモンド！」） | 攻撃速度ブースト (`attack_speed`)、経験値ブースト (`xp_boost`)、ドロップ増加 (`drop_boost`)、モブステルス (`mob_stealth`)、ダイレクト金床 (`direct_anvil`※)、ダイレクトエンダーチェスト (`direct_ender_chest`※) |
+| **Phase 4** | ネザライトインゴットを入手 **または** エンドラ討伐＆帰還 | 無敵モード (`god_mode`)、環境コントロール (`environment_control`・シングルプレイ限定) |
 
 ※ダイレクト系機能は各 Phase 到達に加え、該当アイテムを最低 1 回クラフトまたは入手している必要があります（既存ワールド向けにバニラ統計も参照します）。  
 上位の Phase を達成すると、下位の Phase（例: Phase 4 達成時は Phase 1〜3 を含む）も一括で解放されます。解放状態および到達済み Phase はワールドごとに `<world>/data/hypertweaks-unlocks.json` へ保存されます。サーバー設定 `requireUnlockInSurvival` を `false` にすると条件なしで解放できます。また、`hypertweaks-server.json` の `tweakPhases` と `phaseConditions` から各機能の割り当て Phase や条件をサーバーごとにカスタマイズ可能です。
@@ -144,7 +144,7 @@ Hyper Tweaks はサーバー同意・権限管理を前提とした設計にな�
   }
 }
 ```
-（※実際には全機能分の `tweakPhases` と `phase_1`〜`phase_5` の `phaseConditions` が自動生成されます。0.9.0 の設定ファイルを読み込んだ場合も不足分を自動補完して後方互換を維持します。）
+（※実際には全機能分の `tweakPhases` と `phase_1`〜`phase_4` の `phaseConditions` が自動生成されます。0.9.x 以前の設定ファイルを読み込んだ場合も不足分を自動補完し、`phase_5` / 値 `5` は Phase 4 扱いで安全に読み込んで後方互換を維持します。）
 
 - `allowSingleplayerOwner`: シングルプレイのワールドオーナーに無条件で許可するか（デフォルト: `true`）。`false` にするとシングルプレイでも権限レベル判定に従います。
 - `requireUnlockInSurvival`: サバイバルモードで対象機能の段階的解放条件を必須にするか（デフォルト: `true`）。`false` にすると最初から全機能が解放されます。
@@ -153,15 +153,15 @@ Hyper Tweaks はサーバー同意・権限管理を前提とした設計にな�
 - `maxChunkLoadersPerPlayer`: プレイヤー 1 人あたりが設置できるチャンクローダーの上限数（デフォルト: `4`、`-1` で無制限）。
 - `allowedPlayers`: OP 権限がなくても使用を許可するプレイヤーの UUID またはプレイヤー名（MCID）のリスト。
 - `disabledTweaks`: サーバー全体で個別禁止したい機能の ID リスト（例: `["god_mode", "flight"]`）。
-- `tweakPhases`: 各機能 ID に割り当てる解放 Phase（`0` = 初期解放、`1` 〜 `5` = Phase 1〜5）。
-- `phaseConditions`: `phase_1` 〜 `phase_5` の解放条件（所持アイテム `items`、アイテムタグ `itemTags`、進捗 `advancements`、エンドラ討伐＆帰還判定 `requireEndReturn`、GUI 表示用の任意テキスト `description`）。
+- `tweakPhases`: 各機能 ID に割り当てる解放 Phase（`0` = 初期解放、`1` 〜 `4` = Phase 1〜4）。
+- `phaseConditions`: `phase_1` 〜 `phase_4` の解放条件（所持アイテム `items`、アイテムタグ `itemTags`、進捗 `advancements`、エンドラ討伐＆帰還判定 `requireEndReturn`、GUI 表示用の任意テキスト `description`）。
 
 ### 管理コマンド (OP 権限レベル 2 以上)
 - `/hypertweaks reload`: `config/hypertweaks-server.json` を再読み込みし、オンライン中の全プレイヤーへ即時同期します。
 - `/hypertweaks status [<player>]`: 指定プレイヤー（省略時は自分）の権限・到達済み Phase・解放済み／未解放機能を確認します。
 - `/hypertweaks reset <targets>`: 対象プレイヤーの解放状態をリセットします。
 - `/hypertweaks unlock <targets> all`: 対象プレイヤーの全機能・全 Phase を解放します。
-- `/hypertweaks unlock <targets> phase <1..5>`: 対象プレイヤーの指定 Phase までを一括解放します。
+- `/hypertweaks unlock <targets> phase <1..4>`: 対象プレイヤーの指定 Phase までを一括解放します。
 - `/hypertweaks unlock <targets> tweak <tweak_id>`: 対象プレイヤーの指定機能のみを個別解放します。
 - `/hypertweaks unlock <targets> recheck`: 対象プレイヤーの解放条件を現在の進捗・インベントリから再判定します。
 

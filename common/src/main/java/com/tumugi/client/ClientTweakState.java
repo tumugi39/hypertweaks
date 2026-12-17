@@ -197,7 +197,7 @@ public final class ClientTweakState {
         singleplayerStrict = payload.singleplayerStrict();
         allowedMask = payload.allowedMask();
         unlockedMask = payload.unlockedMask();
-        highestPhase = payload.highestPhase();
+        highestPhase = Math.max(TweakUnlockTier.MIN_PHASE, Math.min(TweakUnlockTier.MAX_PHASE, payload.highestPhase()));
         missingItemMask = payload.missingItemMask();
         envTimeLocked = payload.envTimeLocked();
         envWeatherLocked = payload.envWeatherLocked();

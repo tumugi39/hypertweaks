@@ -3,13 +3,13 @@
   "category": "misc",
   "key": {
     "O": "minecraft:obsidian",
-    "E": "minecraft:ender_eye",
     "N": "minecraft:netherite_ingot",
+    "E": "minecraft:ender_eye",
     "L": "minecraft:lodestone"
   },
   "pattern": [
-    "OEO",
-    "NLN",
+    "ONO",
+    "ELE",
     "OOO"
   ],
   "result": {

@@ -179,7 +179,7 @@ public enum TweakId {
     EXTENDED_REACH(
             "extended_reach",
             TweakCategory.UTILITY,
-            TweakUnlockTier.NONE,
+            TweakUnlockTier.PHASE_2,
             true,
             4.0,
             1.0,
@@ -212,7 +212,7 @@ public enum TweakId {
     VEIN_MINE_ALL(
             "vein_mine_all",
             TweakCategory.UTILITY,
-            TweakUnlockTier.NONE,
+            TweakUnlockTier.PHASE_1,
             false,
             0.0,
             0.0,
@@ -223,7 +223,7 @@ public enum TweakId {
     AREA_MINE(
             "area_mine",
             TweakCategory.UTILITY,
-            TweakUnlockTier.NONE,
+            TweakUnlockTier.PHASE_2,
             true,
             3.0,
             3.0,
@@ -309,7 +309,7 @@ public enum TweakId {
     DIRECT_ENDER_CHEST(
             "direct_ender_chest",
             TweakCategory.UTILITY,
-            TweakUnlockTier.PHASE_4,
+            TweakUnlockTier.PHASE_3,
             false,
             0.0,
             0.0,
@@ -323,7 +323,7 @@ public enum TweakId {
     ENVIRONMENT_CONTROL(
             "environment_control",
             TweakCategory.UTILITY,
-            TweakUnlockTier.PHASE_5,
+            TweakUnlockTier.PHASE_4,
             false,
             0.0,
             0.0,

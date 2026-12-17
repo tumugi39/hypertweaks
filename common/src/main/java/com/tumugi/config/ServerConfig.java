@@ -597,6 +597,9 @@ public final class ServerConfig {
                 }
                 normalizedConditions.put(tier.id(), condition);
             }
+            if (!normalizedConditions.keySet().equals(rawConditions.keySet())) {
+                modified = true;
+            }
             this.phaseConditions = normalizedConditions;
             return modified;
         }
