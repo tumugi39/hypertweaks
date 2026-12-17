@@ -10,7 +10,8 @@
     "MixinMob",
     "MixinExperienceOrb",
     "MixinLivingEntity",
-    "MixinBlockDrops"
+    "MixinBlockDrops",
+    "MixinAbstractFurnaceBlockEntity"
   ],
   "client": [
     "MixinLightmapRenderStateExtractor",

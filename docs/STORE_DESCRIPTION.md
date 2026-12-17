@@ -13,7 +13,7 @@
 Manage every tweak from a dark-themed in-game GUI (**`H`** by default) with category tabs, ON/OFF toggles, parameter sliders, and optional per-tweak keybinds.
 
 ### Movement
-- **Survival Flight (`flight`)**: Creative-style flying in Survival mode with adjustable flight speed (`x1.0` – `x6.0`).
+- **Survival Flight (`flight`)**: Creative-style flying in Survival mode with adjustable flight speed (`x1.0` – `x6.0`), also adjusting Creative flying speed when enabled.
 - **Speed Boost (`speed_boost`)**: Multiplies walking and sprinting movement speed (`x1.0` – `x4.0`).
 - **No Fall Damage (`no_fall`)**: Completely negates all fall damage.
 - **Step Assist (`step_assist`)**: Automatically step up blocks without jumping (`1.0` – `3.0` blocks).
@@ -34,7 +34,7 @@ Manage every tweak from a dark-themed in-game GUI (**`H`** by default) with cate
 
 ### Utility
 - **Item Magnet (`item_magnet`)**: Pulls nearby dropped items and XP orbs toward you (`4` – `24` blocks; avoids instantly re-collecting freshly dropped items).
-- **Extended Reach (`extended_reach`)**: Extends block interaction and entity attack reach (`+1` – `+16` blocks).
+- **Extended Reach (`extended_reach`)**: Extends block interaction and entity attack reach (`+1` – `+15` blocks).
 - **Fast Break (`fast_break`)**: Boosts block mining and breaking speed (`x1.5` – `x10.0`).
 - **Vein Mine (`vein_mine`)**: Chain-mines connected ores and logs (`8` – `128` blocks max).
 - **Vein Mine: All Blocks (`vein_mine_all`)**: Expands Vein Mine to match any connected identical block.
@@ -42,6 +42,9 @@ Manage every tweak from a dark-themed in-game GUI (**`H`** by default) with cate
 - **Right-Click Harvest (`right_click_harvest`)**: Harvests mature crops with right-click and automatically replants them (unlocked from start).
 - **Auto-Smelt (`auto_smelt`)**: Automatically smelts all drops from mined Copper, Iron, and Gold Ores (including Deepslate variants) as well as Ancient Debris with smelting XP (Silk Touch takes priority).
 - **Block Auto-Refill (`auto_refill`)**: Automatically refills depleted placed block stacks from your inventory in both main hand and offhand.
+- **Smelting Boost (`smelting_boost`)**: Speeds up Furnaces, Blast Furnaces, and Smokers within 16 blocks (`x2` – `x10`).
+- **Direct Crafting Table / Anvil / Ender Chest (`direct_crafting_table`, `direct_anvil`, `direct_ender_chest`)**: Open a Crafting Table, non-breaking Anvil, or your Ender Chest directly from the GUI or optional keybinds without carrying the block.
+- **Environment Control (`environment_control`)** *(Singleplayer Only)*: Change and lock world time and weather from a dedicated menu. Automatically locked (and active locks released) on multiplayer servers or when opening to LAN.
 
 ### Special Blocks
 - **Item Duplicator (`hypertweaks:item_duplicator`)**:
@@ -60,11 +63,11 @@ Manage every tweak from a dark-themed in-game GUI (**`H`** by default) with cate
 
 ### Survival Unlock Progression (Phase 1–5)
 - Powerful Survival tweaks unlock progressively per world upon reaching milestone items, advancements, or End completion (fully customizable via `tweakPhases` and `phaseConditions` in `hypertweaks-server.json`):
-  - **Phase 1** (Cobblestone/Stone): `speed_boost`, `xray`, `auto_refill`
-  - **Phase 2** (Iron Ingot): `flight`, `no_fall`, `no_hunger`, `fast_break`, `attack_damage`, `auto_smelt`
-  - **Phase 3** (Diamond): `attack_speed`, `xp_boost`, `drop_boost`, `mob_stealth`
-  - **Phase 4** (Netherite Ingot or Ender Dragon defeat & return): `god_mode`
-  - **Phase 5** (Elytra): Endgame milestone tier (assignable to any tweak via server config)
+  - **Phase 1** (Cobblestone/Stone): `speed_boost`, `xray`, `auto_refill`, `direct_crafting_table` *(also requires crafting/obtaining a Crafting Table)*
+  - **Phase 2** (Iron Ingot): `flight`, `no_fall`, `no_hunger`, `fast_break`, `attack_damage`, `auto_smelt`, `smelting_boost`
+  - **Phase 3** (Diamond): `attack_speed`, `xp_boost`, `drop_boost`, `mob_stealth`, `direct_anvil` *(also requires crafting/obtaining an Anvil)*
+  - **Phase 4** (Netherite Ingot or Ender Dragon defeat & return): `god_mode`, `direct_ender_chest` *(also requires crafting/obtaining an Ender Chest)*
+  - **Phase 5** (Elytra): `environment_control` *(Singleplayer only)*
 - Reaching a higher Phase automatically unlocks all lower Phases as well; Creative mode and `requireUnlockInSurvival: false` bypass this. Admin commands (`/hypertweaks reload`, `status`, `reset`, `unlock`) are available for server operators.
 
 ---
@@ -130,7 +133,7 @@ Stores your toggle states, slider values, `autoRestoreOnJoin` preference, and cu
 - **移動**: サバイバル飛行、移動速度ブースト、落下ダメージ無効、ステップアシスト
 - **戦闘**: 攻撃力増加、攻撃速度ブースト、経験値ブースト、ドロップ増加、モブステルス
 - **プレイヤー**: 無敵モード、空腹なし、キープインベントリ、フルブライト、対象ブロックを GUI から自由に設定できる X-Ray
-- **便利**: アイテムマグネット、リーチ延長、高速採掘、一括破壊（鉱石・原木／全ブロック）、範囲破壊（`3x3`〜`7x7`）、右クリック収穫＆再植え付け、採掘時自動精錬、ブロック自動補充
+- **便利**: アイテムマグネット、リーチ延長、高速採掘、一括破壊（鉱石・原木／全ブロック）、範囲破壊（`3x3`〜`7x7`）、右クリック収穫＆再植え付け、採掘時自動精錬、ブロック自動補充、精錬速度ブースト、ダイレクト作業台／金床／エンダーチェスト、環境コントロール（シングル限定）
 - **専用ブロック**: アイテム複製機 (`hypertweaks:item_duplicator`)、簡易ゴミ箱 (`hypertweaks:trash_can`)、アンエンチャントテーブル (`hypertweaks:disenchanting_table`)、経験値貯蔵庫 (`hypertweaks:xp_storage`)
 - **サバイバル段階解放 (Phase 1〜5)**: 石 (Phase 1)・鉄 (Phase 2)・ダイヤ (Phase 3)・ネザライトまたはエンドラ討伐＆帰還 (Phase 4)・エリトラ (Phase 5) に応じて強力機能を段階解放（サーバー設定で割り当てや条件を自由に変更可能、`/hypertweaks` 管理コマンド対応）
 - **安心の権限管理**: シングルプレイまたはサーバー導入＋OP/ホワイトリスト許可制。MOD 未導入のサーバーでは全機能が自動でロックされます。

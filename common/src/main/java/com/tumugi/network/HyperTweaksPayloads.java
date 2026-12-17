@@ -135,9 +135,15 @@ public final class HyperTweaksPayloads {
     public record S2CPermissionSyncPayload(
             boolean serverAllowed,
             boolean singleplayer,
+            boolean singleplayerStrict,
             long allowedMask,
             long unlockedMask,
             long activeMask,
+            int highestPhase,
+            long missingItemMask,
+            boolean envTimeLocked,
+            boolean envWeatherLocked,
+            int envWeatherState,
             Map<String, Double> values,
             Map<String, Integer> tweakPhases,
             Map<Integer, PhaseRequirementInfo> phaseRequirements
@@ -151,9 +157,15 @@ public final class HyperTweaksPayloads {
                 (buf, payload) -> {
                     buf.writeBoolean(payload.serverAllowed());
                     buf.writeBoolean(payload.singleplayer());
+                    buf.writeBoolean(payload.singleplayerStrict());
                     buf.writeLong(payload.allowedMask());
                     buf.writeLong(payload.unlockedMask());
                     buf.writeLong(payload.activeMask());
+                    buf.writeVarInt(payload.highestPhase());
+                    buf.writeLong(payload.missingItemMask());
+                    buf.writeBoolean(payload.envTimeLocked());
+                    buf.writeBoolean(payload.envWeatherLocked());
+                    buf.writeVarInt(payload.envWeatherState());
                     writeValueMap(buf, payload.values());
                     writeIntMap(buf, payload.tweakPhases());
                     writePhaseRequirementMap(buf, payload.phaseRequirements());
@@ -161,9 +173,15 @@ public final class HyperTweaksPayloads {
                 buf -> new S2CPermissionSyncPayload(
                         buf.readBoolean(),
                         buf.readBoolean(),
+                        buf.readBoolean(),
                         buf.readLong(),
                         buf.readLong(),
                         buf.readLong(),
+                        buf.readVarInt(),
+                        buf.readLong(),
+                        buf.readBoolean(),
+                        buf.readBoolean(),
+                        buf.readVarInt(),
                         readValueMap(buf),
                         readIntMap(buf),
                         readPhaseRequirementMap(buf)
@@ -222,6 +240,51 @@ public final class HyperTweaksPayloads {
                 buf -> new C2SBatchSyncPayload(
                         buf.readLong(),
                         readValueMap(buf)
+                )
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record C2SOpenDirectMenuPayload(String tweakId) implements CustomPacketPayload {
+
+        public static final Type<C2SOpenDirectMenuPayload> TYPE = new Type<>(
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, "open_direct_menu")
+        );
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, C2SOpenDirectMenuPayload> STREAM_CODEC = StreamCodec.of(
+                (buf, payload) -> buf.writeUtf(payload.tweakId(), 64),
+                buf -> new C2SOpenDirectMenuPayload(buf.readUtf(64))
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record C2SEnvironmentControlPayload(int action, long value) implements CustomPacketPayload {
+
+        public static final int ACTION_SET_TIME = 0;
+        public static final int ACTION_TOGGLE_TIME_LOCK = 1;
+        public static final int ACTION_SET_WEATHER = 2;
+        public static final int ACTION_TOGGLE_WEATHER_LOCK = 3;
+
+        public static final Type<C2SEnvironmentControlPayload> TYPE = new Type<>(
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, "environment_control")
+        );
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, C2SEnvironmentControlPayload> STREAM_CODEC = StreamCodec.of(
+                (buf, payload) -> {
+                    buf.writeVarInt(payload.action());
+                    buf.writeLong(payload.value());
+                },
+                buf -> new C2SEnvironmentControlPayload(
+                        buf.readVarInt(),
+                        buf.readLong()
                 )
         );
 

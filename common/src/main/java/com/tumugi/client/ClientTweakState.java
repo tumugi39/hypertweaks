@@ -1,5 +1,6 @@
 package com.tumugi.client;
 
+import com.tumugi.client.gui.EnvironmentControlScreen;
 import com.tumugi.client.gui.HyperTweaksScreen;
 import com.tumugi.config.ClientConfig;
 import com.tumugi.network.HyperTweaksPayloads;
@@ -13,19 +14,27 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public final class ClientTweakState {
 
     private static boolean serverHandshakeReceived = false;
     private static boolean serverAllowed = false;
     private static boolean singleplayer = false;
+    private static boolean singleplayerStrict = false;
     private static long allowedMask = 0L;
     private static long unlockedMask = 0L;
+    private static int highestPhase = 0;
+    private static long missingItemMask = 0L;
+    private static boolean envTimeLocked = false;
+    private static boolean envWeatherLocked = false;
+    private static int envWeatherState = 0;
     private static boolean restoredThisSession = false;
     private static volatile long effectiveMask = 0L;
     private static final PlayerTweakData ACTIVE_DATA = new PlayerTweakData();
@@ -46,6 +55,30 @@ public final class ClientTweakState {
 
     public static boolean isSingleplayer() {
         return singleplayer;
+    }
+
+    public static boolean isSingleplayerStrict() {
+        return serverHandshakeReceived && singleplayerStrict;
+    }
+
+    public static int getHighestPhase() {
+        return highestPhase;
+    }
+
+    public static boolean isMissingItem(TweakId id) {
+        return serverHandshakeReceived && (missingItemMask & id.bit()) != 0L;
+    }
+
+    public static boolean isEnvTimeLocked() {
+        return envTimeLocked;
+    }
+
+    public static boolean isEnvWeatherLocked() {
+        return envWeatherLocked;
+    }
+
+    public static int getEnvWeatherState() {
+        return envWeatherState;
     }
 
     public static boolean isAllowed(TweakId id) {
@@ -120,6 +153,26 @@ public final class ClientTweakState {
         return Component.translatable("hypertweaks.unlock.custom", tier.phaseLabel(), joined);
     }
 
+    public static Component getLockRequirementText(TweakId id) {
+        TweakUnlockTier tier = getEffectiveTier(id);
+        boolean needsPhase = tier.requiresUnlock() && highestPhase < tier.phaseNumber();
+        boolean needsItem = id.hasRequiredItems() && isMissingItem(id);
+        if (needsPhase && needsItem) {
+            return Component.translatable(
+                    "hypertweaks.unlock.phase_and_item",
+                    getRequirementText(tier),
+                    id.requiredItemRequirementText()
+            );
+        }
+        if (needsItem) {
+            return id.requiredItemRequirementText();
+        }
+        if (tier.requiresUnlock()) {
+            return getRequirementText(tier);
+        }
+        return Component.empty();
+    }
+
     public static boolean isEffectivelyEnabled(TweakId id) {
         return (effectiveMask & id.bit()) != 0L;
     }
@@ -141,8 +194,14 @@ public final class ClientTweakState {
         serverHandshakeReceived = true;
         serverAllowed = payload.serverAllowed();
         singleplayer = payload.singleplayer();
+        singleplayerStrict = payload.singleplayerStrict();
         allowedMask = payload.allowedMask();
         unlockedMask = payload.unlockedMask();
+        highestPhase = payload.highestPhase();
+        missingItemMask = payload.missingItemMask();
+        envTimeLocked = payload.envTimeLocked();
+        envWeatherLocked = payload.envWeatherLocked();
+        envWeatherState = payload.envWeatherState();
 
         long usableMask = allowedMask & unlockedMask;
         ACTIVE_DATA.applyMask(payload.activeMask() & usableMask);
@@ -185,6 +244,12 @@ public final class ClientTweakState {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui.screen() instanceof HyperTweaksScreen screen) {
             screen.refreshFromState();
+        } else if (mc.gui.screen() instanceof EnvironmentControlScreen envScreen) {
+            if (!isSingleplayerStrict() || !isEffectivelyEnabled(TweakId.ENVIRONMENT_CONTROL)) {
+                envScreen.onClose();
+            } else {
+                envScreen.refreshFromState();
+            }
         }
     }
 
@@ -193,8 +258,14 @@ public final class ClientTweakState {
         serverHandshakeReceived = false;
         serverAllowed = false;
         singleplayer = false;
+        singleplayerStrict = false;
         allowedMask = 0L;
         unlockedMask = 0L;
+        highestPhase = 0;
+        missingItemMask = 0L;
+        envTimeLocked = false;
+        envWeatherLocked = false;
+        envWeatherState = 0;
         restoredThisSession = false;
         ACTIVE_DATA.clearEnabled();
         SYNCED_TWEAK_TIERS.clear();
@@ -221,7 +292,11 @@ public final class ClientTweakState {
         }
         if (!isAllowed(id)) {
             if (showOverlay && player != null) {
-                player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_disabled_by_server", id.displayName()).withStyle(ChatFormatting.RED));
+                if (id.isSingleplayerOnly() && !singleplayerStrict) {
+                    player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_singleplayer_only", id.displayName()).withStyle(ChatFormatting.RED));
+                } else {
+                    player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_disabled_by_server", id.displayName()).withStyle(ChatFormatting.RED));
+                }
             }
             return;
         }
@@ -230,7 +305,7 @@ public final class ClientTweakState {
                 player.sendOverlayMessage(Component.translatable(
                         "hypertweaks.message.locked_not_unlocked",
                         id.displayName(),
-                        getRequirementText(getEffectiveTier(id))
+                        getLockRequirementText(id)
                 ).withStyle(ChatFormatting.GOLD));
             }
             return;
@@ -285,6 +360,64 @@ public final class ClientTweakState {
                 ClientConfig.getSavedValueMap()
         ));
         reloadChunksIfXRayChanged(xrayBefore);
+    }
+
+    public static void openTweakMenu(TweakId id, @Nullable Screen parent, boolean showOverlay) {
+        if (!id.hasOpenAction()) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (!serverHandshakeReceived) {
+            if (showOverlay && player != null) {
+                player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_no_server").withStyle(ChatFormatting.RED));
+            }
+            return;
+        }
+        if (!serverAllowed) {
+            if (showOverlay && player != null) {
+                player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_no_permission").withStyle(ChatFormatting.RED));
+            }
+            return;
+        }
+        if (!isAllowed(id)) {
+            if (showOverlay && player != null) {
+                if (id.isSingleplayerOnly() && !singleplayerStrict) {
+                    player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_singleplayer_only", id.displayName()).withStyle(ChatFormatting.RED));
+                } else {
+                    player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_disabled_by_server", id.displayName()).withStyle(ChatFormatting.RED));
+                }
+            }
+            return;
+        }
+        if (!isUnlocked(id)) {
+            if (showOverlay && player != null) {
+                player.sendOverlayMessage(Component.translatable(
+                        "hypertweaks.message.locked_not_unlocked",
+                        id.displayName(),
+                        getLockRequirementText(id)
+                ).withStyle(ChatFormatting.GOLD));
+            }
+            return;
+        }
+        if (!isEffectivelyEnabled(id)) {
+            if (showOverlay && player != null) {
+                player.sendOverlayMessage(Component.translatable("hypertweaks.message.enable_before_open", id.displayName()).withStyle(ChatFormatting.GOLD));
+            }
+            return;
+        }
+        if (id == TweakId.ENVIRONMENT_CONTROL) {
+            mc.gui.setScreen(new EnvironmentControlScreen(parent));
+        } else {
+            Services.PLATFORM.sendToServer(new HyperTweaksPayloads.C2SOpenDirectMenuPayload(id.id()));
+        }
+    }
+
+    public static void sendEnvironmentAction(int action, long value) {
+        if (!isSingleplayerStrict() || !isEffectivelyEnabled(TweakId.ENVIRONMENT_CONTROL)) {
+            return;
+        }
+        Services.PLATFORM.sendToServer(new HyperTweaksPayloads.C2SEnvironmentControlPayload(action, value));
     }
 
     public static void reloadChunksIfXRayActive() {

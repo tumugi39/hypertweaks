@@ -24,12 +24,23 @@
   "key.hypertweaks.toggle.right_click_harvest": "Toggle Right-Click Harvest",
   "key.hypertweaks.toggle.auto_smelt": "Toggle Auto-Smelt",
   "key.hypertweaks.toggle.auto_refill": "Toggle Block Auto-Refill",
+  "key.hypertweaks.toggle.smelting_boost": "Toggle Smelting Boost",
+  "key.hypertweaks.toggle.direct_crafting_table": "Toggle Direct Crafting Table",
+  "key.hypertweaks.open.direct_crafting_table": "Open Direct Crafting Table",
+  "key.hypertweaks.toggle.direct_anvil": "Toggle Direct Anvil",
+  "key.hypertweaks.open.direct_anvil": "Open Direct Anvil",
+  "key.hypertweaks.toggle.direct_ender_chest": "Toggle Direct Ender Chest",
+  "key.hypertweaks.open.direct_ender_chest": "Open Direct Ender Chest",
+  "key.hypertweaks.toggle.environment_control": "Toggle Environment Control",
+  "key.hypertweaks.open.environment_control": "Open Environment Control",
 
   "hypertweaks.gui.title": "Hyper Tweaks",
   "hypertweaks.gui.disable_all": "Disable All",
   "hypertweaks.gui.auto_restore": "Auto Restore: %s",
   "hypertweaks.gui.xray_targets": "Targets",
+  "hypertweaks.gui.open": "Open",
   "hypertweaks.gui.unlock_requirement": "Unlock: %s",
+  "hypertweaks.gui.locked_singleplayer_only": "Singleplayer only (disabled in multiplayer / LAN)",
 
   "hypertweaks.xray_config.title": "X-Ray Target Blocks",
   "hypertweaks.xray_config.count": "%d selected",
@@ -68,6 +79,10 @@
   "hypertweaks.unlock.custom_admin": "%s (Unlocked by admin command)",
   "hypertweaks.unlock.condition.end_return": "Defeat Ender Dragon & Return",
   "hypertweaks.unlock.condition.separator": " / ",
+  "hypertweaks.unlock.phase_and_item": "%s + %s",
+  "hypertweaks.unlock.item.direct_crafting_table": "Craft or obtain a Crafting Table",
+  "hypertweaks.unlock.item.direct_anvil": "Craft or obtain an Anvil",
+  "hypertweaks.unlock.item.direct_ender_chest": "Craft or obtain an Ender Chest",
 
   "hypertweaks.status.singleplayer": "Singleplayer (Allowed)",
   "hypertweaks.status.server_allowed": "Server Allowed",
@@ -79,7 +94,10 @@
   "hypertweaks.message.locked_no_server": "[Hyper Tweaks] Locked: Mod is not installed on this server.",
   "hypertweaks.message.locked_no_permission": "[Hyper Tweaks] Locked: You do not have permission on this server.",
   "hypertweaks.message.locked_disabled_by_server": "[Hyper Tweaks] %s is disabled by server config.",
+  "hypertweaks.message.locked_singleplayer_only": "[Hyper Tweaks] %s is only available in singleplayer.",
   "hypertweaks.message.locked_not_unlocked": "[Hyper Tweaks] %s is locked (Unlock: %s).",
+  "hypertweaks.message.enable_before_open": "[Hyper Tweaks] Turn ON %s before opening it.",
+  "hypertweaks.message.env_locked_lan": "[Hyper Tweaks] Environment Control was locked and time/weather locks were released because LAN was opened.",
   "hypertweaks.message.unlocked": "[Hyper Tweaks] Unlocked tweaks: %s",
   "hypertweaks.message.unlocked_phase": "[Hyper Tweaks] %s complete! Unlocked tweaks: %s",
   "hypertweaks.message.unlocked_phase_only": "[Hyper Tweaks] %s complete!",
@@ -152,7 +170,7 @@
   "hypertweaks.xp_storage.btn.withdraw_all": "All",
 
   "hypertweaks.tweak.flight": "Survival Flight",
-  "hypertweaks.tweak.flight.desc": "Allows creative-style flying in survival mode.",
+  "hypertweaks.tweak.flight.desc": "Allows creative-style flying in survival mode and adjusts creative flight speed.",
   "hypertweaks.param.flight": "Speed",
 
   "hypertweaks.tweak.speed_boost": "Speed Boost",
@@ -230,5 +248,39 @@
   "hypertweaks.tweak.auto_smelt.desc": "Automatically smelts mined copper, iron, gold ores (including deepslate variants) and ancient debris (Silk Touch takes priority).",
 
   "hypertweaks.tweak.auto_refill": "Block Auto-Refill",
-  "hypertweaks.tweak.auto_refill.desc": "Automatically refills depleted block stacks from inventory (works in offhand too)."
+  "hypertweaks.tweak.auto_refill.desc": "Automatically refills depleted block stacks from inventory (works in offhand too).",
+
+  "hypertweaks.tweak.smelting_boost": "Smelting Boost",
+  "hypertweaks.tweak.smelting_boost.desc": "Speeds up furnaces, blast furnaces, and smokers within 16 blocks.",
+  "hypertweaks.param.smelting_boost": "Speed",
+
+  "hypertweaks.tweak.direct_crafting_table": "Direct Crafting Table",
+  "hypertweaks.tweak.direct_crafting_table.desc": "Open a Crafting Table directly from the GUI or keybind without carrying one.",
+
+  "hypertweaks.tweak.direct_anvil": "Direct Anvil",
+  "hypertweaks.tweak.direct_anvil.desc": "Open a non-breaking Anvil directly from the GUI or keybind.",
+
+  "hypertweaks.tweak.direct_ender_chest": "Direct Ender Chest",
+  "hypertweaks.tweak.direct_ender_chest.desc": "Open your Ender Chest directly from the GUI or keybind.",
+
+  "hypertweaks.tweak.environment_control": "Environment Control",
+  "hypertweaks.tweak.environment_control.desc": "Control and lock world time and weather (Singleplayer only).",
+
+  "hypertweaks.env.title": "Environment Control",
+  "hypertweaks.env.badge": "Singleplayer",
+  "hypertweaks.env.section.time": "Time",
+  "hypertweaks.env.time.current": "%s",
+  "hypertweaks.env.time.day": "Day",
+  "hypertweaks.env.time.noon": "Noon",
+  "hypertweaks.env.time.sunset": "Sunset",
+  "hypertweaks.env.time.night": "Night",
+  "hypertweaks.env.time.midnight": "Midnight",
+  "hypertweaks.env.time.slider": "Time: %d ticks",
+  "hypertweaks.env.time.lock": "Time Lock: %s",
+  "hypertweaks.env.section.weather": "Weather",
+  "hypertweaks.env.weather.clear": "Clear",
+  "hypertweaks.env.weather.rain": "Rain",
+  "hypertweaks.env.weather.thunder": "Thunder",
+  "hypertweaks.env.weather.lock": "Weather Lock: %s",
+  "hypertweaks.env.singleplayer_note": "Automatically locked and released if opened to LAN."
 }

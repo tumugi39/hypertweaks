@@ -2,6 +2,7 @@ package com.tumugi.server;
 
 import com.tumugi.Constants;
 import com.tumugi.config.ServerConfig;
+import com.tumugi.menu.DirectMenuHandler;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.platform.Services;
 import com.tumugi.tweak.PlayerTweakData;
@@ -14,7 +15,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -23,6 +26,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.clock.WorldClock;
+import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -31,6 +37,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.food.FoodData;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.saveddata.WeatherData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -50,9 +58,12 @@ public final class ServerTweakManager {
 
     private static final Map<UUID, PlayerTweakData> PLAYER_DATA = new ConcurrentHashMap<>();
     private static final Set<UUID> GRANTED_FLIGHT = ConcurrentHashMap.newKeySet();
+    private static final Set<UUID> MODIFIED_FLYING_SPEED = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, Long> LAST_ALLOWED_MASK = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_UNLOCKED_MASK = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> JOIN_GRACE_TICKS = new ConcurrentHashMap<>();
     private static int unlockCheckTickCounter = 0;
+    private static boolean lastStrictSingleplayer = false;
 
     private ServerTweakManager() {
     }
@@ -62,9 +73,15 @@ public final class ServerTweakManager {
         PlayerUnlockStore.load(server);
         PLAYER_DATA.clear();
         GRANTED_FLIGHT.clear();
+        MODIFIED_FLYING_SPEED.clear();
         LAST_ALLOWED_MASK.clear();
         LAST_UNLOCKED_MASK.clear();
+        JOIN_GRACE_TICKS.clear();
         unlockCheckTickCounter = 0;
+        lastStrictSingleplayer = ServerConfig.isStrictSingleplayer(server);
+        if (!lastStrictSingleplayer && (PlayerUnlockStore.isEnvTimeLocked() || PlayerUnlockStore.isEnvWeatherLocked())) {
+            releaseEnvironmentLocks(server);
+        }
     }
 
     public static void onServerStopping(MinecraftServer server) {
@@ -72,14 +89,18 @@ public final class ServerTweakManager {
         PlayerUnlockStore.clear();
         PLAYER_DATA.clear();
         GRANTED_FLIGHT.clear();
+        MODIFIED_FLYING_SPEED.clear();
         LAST_ALLOWED_MASK.clear();
         LAST_UNLOCKED_MASK.clear();
+        JOIN_GRACE_TICKS.clear();
         unlockCheckTickCounter = 0;
+        lastStrictSingleplayer = false;
     }
 
     public static void onPlayerJoin(MinecraftServer server, ServerPlayer player) {
         UUID uuid = player.getUUID();
         PLAYER_DATA.computeIfAbsent(uuid, ignored -> new PlayerTweakData());
+        JOIN_GRACE_TICKS.put(uuid, 40);
         evaluateUnlocks(server, player, false);
         long allowedMask = ServerConfig.getAllowedMask(server, player);
         long unlockedMask = getEffectiveUnlockedMask(server, player);
@@ -99,6 +120,7 @@ public final class ServerTweakManager {
         PLAYER_DATA.remove(uuid);
         LAST_ALLOWED_MASK.remove(uuid);
         LAST_UNLOCKED_MASK.remove(uuid);
+        JOIN_GRACE_TICKS.remove(uuid);
         MiningTweakHandler.clearPlayer(uuid);
     }
 
@@ -133,11 +155,15 @@ public final class ServerTweakManager {
         }
         data.filterByAllowedMask(usableMask);
         applyPersistentEffects(player, data, usableMask);
+        if (id == TweakId.ENVIRONMENT_CONTROL && !isEffective(data, usableMask, TweakId.ENVIRONMENT_CONTROL)) {
+            releaseEnvironmentLocks(server);
+        }
         syncToPlayer(server, player, allowedMask, unlockedMask, data);
     }
 
     public static void handleBatchSync(MinecraftServer server, ServerPlayer player, HyperTweaksPayloads.C2SBatchSyncPayload payload) {
         UUID uuid = player.getUUID();
+        JOIN_GRACE_TICKS.remove(uuid);
         PlayerTweakData data = PLAYER_DATA.computeIfAbsent(uuid, ignored -> new PlayerTweakData());
         long allowedMask = ServerConfig.getAllowedMask(server, player);
         long unlockedMask = getEffectiveUnlockedMask(server, player);
@@ -148,14 +174,89 @@ public final class ServerTweakManager {
         data.applyValueMap(payload.values());
         data.applyMask(payload.enabledMask() & usableMask);
         applyPersistentEffects(player, data, usableMask);
+        if (!isEffective(data, usableMask, TweakId.ENVIRONMENT_CONTROL)) {
+            releaseEnvironmentLocks(server);
+        }
         syncToPlayer(server, player, allowedMask, unlockedMask, data);
+    }
+
+    public static void handleOpenDirectMenu(MinecraftServer server, ServerPlayer player, HyperTweaksPayloads.C2SOpenDirectMenuPayload payload) {
+        TweakId id = TweakId.byId(payload.tweakId());
+        if (id != null && id.hasOpenAction() && id != TweakId.ENVIRONMENT_CONTROL) {
+            DirectMenuHandler.openDirectMenu(player, id);
+        }
+    }
+
+    public static void handleEnvironmentControl(MinecraftServer server, ServerPlayer player, HyperTweaksPayloads.C2SEnvironmentControlPayload payload) {
+        if (!ServerConfig.isStrictSingleplayer(server) || !isTweakActive(player, TweakId.ENVIRONMENT_CONTROL)) {
+            refreshPlayerState(server, player, true);
+            return;
+        }
+        switch (payload.action()) {
+            case HyperTweaksPayloads.C2SEnvironmentControlPayload.ACTION_SET_TIME -> {
+                Holder<WorldClock> overworldClock = server.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
+                long currentTotal = server.clockManager().getInstance(overworldClock).totalTicks();
+                long dayBase = Math.floorDiv(currentTotal, 24000L) * 24000L;
+                long timeOfDay = Math.floorMod(payload.value(), 24000L);
+                server.clockManager().setTotalTicks(overworldClock, dayBase + timeOfDay);
+            }
+            case HyperTweaksPayloads.C2SEnvironmentControlPayload.ACTION_TOGGLE_TIME_LOCK -> {
+                boolean lock = payload.value() != 0L;
+                server.getGameRules().set(GameRules.ADVANCE_TIME, !lock, server);
+                PlayerUnlockStore.setEnvTimeLocked(lock);
+            }
+            case HyperTweaksPayloads.C2SEnvironmentControlPayload.ACTION_SET_WEATHER -> {
+                ServerLevel overworld = server.overworld();
+                if (overworld != null) {
+                    int mode = (int) payload.value();
+                    switch (mode) {
+                        case 0 -> server.setWeatherParameters(ServerLevel.RAIN_DELAY.sample(overworld.getRandom()), 0, false, false);
+                        case 1 -> server.setWeatherParameters(0, ServerLevel.RAIN_DURATION.sample(overworld.getRandom()), true, false);
+                        case 2 -> server.setWeatherParameters(0, ServerLevel.THUNDER_DURATION.sample(overworld.getRandom()), true, true);
+                        default -> {
+                        }
+                    }
+                }
+            }
+            case HyperTweaksPayloads.C2SEnvironmentControlPayload.ACTION_TOGGLE_WEATHER_LOCK -> {
+                boolean lock = payload.value() != 0L;
+                server.getGameRules().set(GameRules.ADVANCE_WEATHER, !lock, server);
+                PlayerUnlockStore.setEnvWeatherLocked(lock);
+            }
+            default -> {
+            }
+        }
+        refreshPlayerState(server, player, true);
     }
 
     public static void onServerTick(MinecraftServer server) {
         unlockCheckTickCounter++;
         boolean checkUnlocks = (unlockCheckTickCounter % 10 == 0);
+        boolean strictSingleplayer = ServerConfig.isStrictSingleplayer(server);
+        if (!strictSingleplayer && (lastStrictSingleplayer || PlayerUnlockStore.isEnvTimeLocked() || PlayerUnlockStore.isEnvWeatherLocked())) {
+            releaseEnvironmentLocks(server);
+            if (lastStrictSingleplayer) {
+                for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+                    p.sendSystemMessage(
+                            Component.translatable("hypertweaks.message.env_locked_lan").withStyle(ChatFormatting.RED)
+                    );
+                }
+            }
+        }
+        lastStrictSingleplayer = strictSingleplayer;
+
+        boolean anyEnvControlActiveOrGrace = false;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             UUID uuid = player.getUUID();
+            Integer grace = JOIN_GRACE_TICKS.get(uuid);
+            if (grace != null) {
+                if (grace <= 1) {
+                    JOIN_GRACE_TICKS.remove(uuid);
+                } else {
+                    JOIN_GRACE_TICKS.put(uuid, grace - 1);
+                }
+            }
+
             PlayerTweakData data = PLAYER_DATA.computeIfAbsent(uuid, ignored -> new PlayerTweakData());
             if (checkUnlocks) {
                 evaluateUnlocks(server, player, true);
@@ -170,6 +271,10 @@ public final class ServerTweakManager {
                 data.filterByAllowedMask(usableMask);
                 applyPersistentEffects(player, data, usableMask);
                 syncToPlayer(server, player, allowedMask, unlockedMask, data);
+            }
+
+            if (JOIN_GRACE_TICKS.containsKey(uuid) || isEffective(data, usableMask, TweakId.ENVIRONMENT_CONTROL)) {
+                anyEnvControlActiveOrGrace = true;
             }
 
             if (usableMask == 0L) {
@@ -192,6 +297,12 @@ public final class ServerTweakManager {
                 applyItemMagnet(player, data.getValue(TweakId.ITEM_MAGNET));
             }
         }
+
+        if (strictSingleplayer
+                && (PlayerUnlockStore.isEnvTimeLocked() || PlayerUnlockStore.isEnvWeatherLocked())
+                && !anyEnvControlActiveOrGrace) {
+            releaseEnvironmentLocks(server);
+        }
     }
 
     private static long getEffectiveUnlockedMask(MinecraftServer server, ServerPlayer player) {
@@ -210,11 +321,41 @@ public final class ServerTweakManager {
             AdvancementHolder holder = server.getAdvancements().get(advId);
             return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
         });
+
+        for (TweakId id : TweakId.values()) {
+            if (!id.hasRequiredItems()) {
+                continue;
+            }
+            for (String itemIdStr : id.requiredItemIds()) {
+                if (PlayerUnlockStore.hasObtainedItem(uuid, itemIdStr)) {
+                    continue;
+                }
+                Identifier itemId = Identifier.tryParse(itemIdStr);
+                if (itemId == null) {
+                    continue;
+                }
+                var itemOpt = BuiltInRegistries.ITEM.getOptional(itemId);
+                if (itemOpt.isEmpty()) {
+                    continue;
+                }
+                var targetItem = itemOpt.get();
+                boolean inInventory = player.getInventory().contains(stack -> stack.is(targetItem));
+                boolean inStats = !PlayerUnlockStore.isItemStatSuppressed(uuid, itemIdStr)
+                        && (player.getStats().getValue(Stats.ITEM_CRAFTED.get(targetItem)) > 0
+                                || player.getStats().getValue(Stats.ITEM_PICKED_UP.get(targetItem)) > 0
+                                || player.getStats().getValue(Stats.ITEM_USED.get(targetItem)) > 0);
+                if (inInventory || inStats) {
+                    PlayerUnlockStore.recordObtainedItem(uuid, itemIdStr);
+                }
+            }
+        }
+
         long existing = PlayerUnlockStore.getPersistedUnlockedMask(uuid);
         int highestStoredPhase = PlayerUnlockStore.getHighestPhase(uuid);
         if (highestStoredPhase >= TweakUnlockTier.MAX_PHASE && (existing & TweakId.allMask()) == TweakId.allMask()) {
             return 0L;
         }
+
         TweakUnlockTier highestMatched = TweakUnlockTier.NONE;
         for (TweakUnlockTier tier : TweakUnlockTier.values()) {
             if (!tier.requiresUnlock()) {
@@ -225,12 +366,27 @@ public final class ServerTweakManager {
                 highestMatched = tier;
             }
         }
-        if (!highestMatched.requiresUnlock()) {
+
+        boolean phaseAdvanced = false;
+        if (highestMatched.requiresUnlock()) {
+            phaseAdvanced = PlayerUnlockStore.recordPhaseReached(uuid, highestMatched.phaseNumber());
+        }
+        int effectivePhase = Math.max(highestStoredPhase, highestMatched.phaseNumber());
+        if (effectivePhase <= 0) {
             return 0L;
         }
-        // Unlock the achieved Phase and all lower Phases at once
-        boolean phaseAdvanced = PlayerUnlockStore.recordPhaseReached(uuid, highestMatched.phaseNumber());
-        long candidateMask = ServerConfig.getMaskUpToPhase(highestMatched.phaseNumber());
+
+        // Unlock tweaks up to effectivePhase whose item prerequisites (if any) are also satisfied
+        long candidateMask = 0L;
+        for (TweakId id : TweakId.values()) {
+            int phase = ServerConfig.getTweakPhase(id);
+            if (phase > 0 && phase <= effectivePhase) {
+                if (!id.hasRequiredItems() || PlayerUnlockStore.hasObtainedAnyItem(uuid, id.requiredItemIds())) {
+                    candidateMask |= id.bit();
+                }
+            }
+        }
+
         long newlyUnlocked = PlayerUnlockStore.grantUnlocks(uuid, candidateMask);
         if (notifyPlayer && (newlyUnlocked != 0L || phaseAdvanced)) {
             long allowedMask = ServerConfig.getAllowedMask(server, player);
@@ -247,10 +403,17 @@ public final class ServerTweakManager {
                         first = false;
                     }
                 }
-                player.sendSystemMessage(
-                        Component.translatable("hypertweaks.message.unlocked_phase", highestMatched.phaseLabel(), names)
-                                .withStyle(ChatFormatting.GOLD)
-                );
+                if (phaseAdvanced && highestMatched.requiresUnlock()) {
+                    player.sendSystemMessage(
+                            Component.translatable("hypertweaks.message.unlocked_phase", highestMatched.phaseLabel(), names)
+                                    .withStyle(ChatFormatting.GOLD)
+                    );
+                } else {
+                    player.sendSystemMessage(
+                            Component.translatable("hypertweaks.message.unlocked", names)
+                                    .withStyle(ChatFormatting.GOLD)
+                    );
+                }
                 player.level().playSound(
                         null,
                         player.getX(),
@@ -261,7 +424,7 @@ public final class ServerTweakManager {
                         0.5F,
                         1.2F
                 );
-            } else if (phaseAdvanced && allowedMask != 0L) {
+            } else if (phaseAdvanced && allowedMask != 0L && highestMatched.requiresUnlock()) {
                 player.sendSystemMessage(
                         Component.translatable("hypertweaks.message.unlocked_phase_only", highestMatched.phaseLabel())
                                 .withStyle(ChatFormatting.GOLD)
@@ -281,6 +444,43 @@ public final class ServerTweakManager {
         return newlyUnlocked;
     }
 
+    private static long getMissingItemMask(ServerPlayer player) {
+        if (!ServerConfig.isRequireUnlockInSurvival() || player.isCreative()) {
+            return 0L;
+        }
+        UUID uuid = player.getUUID();
+        long persisted = PlayerUnlockStore.getPersistedUnlockedMask(uuid);
+        long mask = 0L;
+        for (TweakId id : TweakId.values()) {
+            if (id.hasRequiredItems()
+                    && ServerConfig.requiresUnlock(id)
+                    && (persisted & id.bit()) == 0L
+                    && !PlayerUnlockStore.hasObtainedAnyItem(uuid, id.requiredItemIds())) {
+                mask |= id.bit();
+            }
+        }
+        return mask;
+    }
+
+    private static void releaseEnvironmentLocks(MinecraftServer server) {
+        boolean changed = false;
+        if (PlayerUnlockStore.isEnvTimeLocked()) {
+            server.getGameRules().set(GameRules.ADVANCE_TIME, true, server);
+            PlayerUnlockStore.setEnvTimeLocked(false);
+            changed = true;
+        }
+        if (PlayerUnlockStore.isEnvWeatherLocked()) {
+            server.getGameRules().set(GameRules.ADVANCE_WEATHER, true, server);
+            PlayerUnlockStore.setEnvWeatherLocked(false);
+            changed = true;
+        }
+        if (changed) {
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                refreshPlayerState(server, player, true);
+            }
+        }
+    }
+
     public static ServerConfig.ReloadResult reloadConfig(MinecraftServer server) {
         ServerConfig.ReloadResult result = ServerConfig.reload();
         if (result.success()) {
@@ -295,6 +495,9 @@ public final class ServerTweakManager {
     public static void resetPlayerUnlocks(MinecraftServer server, ServerPlayer player) {
         PlayerUnlockStore.resetPlayer(server, player);
         refreshPlayerState(server, player, true);
+        if (!isTweakActive(player, TweakId.ENVIRONMENT_CONTROL)) {
+            releaseEnvironmentLocks(server);
+        }
     }
 
     public static void unlockAllForPlayer(MinecraftServer server, ServerPlayer player) {
@@ -383,6 +586,29 @@ public final class ServerTweakManager {
         return isTweakActive(player, TweakId.AUTO_REFILL);
     }
 
+    public static boolean isSmeltingBoostActive(ServerPlayer player) {
+        return isTweakActive(player, TweakId.SMELTING_BOOST);
+    }
+
+    public static int getNearbySmeltingBoostMultiplier(ServerLevel level, BlockPos pos) {
+        int maxMultiplier = 1;
+        double cx = pos.getX() + 0.5;
+        double cy = pos.getY() + 0.5;
+        double cz = pos.getZ() + 0.5;
+        for (ServerPlayer player : level.players()) {
+            if (!player.isAlive() || player.isSpectator() || !isSmeltingBoostActive(player)) {
+                continue;
+            }
+            if (player.distanceToSqr(cx, cy, cz) <= 256.0) {
+                int mult = (int) Math.round(getTweakValue(player, TweakId.SMELTING_BOOST));
+                if (mult > maxMultiplier) {
+                    maxMultiplier = mult;
+                }
+            }
+        }
+        return Math.clamp(maxMultiplier, 1, 10);
+    }
+
     public static boolean isTweakActive(ServerPlayer player, TweakId id) {
         PlayerTweakData data = PLAYER_DATA.get(player.getUUID());
         if (data == null || !data.isEnabled(id)) {
@@ -461,11 +687,31 @@ public final class ServerTweakManager {
     }
 
     private static void applyFlightTick(ServerPlayer player, PlayerTweakData data, long allowedMask) {
-        if (player.isCreative() || player.isSpectator()) {
-            GRANTED_FLIGHT.remove(player.getUUID());
+        UUID uuid = player.getUUID();
+        Abilities abilities = player.getAbilities();
+        if (player.isSpectator()) {
+            GRANTED_FLIGHT.remove(uuid);
+            if (MODIFIED_FLYING_SPEED.remove(uuid)) {
+                abilities.setFlyingSpeed(DEFAULT_FLYING_SPEED);
+                player.onUpdateAbilities();
+            }
             return;
         }
-        Abilities abilities = player.getAbilities();
+        if (player.isCreative()) {
+            GRANTED_FLIGHT.remove(uuid);
+            if (isEffective(data, allowedMask, TweakId.FLIGHT)) {
+                float targetSpeed = (float) data.getValue(TweakId.FLIGHT);
+                MODIFIED_FLYING_SPEED.add(uuid);
+                if (Math.abs(abilities.getFlyingSpeed() - targetSpeed) > 0.0005F) {
+                    abilities.setFlyingSpeed(targetSpeed);
+                    player.onUpdateAbilities();
+                }
+            } else if (MODIFIED_FLYING_SPEED.remove(uuid)) {
+                abilities.setFlyingSpeed(DEFAULT_FLYING_SPEED);
+                player.onUpdateAbilities();
+            }
+            return;
+        }
         if (isEffective(data, allowedMask, TweakId.FLIGHT)) {
             float targetSpeed = (float) data.getValue(TweakId.FLIGHT);
             boolean changed = false;
@@ -477,7 +723,8 @@ public final class ServerTweakManager {
                 abilities.setFlyingSpeed(targetSpeed);
                 changed = true;
             }
-            GRANTED_FLIGHT.add(player.getUUID());
+            GRANTED_FLIGHT.add(uuid);
+            MODIFIED_FLYING_SPEED.add(uuid);
             if (changed) {
                 player.onUpdateAbilities();
             }
@@ -487,12 +734,28 @@ public final class ServerTweakManager {
     }
 
     private static void revokeGrantedFlight(ServerPlayer player) {
-        if (GRANTED_FLIGHT.remove(player.getUUID()) && !player.isCreative() && !player.isSpectator()) {
-            Abilities abilities = player.getAbilities();
+        UUID uuid = player.getUUID();
+        boolean hadGranted = GRANTED_FLIGHT.remove(uuid);
+        boolean hadSpeed = MODIFIED_FLYING_SPEED.remove(uuid);
+        if (!hadGranted && !hadSpeed) {
+            return;
+        }
+        Abilities abilities = player.getAbilities();
+        if (player.isCreative() || player.isSpectator()) {
+            if (hadSpeed) {
+                abilities.setFlyingSpeed(DEFAULT_FLYING_SPEED);
+                player.onUpdateAbilities();
+            }
+            return;
+        }
+        if (hadGranted) {
             abilities.mayfly = false;
             abilities.flying = false;
             abilities.setFlyingSpeed(DEFAULT_FLYING_SPEED);
             player.resetFallDistance();
+            player.onUpdateAbilities();
+        } else if (hadSpeed) {
+            abilities.setFlyingSpeed(DEFAULT_FLYING_SPEED);
             player.onUpdateAbilities();
         }
     }
@@ -565,12 +828,23 @@ public final class ServerTweakManager {
     }
 
     private static void syncToPlayer(MinecraftServer server, ServerPlayer player, long allowedMask, long unlockedMask, PlayerTweakData data) {
+        WeatherData weatherData = server.getWeatherData();
+        int weatherState = weatherData.isThundering() ? 2 : (weatherData.isRaining() ? 1 : 0);
+        int highestPhase = player.isCreative() || !ServerConfig.isRequireUnlockInSurvival()
+                ? TweakUnlockTier.MAX_PHASE
+                : PlayerUnlockStore.getHighestPhase(player.getUUID());
         HyperTweaksPayloads.S2CPermissionSyncPayload payload = new HyperTweaksPayloads.S2CPermissionSyncPayload(
                 allowedMask != 0L,
                 server.isSingleplayer(),
+                ServerConfig.isStrictSingleplayer(server),
                 allowedMask,
                 unlockedMask,
                 data.toMask(),
+                highestPhase,
+                getMissingItemMask(player),
+                PlayerUnlockStore.isEnvTimeLocked(),
+                PlayerUnlockStore.isEnvWeatherLocked(),
+                weatherState,
                 data.toValueMap(),
                 ServerConfig.getTweakPhaseMap(),
                 ServerConfig.getPhaseRequirementSyncMap()

@@ -24,12 +24,23 @@
   "key.hypertweaks.toggle.right_click_harvest": "右クリック収穫＆再植え付け 切替",
   "key.hypertweaks.toggle.auto_smelt": "採掘時自動精錬 切替",
   "key.hypertweaks.toggle.auto_refill": "ブロック自動補充 切替",
+  "key.hypertweaks.toggle.smelting_boost": "精錬速度ブースト 切替",
+  "key.hypertweaks.toggle.direct_crafting_table": "ダイレクト作業台 切替",
+  "key.hypertweaks.open.direct_crafting_table": "ダイレクト作業台を開く",
+  "key.hypertweaks.toggle.direct_anvil": "ダイレクト金床 切替",
+  "key.hypertweaks.open.direct_anvil": "ダイレクト金床を開く",
+  "key.hypertweaks.toggle.direct_ender_chest": "ダイレクトエンダーチェスト 切替",
+  "key.hypertweaks.open.direct_ender_chest": "ダイレクトエンダーチェストを開く",
+  "key.hypertweaks.toggle.environment_control": "環境コントロール 切替",
+  "key.hypertweaks.open.environment_control": "環境コントロールを開く",
 
   "hypertweaks.gui.title": "Hyper Tweaks",
   "hypertweaks.gui.disable_all": "すべてOFF",
   "hypertweaks.gui.auto_restore": "参加時に自動復元: %s",
   "hypertweaks.gui.xray_targets": "対象設定",
+  "hypertweaks.gui.open": "開く",
   "hypertweaks.gui.unlock_requirement": "解放条件: %s",
+  "hypertweaks.gui.locked_singleplayer_only": "シングルプレイ限定（マルチ／LAN公開では使用不可）",
 
   "hypertweaks.xray_config.title": "X-Ray 対象ブロック設定",
   "hypertweaks.xray_config.count": "%d 件選択中",
@@ -68,6 +79,10 @@
   "hypertweaks.unlock.custom_admin": "%s（管理者コマンドで解放）",
   "hypertweaks.unlock.condition.end_return": "エンドラ討伐＆帰還",
   "hypertweaks.unlock.condition.separator": " / ",
+  "hypertweaks.unlock.phase_and_item": "%s ＋ %s",
+  "hypertweaks.unlock.item.direct_crafting_table": "作業台をクラフトまたは入手",
+  "hypertweaks.unlock.item.direct_anvil": "金床をクラフトまたは入手",
+  "hypertweaks.unlock.item.direct_ender_chest": "エンダーチェストをクラフトまたは入手",
 
   "hypertweaks.status.singleplayer": "シングルプレイ (許可済み)",
   "hypertweaks.status.server_allowed": "サーバー許可済み",
@@ -79,7 +94,10 @@
   "hypertweaks.message.locked_no_server": "[Hyper Tweaks] ロック中: このサーバーにはMODが導入されていません。",
   "hypertweaks.message.locked_no_permission": "[Hyper Tweaks] ロック中: 使用権限がありません。",
   "hypertweaks.message.locked_disabled_by_server": "[Hyper Tweaks] %s はサーバー設定で無効化されています。",
+  "hypertweaks.message.locked_singleplayer_only": "[Hyper Tweaks] %s はシングルプレイ限定です。",
   "hypertweaks.message.locked_not_unlocked": "[Hyper Tweaks] %s は未解放です（解放条件: %s）",
+  "hypertweaks.message.enable_before_open": "[Hyper Tweaks] 開く前に %s を ON にしてください。",
+  "hypertweaks.message.env_locked_lan": "[Hyper Tweaks] LAN 公開が開始されたため、環境コントロールをロックし時間・天気の固定を解除しました。",
   "hypertweaks.message.unlocked": "[Hyper Tweaks] 機能を解放しました: %s",
   "hypertweaks.message.unlocked_phase": "[Hyper Tweaks] %s 達成！機能を解放しました: %s",
   "hypertweaks.message.unlocked_phase_only": "[Hyper Tweaks] %s を達成しました！",
@@ -152,7 +170,7 @@
   "hypertweaks.xp_storage.btn.withdraw_all": "すべて",
 
   "hypertweaks.tweak.flight": "サバイバル飛行",
-  "hypertweaks.tweak.flight.desc": "サバイバルモードでもクリエイティブ同様に飛行できます。",
+  "hypertweaks.tweak.flight.desc": "サバイバルモードでも飛行でき、クリエイティブ中の飛行速度も変更できます。",
   "hypertweaks.param.flight": "速度",
 
   "hypertweaks.tweak.speed_boost": "移動速度ブースト",
@@ -230,5 +248,39 @@
   "hypertweaks.tweak.auto_smelt.desc": "銅・鉄・金鉱石（深層岩含む）と古代の残骸の採掘ドロップをすべて自動精錬します（シルクタッチ優先）。",
 
   "hypertweaks.tweak.auto_refill": "ブロック自動補充",
-  "hypertweaks.tweak.auto_refill.desc": "手元のブロックを使い切った際、インベントリから自動補充します（オフハンド対応）。"
+  "hypertweaks.tweak.auto_refill.desc": "手元のブロックを使い切った際、インベントリから自動補充します（オフハンド対応）。",
+
+  "hypertweaks.tweak.smelting_boost": "精錬速度ブースト",
+  "hypertweaks.tweak.smelting_boost.desc": "周囲16ブロック以内のかまど・溶鉱炉・燻製器の精錬速度を強化します。",
+  "hypertweaks.param.smelting_boost": "倍率",
+
+  "hypertweaks.tweak.direct_crafting_table": "ダイレクト作業台",
+  "hypertweaks.tweak.direct_crafting_table.desc": "作業台を持たずに設定画面やキーから直接開けます。",
+
+  "hypertweaks.tweak.direct_anvil": "ダイレクト金床",
+  "hypertweaks.tweak.direct_anvil.desc": "壊れない金床を設定画面やキーから直接開けます。",
+
+  "hypertweaks.tweak.direct_ender_chest": "ダイレクトエンダーチェスト",
+  "hypertweaks.tweak.direct_ender_chest.desc": "エンダーチェストを持たずに設定画面やキーから直接開けます。",
+
+  "hypertweaks.tweak.environment_control": "環境コントロール",
+  "hypertweaks.tweak.environment_control.desc": "時間・天気の変更と固定を行います（シングルプレイ限定）。",
+
+  "hypertweaks.env.title": "環境コントロール",
+  "hypertweaks.env.badge": "シングル限定",
+  "hypertweaks.env.section.time": "時間",
+  "hypertweaks.env.time.current": "%s",
+  "hypertweaks.env.time.day": "朝",
+  "hypertweaks.env.time.noon": "昼",
+  "hypertweaks.env.time.sunset": "夕方",
+  "hypertweaks.env.time.night": "夜",
+  "hypertweaks.env.time.midnight": "深夜",
+  "hypertweaks.env.time.slider": "時刻: %d tick",
+  "hypertweaks.env.time.lock": "時間固定: %s",
+  "hypertweaks.env.section.weather": "天気",
+  "hypertweaks.env.weather.clear": "晴れ",
+  "hypertweaks.env.weather.rain": "雨",
+  "hypertweaks.env.weather.thunder": "雷雨",
+  "hypertweaks.env.weather.lock": "天気固定: %s",
+  "hypertweaks.env.singleplayer_note": "LAN 公開すると自動でロックされ固定も解除されます。"
 }

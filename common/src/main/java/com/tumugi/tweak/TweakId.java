@@ -1,6 +1,7 @@
 package com.tumugi.tweak;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.DoubleFunction;
@@ -182,7 +183,7 @@ public enum TweakId {
             true,
             4.0,
             1.0,
-            16.0,
+            15.0,
             1.0,
             v -> String.format(Locale.ROOT, "+%.0f blocks", v)
     ),
@@ -265,6 +266,73 @@ public enum TweakId {
             0.0,
             0.0,
             v -> ""
+    ),
+    SMELTING_BOOST(
+            "smelting_boost",
+            TweakCategory.UTILITY,
+            TweakUnlockTier.PHASE_2,
+            true,
+            4.0,
+            2.0,
+            10.0,
+            1.0,
+            v -> String.format(Locale.ROOT, "x%.0f", v)
+    ),
+    DIRECT_CRAFTING_TABLE(
+            "direct_crafting_table",
+            TweakCategory.UTILITY,
+            TweakUnlockTier.PHASE_1,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            v -> "",
+            List.of("minecraft:crafting_table"),
+            false,
+            true
+    ),
+    DIRECT_ANVIL(
+            "direct_anvil",
+            TweakCategory.UTILITY,
+            TweakUnlockTier.PHASE_3,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            v -> "",
+            List.of("minecraft:anvil", "minecraft:chipped_anvil", "minecraft:damaged_anvil"),
+            false,
+            true
+    ),
+    DIRECT_ENDER_CHEST(
+            "direct_ender_chest",
+            TweakCategory.UTILITY,
+            TweakUnlockTier.PHASE_4,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            v -> "",
+            List.of("minecraft:ender_chest"),
+            false,
+            true
+    ),
+    ENVIRONMENT_CONTROL(
+            "environment_control",
+            TweakCategory.UTILITY,
+            TweakUnlockTier.PHASE_5,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            v -> "",
+            List.of(),
+            true,
+            true
     );
 
     private static final Map<String, TweakId> BY_ID = Arrays.stream(values())
@@ -294,6 +362,9 @@ public enum TweakId {
     private final double maxValue;
     private final double step;
     private final DoubleFunction<String> formatter;
+    private final List<String> requiredItemIds;
+    private final boolean singleplayerOnly;
+    private final boolean hasOpenAction;
 
     TweakId(
             String id,
@@ -306,6 +377,23 @@ public enum TweakId {
             double step,
             DoubleFunction<String> formatter
     ) {
+        this(id, category, unlockTier, hasParameter, defaultValue, minValue, maxValue, step, formatter, List.of(), false, false);
+    }
+
+    TweakId(
+            String id,
+            TweakCategory category,
+            TweakUnlockTier unlockTier,
+            boolean hasParameter,
+            double defaultValue,
+            double minValue,
+            double maxValue,
+            double step,
+            DoubleFunction<String> formatter,
+            List<String> requiredItemIds,
+            boolean singleplayerOnly,
+            boolean hasOpenAction
+    ) {
         this.id = id;
         this.category = category;
         this.unlockTier = unlockTier;
@@ -315,6 +403,9 @@ public enum TweakId {
         this.maxValue = maxValue;
         this.step = step;
         this.formatter = formatter;
+        this.requiredItemIds = requiredItemIds;
+        this.singleplayerOnly = singleplayerOnly;
+        this.hasOpenAction = hasOpenAction;
     }
 
     public String id() {
@@ -394,6 +485,30 @@ public enum TweakId {
 
     public String keyMappingName() {
         return "key.hypertweaks.toggle." + this.id;
+    }
+
+    public List<String> requiredItemIds() {
+        return this.requiredItemIds;
+    }
+
+    public boolean hasRequiredItems() {
+        return !this.requiredItemIds.isEmpty();
+    }
+
+    public boolean isSingleplayerOnly() {
+        return this.singleplayerOnly;
+    }
+
+    public boolean hasOpenAction() {
+        return this.hasOpenAction;
+    }
+
+    public String openKeyMappingName() {
+        return "key.hypertweaks.open." + this.id;
+    }
+
+    public Component requiredItemRequirementText() {
+        return Component.translatable("hypertweaks.unlock.item." + this.id);
     }
 
     public static @Nullable TweakId byId(String id) {

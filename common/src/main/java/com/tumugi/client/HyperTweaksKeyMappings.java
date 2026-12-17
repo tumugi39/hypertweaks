@@ -19,6 +19,7 @@ public final class HyperTweaksKeyMappings {
 
     private static KeyMapping openGuiKey;
     private static final Map<TweakId, KeyMapping> TOGGLE_KEYS = new EnumMap<>(TweakId.class);
+    private static final Map<TweakId, KeyMapping> OPEN_KEYS = new EnumMap<>(TweakId.class);
     private static final List<KeyMapping> ALL_KEYS = new ArrayList<>();
 
     private HyperTweaksKeyMappings() {
@@ -45,6 +46,17 @@ public final class HyperTweaksKeyMappings {
             );
             TOGGLE_KEYS.put(id, key);
             ALL_KEYS.add(key);
+
+            if (id.hasOpenAction()) {
+                KeyMapping openKey = new KeyMapping(
+                        id.openKeyMappingName(),
+                        InputConstants.Type.KEYBOARD,
+                        InputConstants.UNKNOWN.getValue(),
+                        category
+                );
+                OPEN_KEYS.put(id, openKey);
+                ALL_KEYS.add(openKey);
+            }
         }
         return Collections.unmodifiableList(ALL_KEYS);
     }
@@ -62,6 +74,11 @@ public final class HyperTweaksKeyMappings {
         for (Map.Entry<TweakId, KeyMapping> entry : TOGGLE_KEYS.entrySet()) {
             while (entry.getValue().consumeClick()) {
                 ClientTweakState.toggleTweak(entry.getKey(), true);
+            }
+        }
+        for (Map.Entry<TweakId, KeyMapping> entry : OPEN_KEYS.entrySet()) {
+            while (entry.getValue().consumeClick()) {
+                ClientTweakState.openTweakMenu(entry.getKey(), null, true);
             }
         }
     }

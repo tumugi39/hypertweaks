@@ -158,7 +158,7 @@ public class HyperTweaks {
     }
 
     private void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("5").optional();
+        PayloadRegistrar registrar = event.registrar("6").optional();
         registrar.playToClient(
                 HyperTweaksPayloads.S2CPermissionSyncPayload.TYPE,
                 HyperTweaksPayloads.S2CPermissionSyncPayload.STREAM_CODEC
@@ -178,6 +178,24 @@ public class HyperTweaks {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player && player.level().getServer() != null) {
                         ServerTweakManager.handleBatchSync(player.level().getServer(), player, payload);
+                    }
+                })
+        );
+        registrar.playToServer(
+                HyperTweaksPayloads.C2SOpenDirectMenuPayload.TYPE,
+                HyperTweaksPayloads.C2SOpenDirectMenuPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player && player.level().getServer() != null) {
+                        ServerTweakManager.handleOpenDirectMenu(player.level().getServer(), player, payload);
+                    }
+                })
+        );
+        registrar.playToServer(
+                HyperTweaksPayloads.C2SEnvironmentControlPayload.TYPE,
+                HyperTweaksPayloads.C2SEnvironmentControlPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player && player.level().getServer() != null) {
+                        ServerTweakManager.handleEnvironmentControl(player.level().getServer(), player, payload);
                     }
                 })
         );

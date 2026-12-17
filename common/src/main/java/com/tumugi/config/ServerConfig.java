@@ -130,10 +130,15 @@ public final class ServerConfig {
         return false;
     }
 
+    public static boolean isStrictSingleplayer(MinecraftServer server) {
+        return server.isSingleplayer() && !server.isPublished();
+    }
+
     public static long getAllowedMask(MinecraftServer server, ServerPlayer player) {
         if (!canUseTweaks(server, player)) {
             return 0L;
         }
+        boolean strictSingleplayer = isStrictSingleplayer(server);
         Set<String> disabled = new HashSet<>();
         for (String entry : data.disabledTweaks) {
             if (entry != null) {
@@ -142,6 +147,9 @@ public final class ServerConfig {
         }
         long mask = 0L;
         for (TweakId id : TweakId.values()) {
+            if (id.isSingleplayerOnly() && !strictSingleplayer) {
+                continue;
+            }
             if (!disabled.contains(id.id())) {
                 mask |= id.bit();
             }

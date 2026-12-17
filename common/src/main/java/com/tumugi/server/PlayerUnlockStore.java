@@ -18,9 +18,11 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.level.storage.LevelResource;
 
 public final class PlayerUnlockStore {
@@ -156,6 +158,70 @@ public final class PlayerUnlockStore {
         return Boolean.TRUE.equals(data.suppressedEndReturns.get(uuid.toString()));
     }
 
+    public static synchronized boolean hasObtainedItem(UUID uuid, String itemId) {
+        List<String> obtained = data.obtainedItems.get(uuid.toString());
+        return obtained != null && obtained.contains(itemId);
+    }
+
+    public static synchronized boolean hasObtainedAnyItem(UUID uuid, List<String> itemIds) {
+        if (itemIds == null || itemIds.isEmpty()) {
+            return true;
+        }
+        List<String> obtained = data.obtainedItems.get(uuid.toString());
+        if (obtained == null || obtained.isEmpty()) {
+            return false;
+        }
+        for (String itemId : itemIds) {
+            if (obtained.contains(itemId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static synchronized boolean recordObtainedItem(UUID uuid, String itemId) {
+        if (itemId == null || itemId.isBlank()) {
+            return false;
+        }
+        List<String> obtained = data.obtainedItems.computeIfAbsent(uuid.toString(), ignored -> new ArrayList<>());
+        if (obtained.contains(itemId)) {
+            return false;
+        }
+        obtained.add(itemId);
+        dirty = true;
+        saveIfDirty();
+        return true;
+    }
+
+    public static synchronized boolean isItemStatSuppressed(UUID uuid, String itemId) {
+        List<String> suppressed = data.suppressedItemStats.get(uuid.toString());
+        return suppressed != null && suppressed.contains(itemId);
+    }
+
+    public static synchronized boolean isEnvTimeLocked() {
+        return data.envTimeLocked;
+    }
+
+    public static synchronized void setEnvTimeLocked(boolean locked) {
+        if (data.envTimeLocked != locked) {
+            data.envTimeLocked = locked;
+            dirty = true;
+            saveIfDirty();
+        }
+    }
+
+    public static synchronized boolean isEnvWeatherLocked() {
+        return data.envWeatherLocked;
+    }
+
+    public static synchronized void setEnvWeatherLocked(boolean locked) {
+        if (data.envWeatherLocked != locked) {
+            data.envWeatherLocked = locked;
+            dirty = true;
+            saveIfDirty();
+        }
+    }
+
     public static synchronized void pruneSuppressedAdvancements(UUID uuid, Predicate<Identifier> stillDonePredicate) {
         String key = uuid.toString();
         List<String> suppressed = data.suppressedAdvancements.get(key);
@@ -185,7 +251,8 @@ public final class PlayerUnlockStore {
         String key = uuid.toString();
         boolean removedAdv = data.suppressedAdvancements.remove(key) != null;
         boolean removedEnd = data.suppressedEndReturns.remove(key) != null;
-        if (removedAdv || removedEnd) {
+        boolean removedItems = data.suppressedItemStats.remove(key) != null;
+        if (removedAdv || removedEnd || removedItems) {
             dirty = true;
             saveIfDirty();
         }
@@ -195,6 +262,7 @@ public final class PlayerUnlockStore {
         String key = player.getUUID().toString();
         data.playerUnlocks.remove(key);
         data.highestPhases.remove(key);
+        data.obtainedItems.remove(key);
 
         List<String> suppressedAdv = new ArrayList<>();
         for (Identifier advId : ServerConfig.getAllConfiguredAdvancements()) {
@@ -207,6 +275,35 @@ public final class PlayerUnlockStore {
             data.suppressedAdvancements.remove(key);
         } else {
             data.suppressedAdvancements.put(key, suppressedAdv);
+        }
+
+        List<String> suppressedItems = new ArrayList<>();
+        for (TweakId id : TweakId.values()) {
+            if (!id.hasRequiredItems()) {
+                continue;
+            }
+            for (String itemIdStr : id.requiredItemIds()) {
+                Identifier itemId = Identifier.tryParse(itemIdStr);
+                if (itemId == null) {
+                    continue;
+                }
+                var itemOpt = BuiltInRegistries.ITEM.getOptional(itemId);
+                if (itemOpt.isPresent()) {
+                    var item = itemOpt.get();
+                    if (player.getStats().getValue(Stats.ITEM_CRAFTED.get(item)) > 0
+                            || player.getStats().getValue(Stats.ITEM_PICKED_UP.get(item)) > 0
+                            || player.getStats().getValue(Stats.ITEM_USED.get(item)) > 0) {
+                        if (!suppressedItems.contains(itemIdStr)) {
+                            suppressedItems.add(itemIdStr);
+                        }
+                    }
+                }
+            }
+        }
+        if (suppressedItems.isEmpty()) {
+            data.suppressedItemStats.remove(key);
+        } else {
+            data.suppressedItemStats.put(key, suppressedItems);
         }
 
         if (player.seenCredits) {
@@ -224,6 +321,10 @@ public final class PlayerUnlockStore {
         public Map<String, Integer> highestPhases = new LinkedHashMap<>();
         public Map<String, List<String>> suppressedAdvancements = new LinkedHashMap<>();
         public Map<String, Boolean> suppressedEndReturns = new LinkedHashMap<>();
+        public Map<String, List<String>> obtainedItems = new LinkedHashMap<>();
+        public Map<String, List<String>> suppressedItemStats = new LinkedHashMap<>();
+        public boolean envTimeLocked = false;
+        public boolean envWeatherLocked = false;
 
         private void sanitize() {
             if (this.playerUnlocks == null) {
@@ -249,6 +350,24 @@ public final class PlayerUnlockStore {
             }
             if (this.suppressedEndReturns == null) {
                 this.suppressedEndReturns = new LinkedHashMap<>();
+            }
+            if (this.obtainedItems == null) {
+                this.obtainedItems = new LinkedHashMap<>();
+            } else {
+                for (Map.Entry<String, List<String>> entry : this.obtainedItems.entrySet()) {
+                    if (entry.getValue() == null) {
+                        entry.setValue(new ArrayList<>());
+                    }
+                }
+            }
+            if (this.suppressedItemStats == null) {
+                this.suppressedItemStats = new LinkedHashMap<>();
+            } else {
+                for (Map.Entry<String, List<String>> entry : this.suppressedItemStats.entrySet()) {
+                    if (entry.getValue() == null) {
+                        entry.setValue(new ArrayList<>());
+                    }
+                }
             }
         }
     }

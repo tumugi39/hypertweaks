@@ -146,7 +146,10 @@ public final class HyperTweaksScreen extends Screen {
             boolean allowed = ClientTweakState.isAllowed(id);
             boolean unlocked = ClientTweakState.isUnlocked(id);
             boolean usable = allowed && unlocked;
-            boolean lockedByProgression = allowed && !unlocked && ClientTweakState.requiresUnlock(id);
+            boolean lockedSingleplayerOnly = id.isSingleplayerOnly()
+                    && ClientTweakState.hasHandshake()
+                    && !ClientTweakState.isSingleplayerStrict();
+            boolean lockedByProgression = allowed && !unlocked && (ClientTweakState.requiresUnlock(id) || id.hasRequiredItems());
             boolean enabled = ClientTweakState.isEffectivelyEnabled(id);
 
             Component toggleLabel;
@@ -200,19 +203,34 @@ public final class HyperTweaksScreen extends Screen {
                 ).bounds(extraX, 0, extraButtonWidth, 20).build();
                 extraButton.active = usable;
                 this.addWidget(extraButton);
+            } else if (id.hasOpenAction()) {
+                int extraX = this.listLeft + cardWidth - toggleWidth - extraButtonWidth - 14;
+                controlsLeft = Math.min(controlsLeft, extraX);
+                extraButton = Button.builder(
+                        Component.translatable("hypertweaks.gui.open"),
+                        btn -> ClientTweakState.openTweakMenu(id, this, false)
+                ).bounds(extraX, 0, extraButtonWidth, 20).build();
+                extraButton.active = usable && enabled;
+                this.addWidget(extraButton);
             }
 
             int textMaxWidth = Math.max(60, controlsLeft - (this.listLeft + 11) - 8);
             List<FormattedCharSequence> descLines = this.font.split(id.description(), textMaxWidth);
-            List<FormattedCharSequence> unlockLines = lockedByProgression
-                    ? this.font.split(
-                            Component.translatable(
-                                    "hypertweaks.gui.unlock_requirement",
-                                    ClientTweakState.getRequirementText(ClientTweakState.getEffectiveTier(id))
-                            ),
-                            textMaxWidth
-                    )
-                    : List.of();
+            List<FormattedCharSequence> unlockLines = List.of();
+            if (lockedSingleplayerOnly) {
+                unlockLines = this.font.split(
+                        Component.translatable("hypertweaks.gui.locked_singleplayer_only"),
+                        textMaxWidth
+                );
+            } else if (lockedByProgression) {
+                unlockLines = this.font.split(
+                        Component.translatable(
+                                "hypertweaks.gui.unlock_requirement",
+                                ClientTweakState.getLockRequirementText(id)
+                        ),
+                        textMaxWidth
+                );
+            }
             int totalLines = descLines.size() + unlockLines.size();
             int descTopOffset = totalLines <= 1 ? 23 : 20;
             int extraGap = unlockLines.isEmpty() ? 0 : 2;
@@ -275,7 +293,10 @@ public final class HyperTweaksScreen extends Screen {
             if (card.extraButton() != null) {
                 card.extraButton().setY(widgetY);
                 card.extraButton().setVisible(widgetVisible);
-                card.extraButton().active = widgetVisible && usable;
+                boolean extraActive = card.id().hasOpenAction()
+                        ? (usable && ClientTweakState.isEffectivelyEnabled(card.id()))
+                        : usable;
+                card.extraButton().active = widgetVisible && extraActive;
             }
             y += card.height() + CARD_GAP;
         }
@@ -356,7 +377,10 @@ public final class HyperTweaksScreen extends Screen {
             if (y + cardHeight >= this.listTop && y <= this.listBottom) {
                 boolean allowed = ClientTweakState.isAllowed(card.id());
                 boolean unlocked = ClientTweakState.isUnlocked(card.id());
-                boolean lockedByProgression = allowed && !unlocked && ClientTweakState.requiresUnlock(card.id());
+                boolean lockedSingleplayerOnly = card.id().isSingleplayerOnly()
+                        && ClientTweakState.hasHandshake()
+                        && !ClientTweakState.isSingleplayerStrict();
+                boolean lockedByProgression = allowed && !unlocked && (ClientTweakState.requiresUnlock(card.id()) || card.id().hasRequiredItems());
                 boolean enabled = ClientTweakState.isEffectivelyEnabled(card.id());
                 int bgColor = enabled ? 0xFF182834 : 0xFF181C29;
                 int borderColor = enabled ? 0xFF34A8C7 : (lockedByProgression ? 0xFF5A4626 : (allowed ? 0xFF2A3145 : 0xFF232633));
@@ -380,8 +404,9 @@ public final class HyperTweaksScreen extends Screen {
                 }
                 if (!card.unlockLines().isEmpty()) {
                     descY += 2;
+                    int lockColor = lockedSingleplayerOnly ? 0xFFE57373 : 0xFFE6B450;
                     for (FormattedCharSequence line : card.unlockLines()) {
-                        graphics.text(this.font, line, this.listLeft + 11, descY, 0xFFE6B450);
+                        graphics.text(this.font, line, this.listLeft + 11, descY, lockColor);
                         descY += DESC_LINE_HEIGHT;
                     }
                 }

@@ -161,6 +161,14 @@ public class HyperTweaks implements ModInitializer {
                 HyperTweaksPayloads.C2SBatchSyncPayload.TYPE,
                 HyperTweaksPayloads.C2SBatchSyncPayload.STREAM_CODEC
         );
+        PayloadTypeRegistry.serverboundPlay().register(
+                HyperTweaksPayloads.C2SOpenDirectMenuPayload.TYPE,
+                HyperTweaksPayloads.C2SOpenDirectMenuPayload.STREAM_CODEC
+        );
+        PayloadTypeRegistry.serverboundPlay().register(
+                HyperTweaksPayloads.C2SEnvironmentControlPayload.TYPE,
+                HyperTweaksPayloads.C2SEnvironmentControlPayload.STREAM_CODEC
+        );
 
         ServerPlayNetworking.registerGlobalReceiver(
                 HyperTweaksPayloads.C2STweakUpdatePayload.TYPE,
@@ -172,6 +180,18 @@ public class HyperTweaks implements ModInitializer {
                 HyperTweaksPayloads.C2SBatchSyncPayload.TYPE,
                 (payload, context) -> context.server().execute(
                         () -> ServerTweakManager.handleBatchSync(context.server(), context.player(), payload)
+                )
+        );
+        ServerPlayNetworking.registerGlobalReceiver(
+                HyperTweaksPayloads.C2SOpenDirectMenuPayload.TYPE,
+                (payload, context) -> context.server().execute(
+                        () -> ServerTweakManager.handleOpenDirectMenu(context.server(), context.player(), payload)
+                )
+        );
+        ServerPlayNetworking.registerGlobalReceiver(
+                HyperTweaksPayloads.C2SEnvironmentControlPayload.TYPE,
+                (payload, context) -> context.server().execute(
+                        () -> ServerTweakManager.handleEnvironmentControl(context.server(), context.player(), payload)
                 )
         );
 
