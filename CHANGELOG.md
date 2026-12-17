@@ -3,10 +3,6 @@
 このプロジェクトのすべての重要な変更はこのファイルに記録されます。  
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に基づき、バージョン番号は `<MAJOR>.<MINOR>.<PATCH>+<MC_VERSION>`（例: `0.1.0+26.4`）の形式で管理します。
 
-## [Unreleased]
-
-- [ ] **Minecraft 1.21.1 への対応**（Fabric / NeoForge）。
-
 ## [1.0.0+26.4] - 2026-12-17
 
 Minecraft `26.4`（Fabric / NeoForge MultiLoader）向けの正式リリース版です。
