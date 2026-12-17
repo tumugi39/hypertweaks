@@ -55,7 +55,7 @@ jobs:
 
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             VERSION_TYPE="${{ inputs.version_type }}"
-            TAG_NAME="v${MOD_VERSION%%+*}"
+            TAG_NAME="v${MOD_VERSION}"
           else
             TAG_NAME="${GITHUB_REF_NAME}"
             if [[ "${TAG_NAME}" == *"-alpha"* ]]; then
