@@ -5,58 +5,35 @@
 
 ## [Unreleased]
 
-実装順のロードマップ（`1.0.0+26.4` 正式リリースに向けた作業リスト）
-
-### 1. Phase 制の拡張・データ駆動化（土台）
-- [x] **終盤 Phase の拡張・4 Phase 制統合**:
-  - Phase 4: ネザライトインゴット獲得 **または** エンダードラゴン討伐＆帰還（旧 Phase 5・エリトラ条件は v1.0.0 調整で Phase 4 に統合）
-- [x] **既存機能の解放 Phase を見直し**:
-  - X-Ray (`xray`): 初期解放 → Phase 1
-  - 一括破壊: 全ブロック対象 (`vein_mine_all`): 初期解放 → Phase 1
-  - サバイバル飛行 (`flight`): Phase 1 → Phase 2
-  - 高速採掘 (`fast_break`): Phase 1 → Phase 2
-  - 範囲破壊 (`area_mine`): 初期解放 → Phase 2
-  - リーチ延長 (`extended_reach`): 初期解放 → Phase 2
-  - 攻撃速度ブースト (`attack_speed`): Phase 2 → Phase 3
-  - 無敵モード (`god_mode`): Phase 3 → Phase 4
-- [x] **サーバー側での Phase カスタマイズ対応**:
-  - `hypertweaks-server.json` から各機能の割り当て Phase および Phase 解放条件を編集可能にする（0.9.0 設定ファイルからの後方互換を維持）。
-- [x] **管理コマンドの追加**:
-  - OP 向けの設定リロード（`/hypertweaks reload`）や解放状態の確認・リセットコマンドを実装。
-- [x] **サバイバル飛行の調整**:
-  - クリエイティブモード中にサバイバル飛行を ON にすることで、クリエイティブ飛行のスピードも変更できるようにする
-
-### 2. 新規機能の実装
-- [x] **精錬速度ブースト**（Phase 2）: 自分の周囲にあるかまど・溶鉱炉・燻製器の精錬速度を強化。
-- [x] **ダイレクト作業台 / 金床 / エンダーチェスト**（Phase 1 / Phase 3 / Phase 3）:
-  - ON にすることでアイテム所持不要で設定 GUI や個別キーから直接オープン可能（金床は破損なし）。
-  - Phase 到達に加え、該当アイテムを最低 1 回クラフトまたは取得していることを解放条件に追加（既存ワールド向けにバニラ統計も参照、`hypertweaks-unlocks.json` の後方互換を維持）。
-- [x] **環境コントロール**（Phase 4 / **シングルプレイ限定**）:
-  - ON にすることで設定 GUI や個別キーから専用メニューを開き、時間・天気の変更および固定が可能。
-  - マルチプレイ（専用サーバー・LAN 公開含む）ではモードや設定に関係なく完全使用不可（LAN 公開時は即時ロック＆固定解除）。
-  - 上記2機能の初期キーコンフィグも「未割り当て」にする
-
-
-### 3. 新規ブロックの実装（※新規ブロック・アイテム追加はこれで完了）
-- [x] **チャンク内湧き潰しブロック**（Phase 3 相当）: 設置したチャンク内の敵対モブ自然スポーンを無効化。
-- [x] **チャンクローダーブロック**（Phase 4 相当）: 設置したチャンクをワールド／サーバー稼働中に強制ロードし続ける（破壊・爆発時の確実な解除、サーバー側の設置上限設定、`disabledTweaks` 対応を含む）。
-- [x] **レシピブック解放進捗の追加**: 専用ブロック全 6 種分の `advancement/recipe/` を整備。
-
-### 4. UI 仕上げ・検証・`1.0.0+26.4` リリース準備
-- [x] **GUI のロック理由表示を整備**: Phase 未到達・該当アイテム未取得・サーバー禁止・シングル限定・権限なしを分かりやすく表示。
-- [x] **翻訳キーの総点検**: `ja_jp.json` / `en_us.json` の抜け漏れ確認。
-- [x] **`1.0.0+26.4` 最終バランス調整・レシピ見直し**:
-  - 解放段階を Phase 1〜4 に整理・統合し、5 機能（`vein_mine_all`, `area_mine`, `extended_reach`, `direct_ender_chest`, `environment_control`）のデフォルト `tweakPhases` を再編（既存の `phase_5` / 値 `5` は Phase 4 扱いへ安全マイグレーション、`0`〜`4` の既存設定値は保持）。
-  - `item_duplicator`（ダイヤ＋エンダーアイ＋ネザライトインゴット）と `chunk_loader`（黒曜石＋ネザライトインゴット＋エンダーアイ＋ロードストーン）のクラフトレシピ／レシピ解放進捗を改定し、`gradle.properties` を `1.0.0+26.4` に更新。
-- [x] **テクスチャの総入れ替え**: 実装しているすべてのテクスチャを、AI生成のものから自作テクスチャに変更する（手順を `docs/TEST_GUIDE.md` に記載）。
-- [ ] **実機テスト（Fabric / NeoForge 両環境）**:
-  - 未導入サーバー接続・LAN 公開切替・複合機能同時 ON・ブロック破壊／爆発・描画系 MOD 共存チェック（手順を `docs/TEST_GUIDE.md` に記載）。
-- [ ] **正式リリース切替**:
-  - `.github/workflows/release.yml` のリリース種別を `release` へ変更。
-  - `gradle.properties` を `1.0.0` に更新、`README.md`・`CHANGELOG.md`・配布ページ用スクショ／英語概要を整備。
-
-### 5. `1.0.0` リリース後
 - [ ] **Minecraft 1.21.1 への対応**（Fabric / NeoForge）。
+
+## [1.0.0+26.4] - 2026-12-17
+
+Minecraft `26.4`（Fabric / NeoForge MultiLoader）向けの正式リリース版です。
+
+### Added
+- **GUI 解放済み機能フィルター**:
+  - 設定画面のカテゴリタブ列に **`解放済み: ON / OFF`**（英語: `Unlocked: ON / OFF`）トグルボタンを追加（`hypertweaks-client.json` の `showUnlockedOnly` に保存）。現在の解放状態に応じて利用可能な機能のみを表示でき、0 件時の空状態メッセージも表示。
+- **Gradle GameTest・GitHub Actions CI**:
+  - Fabric (`:fabric:runGameTest`)・NeoForge (`:neoforge:runGameTestServer`) 共通のサーバー自動テスト（7 項目）と統合タスク (`runGametests`)、および自動テスト／ビルド CI ワークフロー (`.github/workflows/ci.yml`) を追加（本番用 JAR には非同梱）。
+
+### Changed
+- **サバイバル解放段階を 4 Phase 制へ整理・再編**:
+  - 旧 Phase 5（エリトラ条件）を廃止して **Phase 1〜4** に統一（Phase 4 は「ネザライトインゴット入手 または エンドラ討伐＆帰還」）。
+  - デフォルト `tweakPhases` の再調整: `vein_mine_all` (`0` → `1`)、`area_mine` (`0` → `2`)、`extended_reach` (`0` → `2`)、`direct_ender_chest` (`4` → `3`・エンダーチェスト所持/クラフト条件は継続)、`environment_control` (`5` → `4`・シングルプレイ限定は継続)。
+  - `/hypertweaks unlock <targets> phase <1..4>` の引数範囲を `1`〜`4` に統一。
+  - **後方互換対応**: 旧 `hypertweaks-server.json` の `phase_5` や `tweakPhases` 値 `5`、および `hypertweaks-unlocks.json` の到達済み Phase `5` を読み込んだ場合はエラーにせず Phase 4 扱いへ安全マイグレーションし、既存の `0`〜`4` 個別設定値は上書きせず維持。
+- **専用ブロックのクラフトレシピ＆解放進捗見直し**:
+  - **アイテム複製機 (`hypertweaks:item_duplicator`)**: ダイヤモンド×4・エンダーアイ×4・ネザライトインゴット×1 へ改定し、レシピブック解放進捗 (`advancement/recipe/item_duplicator.json`) をネザライトインゴット取得連動へ変更。
+  - **チャンクローダー (`hypertweaks:chunk_loader`)**: 上段 黒曜石＋ネザライトインゴット＋黒曜石、中段 エンダーアイ＋ロードストーン＋エンダーアイ、下段 黒曜石×3 へ改定。
+- **範囲破壊 (`area_mine`) の同種ブロック限定化**:
+  - 掘った元のブロックと同一種類のブロックのみを 3x3〜7x7 範囲破壊するよう変更（`vein_mine` 併用時の不要な周囲ブロック破壊を防止）。
+- **テクスチャ・アイコン刷新**:
+  - 全 6 種の専用ブロックテクスチャ（18 面）および MOD アイコンを自作画像へ差し替え、`README.md`・`docs/STORE_DESCRIPTION.md` の AI 開示文を更新。
+
+### Fixed
+- **Sodium + Iris Shaders 環境での X-Ray 互換性改善**:
+  - `MixinBlockStateBase` とスレッド役割判定 (`XRayRenderContext`) により、Sodium / Iris 環境（シェーダーパック ON/OFF 共通）でも非対象ブロックおよび水を正しく透過し地中鉱石が暗くならないよう修正（統合サーバー処理・ワールド生成・クライアント水中物理には非干渉）。
 
 ## [0.9.7+26.4] - 2026-12-17 (Beta)
 

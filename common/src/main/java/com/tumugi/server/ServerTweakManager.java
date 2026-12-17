@@ -41,6 +41,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.saveddata.WeatherData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public final class ServerTweakManager {
 
@@ -64,11 +65,19 @@ public final class ServerTweakManager {
     private static final Map<UUID, Integer> JOIN_GRACE_TICKS = new ConcurrentHashMap<>();
     private static int unlockCheckTickCounter = 0;
     private static boolean lastStrictSingleplayer = false;
+    private static volatile @Nullable Thread serverThread = null;
 
     private ServerTweakManager() {
     }
 
+    public static boolean isServerThread() {
+        Thread thread = serverThread;
+        return thread != null && Thread.currentThread() == thread;
+    }
+
     public static void onServerStarting(MinecraftServer server) {
+        Thread runningThread = server.getRunningThread();
+        serverThread = runningThread != null ? runningThread : Thread.currentThread();
         ServerConfig.load();
         PlayerUnlockStore.load(server);
         ChunkBlockManager.onServerStarting(server);
@@ -101,6 +110,7 @@ public final class ServerTweakManager {
         JOIN_GRACE_TICKS.clear();
         unlockCheckTickCounter = 0;
         lastStrictSingleplayer = false;
+        serverThread = null;
     }
 
     public static void onPlayerJoin(MinecraftServer server, ServerPlayer player) {

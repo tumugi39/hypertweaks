@@ -69,6 +69,15 @@ public final class ClientConfig {
         save();
     }
 
+    public static boolean isShowUnlockedOnly() {
+        return data.showUnlockedOnly;
+    }
+
+    public static void setShowUnlockedOnly(boolean value) {
+        data.showUnlockedOnly = value;
+        save();
+    }
+
     public static boolean isSavedEnabled(TweakId id) {
         return Boolean.TRUE.equals(data.enabledTweaks.get(id.id()));
     }
@@ -168,6 +177,7 @@ public final class ClientConfig {
 
     public static final class Data {
         public boolean autoRestoreOnJoin = true;
+        public boolean showUnlockedOnly = false;
         public boolean xrayHighlightOutlines = true;
         public Map<String, Boolean> enabledTweaks = new LinkedHashMap<>();
         public Map<String, Double> tweakValues = new LinkedHashMap<>();

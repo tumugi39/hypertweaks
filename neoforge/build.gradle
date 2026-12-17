@@ -3,6 +3,50 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
+sourceSets {
+    gametest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
+configurations {
+    commonGametestJava {
+        canBeResolved = true
+    }
+    commonGametestResources {
+        canBeResolved = true
+    }
+}
+
+dependencies {
+    commonGametestJava(project(path: ':common', configuration: 'commonGametestJava'))
+    commonGametestResources(project(path: ':common', configuration: 'commonGametestResources'))
+}
+
+tasks.named('compileGametestJava', JavaCompile) {
+    dependsOn(configurations.commonGametestJava)
+    source(configurations.commonGametestJava)
+}
+
+tasks.named('processGametestResources', ProcessResources) {
+    dependsOn(configurations.commonGametestResources)
+    from(configurations.commonGametestResources)
+    var expandProps = [
+            'version'                      : version,
+            'license'                      : license,
+            'mod_id'                       : mod_id,
+            'mod_name'                     : mod_name,
+            'minecraft_version_range'      : minecraft_version_range,
+            'neoforge_version'             : neoforge_version,
+            'neoforge_loader_version_range': neoforge_loader_version_range
+    ]
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand expandProps
+    }
+    inputs.properties(expandProps)
+}
+
 neoForge {
     version = neoforge_version
     // Automatically enable neoforge AccessTransformers if the file exists
@@ -10,9 +54,16 @@ neoForge {
     if (at.exists()) {
         accessTransformers.from(at.absolutePath)
     }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        "${mod_id}_gametest" {
+            sourceSet sourceSets.gametest
+        }
+    }
     runs {
         configureEach {
-            systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
             systemProperty('file.encoding', 'UTF-8')
             systemProperty('stdout.encoding', 'UTF-8')
             systemProperty('stderr.encoding', 'UTF-8')
@@ -24,7 +75,9 @@ neoForge {
         }
         client {
             client()
+            systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
             gameDirectory = this.mkdir(this.file('runs/client'))
+            loadedMods = [mods."${mod_id}"]
         }
         data {
             clientData()
@@ -32,16 +85,26 @@ neoForge {
             // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
             // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+            loadedMods = [mods."${mod_id}"]
         }
         server {
             server()
+            systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
             this.file('runs/server').createParentDirectories()
             gameDirectory = this.mkdir(this.file('runs/server'))
+            loadedMods = [mods."${mod_id}"]
         }
-    }
-    mods {
-        "${mod_id}" {
-            sourceSet sourceSets.main
+        gameTestServer {
+            type = 'gameTestServer'
+            this.file('runs/gametest').createParentDirectories()
+            gameDirectory = this.mkdir(this.file('runs/gametest'))
+            this.file('build/test-results/gametest').mkdirs()
+            systemProperty('neoforge.enabledGameTestNamespaces', "${mod_id}_gametest")
+            programArguments.addAll(
+                    '--tests', "${mod_id}_gametest:*",
+                    '--report', file('build/test-results/gametest/TEST-neoforge-gametest.xml').absolutePath
+            )
+            loadedMods = [mods."${mod_id}", mods."${mod_id}_gametest"]
         }
     }
 }

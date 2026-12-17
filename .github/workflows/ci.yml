@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Fabric & NeoForge JARs
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew :fabric:build :neoforge:build --no-daemon
+
+  gametest-fabric:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Fabric GameTests
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew :fabric:runGameTest --no-daemon
+
+  gametest-neoforge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run NeoForge GameTests
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew :neoforge:runGameTestServer --no-daemon
+
+      - name: Upload NeoForge GameTest XML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neoforge-gametest-report
+          path: neoforge/build/test-results/gametest/
+          if-no-files-found: ignore

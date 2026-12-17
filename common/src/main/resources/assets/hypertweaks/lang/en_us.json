@@ -37,6 +37,8 @@
   "hypertweaks.gui.title": "Hyper Tweaks",
   "hypertweaks.gui.disable_all": "Disable All",
   "hypertweaks.gui.auto_restore": "Auto Restore: %s",
+  "hypertweaks.gui.filter_unlocked": "Unlocked: %s",
+  "hypertweaks.gui.empty_unlocked": "No unlocked tweaks in this category",
   "hypertweaks.gui.xray_targets": "Targets",
   "hypertweaks.gui.open": "Open",
   "hypertweaks.gui.unlock_requirement": "Unlock: %s",
@@ -255,7 +257,7 @@
   "hypertweaks.tweak.vein_mine_all.desc": "Expands Vein Mine to match any connected identical block.",
 
   "hypertweaks.tweak.area_mine": "Area Mine",
-  "hypertweaks.tweak.area_mine.desc": "Breaks blocks in a 3x3 to 7x7 area around the mined face.",
+  "hypertweaks.tweak.area_mine.desc": "Breaks identical blocks in a 3x3 to 7x7 area around the mined face.",
   "hypertweaks.param.area_mine": "Area",
 
   "hypertweaks.tweak.right_click_harvest": "Right-Click Harvest",

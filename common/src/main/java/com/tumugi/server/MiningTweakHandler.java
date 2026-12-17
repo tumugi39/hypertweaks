@@ -75,7 +75,7 @@ public final class MiningTweakHandler {
             int size = (int) Math.round(ServerTweakManager.getTweakValue(player, TweakId.AREA_MINE));
             int radius = Math.max(1, (size - 1) / 2);
             Direction face = LAST_MINED_FACE.getOrDefault(player.getUUID(), Direction.orderedByNearest(player)[0].getOpposite());
-            collectAreaTargets(originPos, face, radius, targets);
+            collectAreaTargets(level, originPos, originState.getBlock(), face, radius, targets);
         }
 
         if (targets.isEmpty()) {
@@ -156,7 +156,14 @@ public final class MiningTweakHandler {
         }
     }
 
-    private static void collectAreaTargets(BlockPos origin, Direction face, int radius, Set<BlockPos> out) {
+    private static void collectAreaTargets(
+            ServerLevel level,
+            BlockPos origin,
+            Block targetBlock,
+            Direction face,
+            int radius,
+            Set<BlockPos> out
+    ) {
         Direction.Axis axis = face.getAxis();
         for (int a = -radius; a <= radius; a++) {
             for (int b = -radius; b <= radius; b++) {
@@ -168,7 +175,9 @@ public final class MiningTweakHandler {
                     case X -> origin.offset(0, a, b);
                     case Z -> origin.offset(a, b, 0);
                 };
-                out.add(target);
+                if (level.getBlockState(target).getBlock() == targetBlock) {
+                    out.add(target);
+                }
             }
         }
     }

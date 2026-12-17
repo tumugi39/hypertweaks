@@ -17,6 +17,7 @@
   "client": [
     "MixinLightmapRenderStateExtractor",
     "MixinBlock",
+    "MixinBlockStateBase",
     "MixinVisGraph",
     "MixinFluidRenderer",
     "MixinModelBlockRenderer",

@@ -76,11 +76,14 @@ public final class HyperTweaksScreen extends Screen {
     private void rebuildContent() {
         this.cards.clear();
 
-        // Category tabs
+        // Category tabs & unlocked filter toggle
         TweakCategory[] categories = TweakCategory.values();
         int tabGap = 4;
+        int filterGap = 6;
         int totalTabWidth = this.panelWidth - 20;
-        int tabWidth = (totalTabWidth - tabGap * (categories.length - 1)) / categories.length;
+        int filterWidth = Math.min(112, Math.max(84, totalTabWidth / 4));
+        int categoryAreaWidth = totalTabWidth - filterWidth - filterGap;
+        int tabWidth = (categoryAreaWidth - tabGap * (categories.length - 1)) / categories.length;
         int tabY = this.panelTop + HEADER_HEIGHT + 2;
         for (int i = 0; i < categories.length; i++) {
             TweakCategory cat = categories[i];
@@ -97,6 +100,20 @@ public final class HyperTweaksScreen extends Screen {
             }).bounds(tabX, tabY, tabWidth, 20).build();
             this.addRenderableWidget(tabButton);
         }
+
+        boolean unlockedOnly = ClientConfig.isShowUnlockedOnly();
+        int filterX = this.panelLeft + this.panelWidth - 10 - filterWidth;
+        Component filterLabel = Component.translatable(
+                "hypertweaks.gui.filter_unlocked",
+                Component.translatable(unlockedOnly ? "hypertweaks.state.on" : "hypertweaks.state.off")
+                        .withStyle(unlockedOnly ? ChatFormatting.GREEN : ChatFormatting.GRAY)
+        );
+        Button unlockedFilterButton = Button.builder(filterLabel, btn -> {
+            ClientConfig.setShowUnlockedOnly(!ClientConfig.isShowUnlockedOnly());
+            this.scrollOffset = 0.0;
+            refreshFromState();
+        }).bounds(filterX, tabY, filterWidth, 20).build();
+        this.addRenderableWidget(unlockedFilterButton);
 
         // Footer buttons
         int footerY = this.panelTop + this.panelHeight - FOOTER_HEIGHT + 6;
@@ -228,11 +245,16 @@ public final class HyperTweaksScreen extends Screen {
     }
 
     private List<TweakId> getFilteredTweaks() {
+        boolean unlockedOnly = ClientConfig.isShowUnlockedOnly();
         List<TweakId> result = new ArrayList<>();
         for (TweakId id : TweakId.values()) {
-            if (this.selectedCategory == TweakCategory.ALL || id.category() == this.selectedCategory) {
-                result.add(id);
+            if (this.selectedCategory != TweakCategory.ALL && id.category() != this.selectedCategory) {
+                continue;
             }
+            if (unlockedOnly && !ClientTweakState.isUnlocked(id)) {
+                continue;
+            }
+            result.add(id);
         }
         return result;
     }
@@ -354,6 +376,15 @@ public final class HyperTweaksScreen extends Screen {
 
         // Scrollable cards
         graphics.enableScissor(this.listLeft - 2, this.listTop, this.listRight + 2, this.listBottom);
+        if (this.cards.isEmpty()) {
+            Component emptyMessage = Component.translatable(
+                    !inWorld ? "hypertweaks.gui.locked_not_in_world" : "hypertweaks.gui.empty_unlocked"
+            );
+            int msgWidth = this.font.width(emptyMessage);
+            int msgX = this.listLeft + (this.listRight - this.listLeft - msgWidth) / 2;
+            int msgY = (this.listTop + this.listBottom) / 2 - 4;
+            graphics.text(this.font, emptyMessage, msgX, msgY, 0xFF8E97AE);
+        }
         int y = this.listTop - (int) Math.round(this.scrollOffset);
         int cardWidth = this.listRight - this.listLeft;
         for (TweakCard card : this.cards) {

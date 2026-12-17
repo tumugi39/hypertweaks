@@ -4,3 +4,9 @@ plugins {
     // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
     id 'net.neoforged.moddev' version '2.0.150' apply false
 }
+
+tasks.register('runGametests') {
+    group = 'verification'
+    description = 'Runs automated Minecraft GameTests on both Fabric and NeoForge.'
+    dependsOn ':fabric:runGameTest', ':neoforge:runGameTestServer'
+}

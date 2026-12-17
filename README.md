@@ -47,7 +47,7 @@ Minecraft **26.4** の **Fabric** および **NeoForge** の両方に対応し�
 | **高速採掘** | `fast_break` | ブロックの採掘・破壊速度を大幅に上げます | 倍率 (`x1.5` 〜 `x10.0`) |
 | **一括破壊** | `vein_mine` | 隣接する鉱石や原木をまとめて連鎖破壊します | 最大数 (`8` 〜 `128` ブロック) |
 | **一括破壊: 全ブロック対象** | `vein_mine_all` | ON にすると鉱石・原木以外の任意の同種ブロックも一括破壊対象にします | なし |
-| **範囲破壊** | `area_mine` | 掘った面を中心に周囲の平面をまとめて破壊します | 範囲 (`3x3` / `5x5` / `7x7`) |
+| **範囲破壊** | `area_mine` | 掘った面を中心に周囲の平面にある同種ブロックをまとめて破壊します | 範囲 (`3x3` / `5x5` / `7x7`) |
 | **右クリック収穫＆再植え付け** | `right_click_harvest` | 成熟した作物を右クリックで収穫し、自動で植え直します（初期解放） | なし |
 | **採掘時自動精錬** | `auto_smelt` | 銅・鉄・金鉱石（深層岩含む）と古代の残骸のドロップをすべて自動精錬し経験値も生成します（シルクタッチ優先） | なし |
 | **ブロック自動補充** | `auto_refill` | ブロック設置で手元を使い切った際、インベントリから自動補充します（オフハンド対応） | なし |
@@ -103,6 +103,7 @@ Minecraft **26.4** の **Fabric** および **NeoForge** の両方に対応し�
 ## 操作方法
 
 - **専用設定画面を開く**: デフォルト **`H`** キー（ゲーム内の「操作設定」→「Hyper Tweaks」から変更可能）、または NeoForge の「Mods」画面／Fabric の「Mod Menu」（任意導入）の設定ボタンから開けます。
+- **解放済みフィルター**: カテゴリタブ列右端の **`解放済み: ON / OFF`** ボタンで、現在のワールドで解放済みの機能のみに絞り込んで表示できます。
 - **個別トグルキー**: 各機能それぞれにトグル用キーバインドが用意されています（デフォルト未割り当て）。キーで切り替えるとアクションバーに状態が表示されます。
 - **すべて OFF**: GUI 下部のボタンから有効中の機能を一括で OFF にできます。
 - **参加時に自動復元**: 前回の設定をワールド／許可サーバー参加時に自動で復元するかどうかを GUI 下部から切り替えられます。
@@ -189,14 +190,27 @@ GUI やキーバインドで変更した各機能の ON/OFF 状態、スライ�
 - `fabric/`: Fabric 向けエントリーポイント・イベント・ネットワーキング結線
 - `neoforge/`: NeoForge 向けエントリーポイント・イベント・ネットワーキング結線
 
-### ビルドコマンド (Windows / PowerShell)
-```powershell
-.\gradlew.bat :fabric:build :neoforge:build
+### ビルドコマンド
+```bash
+# Fabric / NeoForge 両方ビルド
+./gradlew build
+```
+
+### 自動テストコマンド (GameTest)
+```bash
+# Fabric GameTest 実行
+./gradlew :fabric:runGameTest
+
+# NeoForge GameTest 実行
+./gradlew :neoforge:runGameTestServer
+
+# Fabric / NeoForge 両方の GameTest を一括実行
+./gradlew runGametests
 ```
 
 ビルドが成功すると、配布用の JAR ファイルが以下に出力されます。
-- `fabric/build/libs/hypertweaks-fabric-<version>.jar`（例: `hypertweaks-fabric-0.1.0+26.4.jar`）
-- `neoforge/build/libs/hypertweaks-neoforge-<version>.jar`（例: `hypertweaks-neoforge-0.1.0+26.4.jar`）
+- `fabric/build/libs/hypertweaks-fabric-<version>.jar`（例: `hypertweaks-fabric-1.0.0+26.4.jar`）
+- `neoforge/build/libs/hypertweaks-neoforge-<version>.jar`（例: `hypertweaks-neoforge-1.0.0+26.4.jar`）
 
 ---
 

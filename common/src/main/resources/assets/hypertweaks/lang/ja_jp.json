@@ -37,6 +37,8 @@
   "hypertweaks.gui.title": "Hyper Tweaks",
   "hypertweaks.gui.disable_all": "すべてOFF",
   "hypertweaks.gui.auto_restore": "参加時に自動復元: %s",
+  "hypertweaks.gui.filter_unlocked": "解放済み: %s",
+  "hypertweaks.gui.empty_unlocked": "このカテゴリに解放済みの機能はありません",
   "hypertweaks.gui.xray_targets": "対象設定",
   "hypertweaks.gui.open": "開く",
   "hypertweaks.gui.unlock_requirement": "解放条件: %s",
@@ -255,7 +257,7 @@
   "hypertweaks.tweak.vein_mine_all.desc": "ON にすると鉱石・原木以外の同種ブロックも一括破壊の対象にします。",
 
   "hypertweaks.tweak.area_mine": "範囲破壊",
-  "hypertweaks.tweak.area_mine.desc": "掘った面を中心に 3x3 〜 7x7 の範囲をまとめて破壊します。",
+  "hypertweaks.tweak.area_mine.desc": "掘った面を中心に 3x3 〜 7x7 の範囲の同種ブロックをまとめて破壊します。",
   "hypertweaks.param.area_mine": "範囲",
 
   "hypertweaks.tweak.right_click_harvest": "右クリック収穫＆再植え付け",

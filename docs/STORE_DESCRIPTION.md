@@ -4,7 +4,7 @@
 
 > **Multiplayer Safety First:** Every single feature — including client-side visuals like Fullbright and X-Ray — is strictly gated by server-side consent and permissions. If a server does not have Hyper Tweaks installed, **all features are automatically locked**.
 >
-> **Beta Status:** Hyper Tweaks is now in **Beta**. Features and progression continue to expand — bug reports and feedback are welcome on [GitHub Issues](https://github.com/tumugi39/hypertweaks/issues).
+> **Feedback & Support:** Bug reports and feature suggestions are welcome on [GitHub Issues](https://github.com/tumugi39/hypertweaks/issues).
 
 ---
 
@@ -38,7 +38,7 @@ Manage every tweak from a dark-themed in-game GUI (**`H`** by default) with cate
 - **Fast Break (`fast_break`)**: Boosts block mining and breaking speed (`x1.5` – `x10.0`).
 - **Vein Mine (`vein_mine`)**: Chain-mines connected ores and logs (`8` – `128` blocks max).
 - **Vein Mine: All Blocks (`vein_mine_all`)**: Expands Vein Mine to match any connected identical block.
-- **Area Mine (`area_mine`)**: Breaks blocks in a `3x3`, `5x5`, or `7x7` plane around the mined face.
+- **Area Mine (`area_mine`)**: Breaks identical blocks in a `3x3`, `5x5`, or `7x7` plane around the mined face.
 - **Right-Click Harvest (`right_click_harvest`)**: Harvests mature crops with right-click and automatically replants them (unlocked from start).
 - **Auto-Smelt (`auto_smelt`)**: Automatically smelts all drops from mined Copper, Iron, and Gold Ores (including Deepslate variants) as well as Ancient Debris with smelting XP (Silk Touch takes priority).
 - **Block Auto-Refill (`auto_refill`)**: Automatically refills depleted placed block stacks from your inventory in both main hand and offhand.
@@ -80,6 +80,7 @@ Manage every tweak from a dark-themed in-game GUI (**`H`** by default) with cate
 ## Controls & GUI
 
 - **Open Menu**: Press **`H`** (rebindable under *Controls → Hyper Tweaks*), or click **Config** from NeoForge's **Mods** screen or Fabric's **Mod Menu** (optional). Each card clearly indicates why any locked tweak is unavailable (Not in World, Not Installed on Server, No Permission, Singleplayer Only, Disabled by Server Config, or Progression/Item requirements).
+- **Unlocked Filter (`Unlocked: ON / OFF`)**: Filter each category tab to show only currently unlocked tweaks.
 - **Individual Toggle Keys**: Every tweak has its own optional toggle keybind with action bar feedback.
 - **Disable All**: Quickly turn off all active tweaks from the bottom bar.
 - **Auto Restore**: Choose whether your enabled tweaks automatically restore when rejoining a world or permitted server.
