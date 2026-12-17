@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "hypertweaks:spawn_blocker"
+        "recipe": "hypertweaks:spawn_blocker"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

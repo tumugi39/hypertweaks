@@ -3,7 +3,7 @@
 [![CurseForge](https://img.shields.io/badge/CurseForge-Hyper%20Tweaks-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/hypertweaks)
 
 **Hyper Tweaks** は、シングルプレイや権限管理されたマルチプレイサーバー向けに作られた、チート＆便利（QoL）機能集 MOD です。  
-Minecraft **26.4** の **Fabric** および **NeoForge** の両方に対応しています。
+Minecraft **1.21.1** の **Fabric** および **NeoForge** の両方に対応しています。
 
 すべての機能は「シングルプレイ」または「サーバー側導入＋権限許可制」で動作するため、未導入のマルチサーバーに誤ってチート効果が適用されることはありません。
 
@@ -173,10 +173,10 @@ GUI やキーバインドで変更した各機能の ON/OFF 状態、スライ�
 
 ## 動作要件・導入方法
 
-- **Minecraft**: `26.4`
-- **Java**: `25` 以上
-- **Fabric 版**: Fabric Loader `0.20.1` 以上 / **Fabric API（必須）**
-- **NeoForge 版**: NeoForge `26.4` 以上 / **前提 MOD なし**
+- **Minecraft**: `1.21.1`
+- **Java**: `21` 以上
+- **Fabric 版**: Fabric Loader `0.16.9` 以上 / **Fabric API（必須）**
+- **NeoForge 版**: NeoForge `21.1.80` 以上 / **前提 MOD なし**
 
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hypertweaks) からダウンロードしたローダーに対応する JAR ファイルを `mods` フォルダに入れて起動してください。マルチプレイで使用する場合は、クライアントとサーバーの両方に導入する必要があります。
 
@@ -199,7 +199,7 @@ GUI やキーバインドで変更した各機能の ON/OFF 状態、スライ�
 ### 自動テストコマンド (GameTest)
 ```bash
 # Fabric GameTest 実行
-./gradlew :fabric:runGameTest
+./gradlew :fabric:runGametest
 
 # NeoForge GameTest 実行
 ./gradlew :neoforge:runGameTestServer
@@ -209,8 +209,8 @@ GUI やキーバインドで変更した各機能の ON/OFF 状態、スライ�
 ```
 
 ビルドが成功すると、配布用の JAR ファイルが以下に出力されます。
-- `fabric/build/libs/hypertweaks-fabric-<version>.jar`（例: `hypertweaks-fabric-1.0.0+26.4.jar`）
-- `neoforge/build/libs/hypertweaks-neoforge-<version>.jar`（例: `hypertweaks-neoforge-1.0.0+26.4.jar`）
+- `fabric/build/libs/hypertweaks-fabric-<version>.jar`（例: `hypertweaks-fabric-1.0.0+1.21.1.jar`）
+- `neoforge/build/libs/hypertweaks-neoforge-<version>.jar`（例: `hypertweaks-neoforge-1.0.0+1.21.1.jar`）
 
 ---
 

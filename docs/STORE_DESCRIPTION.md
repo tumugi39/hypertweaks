@@ -126,17 +126,17 @@ Stores your toggle states, slider values, `autoRestoreOnJoin` preference, and cu
 
 ## Requirements & Installation
 
-- **Minecraft**: `26.4`
-- **Java**: `25` or newer
-- **Fabric**: Fabric Loader `0.20.1+` & **Fabric API** (required)
-- **NeoForge**: NeoForge `26.4+` (no extra dependencies required)
+- **Minecraft**: `1.21.1`
+- **Java**: `21` or newer
+- **Fabric**: Fabric Loader `0.16.9+` & **Fabric API** (required)
+- **NeoForge**: NeoForge `21.1.80+` (no extra dependencies required)
 - **Multiplayer**: Must be installed on **both Client and Server**.
 
 ---
 
 ## 日本語概要 (Japanese Overview)
 
-**Hyper Tweaks** は、シングルプレイや権限管理されたマルチサーバー向けのチート＆QoL 機能集 MOD です（Minecraft `26.4` / Fabric・NeoForge 両対応）。
+**Hyper Tweaks** は、シングルプレイや権限管理されたマルチサーバー向けのチート＆QoL 機能集 MOD です（Minecraft `1.21.1` / Fabric・NeoForge 両対応）。
 
 - **移動**: サバイバル飛行、移動速度ブースト、落下ダメージ無効、ステップアシスト
 - **戦闘**: 攻撃力増加、攻撃速度ブースト、経験値ブースト、ドロップ増加、モブステルス

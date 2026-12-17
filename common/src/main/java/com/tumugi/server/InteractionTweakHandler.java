@@ -47,16 +47,16 @@ public final class InteractionTweakHandler {
         }
 
         level.setBlock(pos, replantState, Block.UPDATE_ALL);
-        state.getSounds(level).breakSound().ifPresent(sound -> level.playSound(
+        level.playSound(
                 null,
                 pos.getX() + 0.5,
                 pos.getY() + 0.5,
                 pos.getZ() + 0.5,
-                sound,
+                state.getSoundType().getBreakSound(),
                 SoundSource.BLOCKS,
                 0.8F,
                 1.0F
-        ));
+        );
         return true;
     }
 
@@ -107,7 +107,7 @@ public final class InteractionTweakHandler {
             return;
         }
         Inventory inv = player.getInventory();
-        int skipSlot = hand == InteractionHand.MAIN_HAND ? inv.getSelectedSlot() : -1;
+        int skipSlot = hand == InteractionHand.MAIN_HAND ? inv.selected : -1;
 
         int foundSlot = findMatchingSlot(inv, skipSlot, placedSample, true);
         if (foundSlot < 0) {

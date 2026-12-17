@@ -22,14 +22,12 @@ import java.util.Set;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public final class ServerConfig {
 
@@ -109,15 +107,14 @@ public final class ServerConfig {
 
     public static boolean canUseTweaks(MinecraftServer server, ServerPlayer player) {
         Data current = data;
-        if (server.isSingleplayer() && current.allowSingleplayerOwner && server.isSingleplayerOwner(player.nameAndId())) {
+        if (server.isSingleplayer() && current.allowSingleplayerOwner && server.isSingleplayerOwner(player.getGameProfile())) {
             return true;
         }
         if (current.requiredPermissionLevel <= 0) {
             return true;
         }
         int clampedLevel = Math.max(0, Math.min(4, current.requiredPermissionLevel));
-        Permission required = new Permission.HasCommandLevel(PermissionLevel.byId(clampedLevel));
-        if (player.permissions().hasPermission(required)) {
+        if (player.hasPermissions(clampedLevel)) {
             return true;
         }
         String uuid = player.getStringUUID();
@@ -287,13 +284,13 @@ public final class ServerConfig {
         return condition;
     }
 
-    public static List<Identifier> getAllConfiguredAdvancements() {
-        List<Identifier> result = new ArrayList<>();
+    public static List<ResourceLocation> getAllConfiguredAdvancements() {
+        List<ResourceLocation> result = new ArrayList<>();
         for (TweakUnlockTier tier : TweakUnlockTier.values()) {
             if (!tier.requiresUnlock()) {
                 continue;
             }
-            for (Identifier advId : getPhaseCondition(tier).compiledAdvancements()) {
+            for (ResourceLocation advId : getPhaseCondition(tier).compiledAdvancements()) {
                 if (!result.contains(advId)) {
                     result.add(advId);
                 }
@@ -310,7 +307,7 @@ public final class ServerConfig {
         if (condition.matchesInventory(player)) {
             return true;
         }
-        for (Identifier advId : condition.compiledAdvancements()) {
+        for (ResourceLocation advId : condition.compiledAdvancements()) {
             if (PlayerUnlockStore.isAdvancementSuppressed(player.getUUID(), advId)) {
                 continue;
             }
@@ -354,9 +351,9 @@ public final class ServerConfig {
         public boolean requireEndReturn = false;
         public String description = "";
 
-        private transient List<Identifier> compiledItems = List.of();
+        private transient List<ResourceLocation> compiledItems = List.of();
         private transient List<TagKey<Item>> compiledItemTags = List.of();
-        private transient List<Identifier> compiledAdvancements = List.of();
+        private transient List<ResourceLocation> compiledAdvancements = List.of();
 
         public static PhaseCondition defaultFor(TweakUnlockTier tier) {
             PhaseCondition condition = new PhaseCondition();
@@ -388,7 +385,7 @@ public final class ServerConfig {
                 modified = true;
             }
 
-            List<Identifier> parsedItems = new ArrayList<>();
+            List<ResourceLocation> parsedItems = new ArrayList<>();
             List<String> cleanedItems = new ArrayList<>();
             for (String raw : this.items) {
                 if (raw == null || raw.isBlank()) {
@@ -396,7 +393,7 @@ public final class ServerConfig {
                     continue;
                 }
                 String trimmed = raw.trim();
-                Identifier id = Identifier.tryParse(trimmed);
+                ResourceLocation id = ResourceLocation.tryParse(trimmed);
                 if (id != null) {
                     cleanedItems.add(id.toString());
                     if (!id.toString().equals(raw)) {
@@ -420,7 +417,7 @@ public final class ServerConfig {
                 }
                 String trimmed = raw.trim();
                 String normalized = trimmed.startsWith("#") ? trimmed.substring(1).trim() : trimmed;
-                Identifier id = Identifier.tryParse(normalized);
+                ResourceLocation id = ResourceLocation.tryParse(normalized);
                 if (id != null) {
                     cleanedTags.add(id.toString());
                     if (!id.toString().equals(raw)) {
@@ -435,7 +432,7 @@ public final class ServerConfig {
             this.itemTags = cleanedTags;
             this.compiledItemTags = List.copyOf(parsedTags);
 
-            List<Identifier> parsedAdvancements = new ArrayList<>();
+            List<ResourceLocation> parsedAdvancements = new ArrayList<>();
             List<String> cleanedAdvancements = new ArrayList<>();
             for (String raw : this.advancements) {
                 if (raw == null || raw.isBlank()) {
@@ -443,7 +440,7 @@ public final class ServerConfig {
                     continue;
                 }
                 String trimmed = raw.trim();
-                Identifier id = Identifier.tryParse(trimmed);
+                ResourceLocation id = ResourceLocation.tryParse(trimmed);
                 if (id != null) {
                     cleanedAdvancements.add(id.toString());
                     if (!id.toString().equals(raw)) {
@@ -461,7 +458,7 @@ public final class ServerConfig {
             return modified;
         }
 
-        public List<Identifier> compiledItems() {
+        public List<ResourceLocation> compiledItems() {
             return this.compiledItems;
         }
 
@@ -469,12 +466,12 @@ public final class ServerConfig {
             return this.compiledItemTags;
         }
 
-        public List<Identifier> compiledAdvancements() {
+        public List<ResourceLocation> compiledAdvancements() {
             return this.compiledAdvancements;
         }
 
         public boolean matchesInventory(ServerPlayer player) {
-            for (Identifier itemId : this.compiledItems) {
+            for (ResourceLocation itemId : this.compiledItems) {
                 var itemOpt = BuiltInRegistries.ITEM.getOptional(itemId);
                 if (itemOpt.isPresent()) {
                     Item targetItem = itemOpt.get();

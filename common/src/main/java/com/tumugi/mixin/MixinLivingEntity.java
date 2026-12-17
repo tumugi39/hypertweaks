@@ -21,13 +21,16 @@ public abstract class MixinLivingEntity {
     private static final ThreadLocal<Boolean> HYPERTWEAKS_DROPPING_EXTRA = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     @Shadow
-    protected abstract void dropFromLootTable(ServerLevel level, DamageSource damageSource, boolean hitByPlayer);
+    protected Player lastHurtByPlayer;
+
+    @Shadow
+    protected abstract void dropFromLootTable(DamageSource damageSource, boolean hitByPlayer);
 
     @Inject(
-            method = "dropFromLootTable(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V",
+            method = "dropFromLootTable(Lnet/minecraft/world/damagesource/DamageSource;Z)V",
             at = @At("TAIL")
     )
-    private void hypertweaks$onDropFromLootTable(ServerLevel level, DamageSource damageSource, boolean hitByPlayer, CallbackInfo ci) {
+    private void hypertweaks$onDropFromLootTable(DamageSource damageSource, boolean hitByPlayer, CallbackInfo ci) {
         if (HYPERTWEAKS_DROPPING_EXTRA.get()) {
             return;
         }
@@ -38,7 +41,7 @@ public abstract class MixinLivingEntity {
         ServerPlayer killer = null;
         if (damageSource.getEntity() instanceof ServerPlayer sp) {
             killer = sp;
-        } else if (self.getLastHurtByPlayer() instanceof ServerPlayer sp) {
+        } else if (this.lastHurtByPlayer instanceof ServerPlayer sp) {
             killer = sp;
         }
         if (killer == null || !ServerTweakManager.isDropBoostActive(killer)) {
@@ -51,7 +54,7 @@ public abstract class MixinLivingEntity {
         try {
             HYPERTWEAKS_DROPPING_EXTRA.set(Boolean.TRUE);
             for (int i = 0; i < extraRolls; i++) {
-                this.dropFromLootTable(level, damageSource, hitByPlayer);
+                this.dropFromLootTable(damageSource, hitByPlayer);
             }
         } finally {
             HYPERTWEAKS_DROPPING_EXTRA.set(Boolean.FALSE);

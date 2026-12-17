@@ -7,8 +7,8 @@ import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.menu.TrashCanMenu;
 import com.tumugi.menu.XpStorageMenu;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -17,31 +17,31 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public final class ModRegistries {
 
-    public static final Identifier ITEM_DUPLICATOR_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "item_duplicator");
+    public static final ResourceLocation ITEM_DUPLICATOR_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "item_duplicator");
     public static final ResourceKey<Block> ITEM_DUPLICATOR_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, ITEM_DUPLICATOR_ID);
     public static final ResourceKey<Item> ITEM_DUPLICATOR_ITEM_KEY = ResourceKey.create(Registries.ITEM, ITEM_DUPLICATOR_ID);
     public static final ResourceKey<CreativeModeTab> FUNCTIONAL_BLOCKS_TAB = ResourceKey.create(
             Registries.CREATIVE_MODE_TAB,
-            Identifier.withDefaultNamespace("functional_blocks")
+            ResourceLocation.withDefaultNamespace("functional_blocks")
     );
 
-    public static final Identifier TRASH_CAN_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "trash_can");
+    public static final ResourceLocation TRASH_CAN_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "trash_can");
     public static final ResourceKey<Block> TRASH_CAN_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, TRASH_CAN_ID);
     public static final ResourceKey<Item> TRASH_CAN_ITEM_KEY = ResourceKey.create(Registries.ITEM, TRASH_CAN_ID);
 
-    public static final Identifier DISENCHANTING_TABLE_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "disenchanting_table");
+    public static final ResourceLocation DISENCHANTING_TABLE_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "disenchanting_table");
     public static final ResourceKey<Block> DISENCHANTING_TABLE_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, DISENCHANTING_TABLE_ID);
     public static final ResourceKey<Item> DISENCHANTING_TABLE_ITEM_KEY = ResourceKey.create(Registries.ITEM, DISENCHANTING_TABLE_ID);
 
-    public static final Identifier XP_STORAGE_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "xp_storage");
+    public static final ResourceLocation XP_STORAGE_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "xp_storage");
     public static final ResourceKey<Block> XP_STORAGE_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, XP_STORAGE_ID);
     public static final ResourceKey<Item> XP_STORAGE_ITEM_KEY = ResourceKey.create(Registries.ITEM, XP_STORAGE_ID);
 
-    public static final Identifier SPAWN_BLOCKER_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "spawn_blocker");
+    public static final ResourceLocation SPAWN_BLOCKER_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "spawn_blocker");
     public static final ResourceKey<Block> SPAWN_BLOCKER_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, SPAWN_BLOCKER_ID);
     public static final ResourceKey<Item> SPAWN_BLOCKER_ITEM_KEY = ResourceKey.create(Registries.ITEM, SPAWN_BLOCKER_ID);
 
-    public static final Identifier CHUNK_LOADER_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "chunk_loader");
+    public static final ResourceLocation CHUNK_LOADER_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "chunk_loader");
     public static final ResourceKey<Block> CHUNK_LOADER_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, CHUNK_LOADER_ID);
     public static final ResourceKey<Item> CHUNK_LOADER_ITEM_KEY = ResourceKey.create(Registries.ITEM, CHUNK_LOADER_ID);
 

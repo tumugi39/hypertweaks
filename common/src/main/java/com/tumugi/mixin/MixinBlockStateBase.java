@@ -32,7 +32,7 @@ public abstract class MixinBlockStateBase {
     }
 
     @Inject(method = "isSolidRender", at = @At("HEAD"), cancellable = true)
-    private void hypertweaks$onIsSolidRender(CallbackInfoReturnable<Boolean> cir) {
+    private void hypertweaks$onIsSolidRender(BlockGetter level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         if (XRayRenderContext.shouldOverrideOcclusion() && !XRayBlocks.isVisible(this.asState())) {
             cir.setReturnValue(false);
         }
@@ -46,14 +46,14 @@ public abstract class MixinBlockStateBase {
     }
 
     @Inject(method = "getFaceOcclusionShape", at = @At("HEAD"), cancellable = true)
-    private void hypertweaks$onGetFaceOcclusionShape(Direction direction, CallbackInfoReturnable<VoxelShape> cir) {
+    private void hypertweaks$onGetFaceOcclusionShape(BlockGetter level, BlockPos pos, Direction direction, CallbackInfoReturnable<VoxelShape> cir) {
         if (XRayRenderContext.shouldOverrideOcclusion() && !XRayBlocks.isVisible(this.asState())) {
             cir.setReturnValue(Shapes.empty());
         }
     }
 
     @Inject(method = "getOcclusionShape", at = @At("HEAD"), cancellable = true)
-    private void hypertweaks$onGetOcclusionShape(CallbackInfoReturnable<VoxelShape> cir) {
+    private void hypertweaks$onGetOcclusionShape(BlockGetter level, BlockPos pos, CallbackInfoReturnable<VoxelShape> cir) {
         if (XRayRenderContext.shouldOverrideOcclusion() && !XRayBlocks.isVisible(this.asState())) {
             cir.setReturnValue(Shapes.empty());
         }

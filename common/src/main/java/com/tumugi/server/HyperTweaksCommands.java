@@ -1,19 +1,18 @@
 package com.tumugi.server;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.tumugi.config.ServerConfig;
 import com.tumugi.tweak.TweakId;
 import com.tumugi.tweak.TweakUnlockTier;
 import java.util.Arrays;
 import java.util.Collection;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.IntegerArgument;
-import net.minecraft.commands.arguments.StringArgument;
-import net.minecraft.commands.suggestions.SuggestLiteralString;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
@@ -31,7 +30,7 @@ public final class HyperTweaksCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("hypertweaks")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .requires(source -> source.hasPermission(2))
                         .then(Commands.literal("reload")
                                 .executes(ctx -> executeReload(ctx.getSource())))
                         .then(Commands.literal("status")
@@ -55,19 +54,19 @@ public final class HyperTweaksCommands {
                                                         EntityArgument.getPlayers(ctx, "targets")
                                                 )))
                                         .then(Commands.literal("phase")
-                                                .then(Commands.argument("phase", IntegerArgument.integer(1, TweakUnlockTier.MAX_PHASE))
+                                                .then(Commands.argument("phase", IntegerArgumentType.integer(1, TweakUnlockTier.MAX_PHASE))
                                                         .executes(ctx -> executeUnlockPhase(
                                                                 ctx.getSource(),
                                                                 EntityArgument.getPlayers(ctx, "targets"),
-                                                                IntegerArgument.getInteger(ctx, "phase")
+                                                                IntegerArgumentType.getInteger(ctx, "phase")
                                                         ))))
                                         .then(Commands.literal("tweak")
-                                                .then(Commands.argument("tweak_id", StringArgument.word())
-                                                        .suggests(SuggestLiteralString.suggestLiteral(TWEAK_IDS))
+                                                .then(Commands.argument("tweak_id", StringArgumentType.word())
+                                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(TWEAK_IDS, builder))
                                                         .executes(ctx -> executeUnlockTweak(
                                                                 ctx.getSource(),
                                                                 EntityArgument.getPlayers(ctx, "targets"),
-                                                                StringArgument.getString(ctx, "tweak_id")
+                                                                StringArgumentType.getString(ctx, "tweak_id")
                                                         ))))
                                         .then(Commands.literal("recheck")
                                                 .executes(ctx -> executeUnlockRecheck(

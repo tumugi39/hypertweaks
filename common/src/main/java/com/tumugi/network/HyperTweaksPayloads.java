@@ -8,7 +8,7 @@ import java.util.Map;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class HyperTweaksPayloads {
 
@@ -150,7 +150,7 @@ public final class HyperTweaksPayloads {
     ) implements CustomPacketPayload {
 
         public static final Type<S2CPermissionSyncPayload> TYPE = new Type<>(
-                Identifier.fromNamespaceAndPath(Constants.MOD_ID, "permission_sync")
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "permission_sync")
         );
 
         public static final StreamCodec<RegistryFriendlyByteBuf, S2CPermissionSyncPayload> STREAM_CODEC = StreamCodec.of(
@@ -201,7 +201,7 @@ public final class HyperTweaksPayloads {
     ) implements CustomPacketPayload {
 
         public static final Type<C2STweakUpdatePayload> TYPE = new Type<>(
-                Identifier.fromNamespaceAndPath(Constants.MOD_ID, "tweak_update")
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "tweak_update")
         );
 
         public static final StreamCodec<RegistryFriendlyByteBuf, C2STweakUpdatePayload> STREAM_CODEC = StreamCodec.of(
@@ -229,7 +229,7 @@ public final class HyperTweaksPayloads {
     ) implements CustomPacketPayload {
 
         public static final Type<C2SBatchSyncPayload> TYPE = new Type<>(
-                Identifier.fromNamespaceAndPath(Constants.MOD_ID, "batch_sync")
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "batch_sync")
         );
 
         public static final StreamCodec<RegistryFriendlyByteBuf, C2SBatchSyncPayload> STREAM_CODEC = StreamCodec.of(
@@ -252,7 +252,7 @@ public final class HyperTweaksPayloads {
     public record C2SOpenDirectMenuPayload(String tweakId) implements CustomPacketPayload {
 
         public static final Type<C2SOpenDirectMenuPayload> TYPE = new Type<>(
-                Identifier.fromNamespaceAndPath(Constants.MOD_ID, "open_direct_menu")
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "open_direct_menu")
         );
 
         public static final StreamCodec<RegistryFriendlyByteBuf, C2SOpenDirectMenuPayload> STREAM_CODEC = StreamCodec.of(
@@ -274,7 +274,7 @@ public final class HyperTweaksPayloads {
         public static final int ACTION_TOGGLE_WEATHER_LOCK = 3;
 
         public static final Type<C2SEnvironmentControlPayload> TYPE = new Type<>(
-                Identifier.fromNamespaceAndPath(Constants.MOD_ID, "environment_control")
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "environment_control")
         );
 
         public static final StreamCodec<RegistryFriendlyByteBuf, C2SEnvironmentControlPayload> STREAM_CODEC = StreamCodec.of(

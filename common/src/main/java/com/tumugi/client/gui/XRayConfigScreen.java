@@ -10,14 +10,14 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -175,7 +175,7 @@ public final class XRayConfigScreen extends Screen {
         int toggleWidth = 58;
 
         for (Block block : candidates) {
-            Identifier key = BuiltInRegistries.BLOCK.getKey(block);
+            ResourceLocation key = BuiltInRegistries.BLOCK.getKey(block);
             String idStr = key.toString();
             String displayName = block.getName().getString();
             if (!query.isEmpty()) {
@@ -216,13 +216,13 @@ public final class XRayConfigScreen extends Screen {
         switch (this.filterMode) {
             case PRESET -> {
                 for (String idStr : XRayBlocks.DEFAULT_BLOCK_IDS) {
-                    Identifier id = Identifier.tryParse(idStr);
+                    ResourceLocation id = ResourceLocation.tryParse(idStr);
                     if (id != null) {
                         BuiltInRegistries.BLOCK.getOptional(id).ifPresent(set::add);
                     }
                 }
                 for (String idStr : ClientConfig.getXrayBlocks()) {
-                    Identifier id = Identifier.tryParse(idStr);
+                    ResourceLocation id = ResourceLocation.tryParse(idStr);
                     if (id != null) {
                         BuiltInRegistries.BLOCK.getOptional(id).ifPresent(set::add);
                     }
@@ -230,7 +230,7 @@ public final class XRayConfigScreen extends Screen {
             }
             case SELECTED -> {
                 for (String idStr : ClientConfig.getXrayBlocks()) {
-                    Identifier id = Identifier.tryParse(idStr);
+                    ResourceLocation id = ResourceLocation.tryParse(idStr);
                     if (id != null) {
                         BuiltInRegistries.BLOCK.getOptional(id).ifPresent(set::add);
                     }
@@ -273,7 +273,7 @@ public final class XRayConfigScreen extends Screen {
             int widgetY = y + (ROW_HEIGHT - 20) / 2;
             boolean widgetVisible = (widgetY + 20) > this.listTop && widgetY < this.listBottom;
             row.toggleButton().setY(widgetY);
-            row.toggleButton().setVisible(widgetVisible);
+            row.toggleButton().visible = widgetVisible;
             row.toggleButton().active = widgetVisible;
             y += ROW_HEIGHT + ROW_GAP;
         }
@@ -316,25 +316,26 @@ public final class XRayConfigScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics) {
-        graphics.fill(0, 0, this.width, this.height, 0x88080A10);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics) {
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.fill(0, 0, this.width, this.height, 0x88080A10);
+
         // Main panel
         graphics.fill(this.panelLeft, this.panelTop, this.panelLeft + this.panelWidth, this.panelTop + this.panelHeight, 0xE8121520);
-        graphics.outline(this.panelLeft, this.panelTop, this.panelWidth, this.panelHeight, 0xFF2D354C);
+        graphics.renderOutline(this.panelLeft, this.panelTop, this.panelWidth, this.panelHeight, 0xFF2D354C);
 
         // Header
         graphics.fill(this.panelLeft + 1, this.panelTop + 1, this.panelLeft + this.panelWidth - 1, this.panelTop + HEADER_HEIGHT, 0xFF191D2C);
-        graphics.text(this.font, this.title, this.panelLeft + 12, this.panelTop + 13, 0xFFF2F5FF);
+        graphics.drawString(this.font, this.title, this.panelLeft + 12, this.panelTop + 13, 0xFFF2F5FF);
 
         // Selected count badge
         Component countText = Component.translatable("hypertweaks.xray_config.count", ClientConfig.getXrayBlocks().size())
                 .withStyle(ChatFormatting.AQUA);
         int countWidth = this.font.width(countText);
-        graphics.text(this.font, countText, this.panelLeft + this.panelWidth - countWidth - 12, this.panelTop + 13, 0xFFFFFFFF);
+        graphics.drawString(this.font, countText, this.panelLeft + this.panelWidth - countWidth - 12, this.panelTop + 13, 0xFFFFFFFF);
 
         // Separators
         graphics.fill(this.panelLeft + 1, this.listTop - 3, this.panelLeft + this.panelWidth - 1, this.listTop - 2, 0xFF2B3247);
@@ -344,8 +345,6 @@ public final class XRayConfigScreen extends Screen {
         graphics.enableScissor(this.listLeft - 2, this.listTop, this.listRight + 2, this.listBottom);
         int y = this.listTop - (int) Math.round(this.scrollOffset);
         int cardWidth = this.listRight - this.listLeft;
-        int mouseX = graphics.mouseX();
-        int mouseY = graphics.mouseY();
         boolean mouseInList = mouseX >= this.listLeft && mouseX <= this.listRight && mouseY >= this.listTop && mouseY < this.listBottom;
         List<Component> hoveredTooltip = null;
         for (BlockRow row : this.rows) {
@@ -355,14 +354,14 @@ public final class XRayConfigScreen extends Screen {
                 int borderColor = enabled ? 0xFF34A8C7 : 0xFF2A3145;
 
                 graphics.fill(this.listLeft, y, this.listRight, y + ROW_HEIGHT, bgColor);
-                graphics.outline(this.listLeft, y, cardWidth, ROW_HEIGHT, borderColor);
+                graphics.renderOutline(this.listLeft, y, cardWidth, ROW_HEIGHT, borderColor);
 
                 // Highlight color swatch bar
                 graphics.fill(this.listLeft + 1, y + 1, this.listLeft + 5, y + ROW_HEIGHT - 1, row.color());
 
                 // Item icon (if available)
                 if (!row.icon().isEmpty()) {
-                    graphics.item(row.icon(), this.listLeft + 9, y + 6);
+                    graphics.renderItem(row.icon(), this.listLeft + 9, y + 6);
                 }
 
                 int textLeft = this.listLeft + 30;
@@ -371,10 +370,10 @@ public final class XRayConfigScreen extends Screen {
                 String name = this.font.plainSubstrByWidth(fullName, maxTextWidth);
                 String idStr = this.font.plainSubstrByWidth(row.id(), maxTextWidth);
 
-                graphics.text(this.font, name, textLeft, y + 5, enabled ? 0xFF8CF0FF : 0xFFE6EAF5);
-                graphics.text(this.font, idStr, textLeft, y + 16, 0xFF8089A0);
+                graphics.drawString(this.font, name, textLeft, y + 5, enabled ? 0xFF8CF0FF : 0xFFE6EAF5);
+                graphics.drawString(this.font, idStr, textLeft, y + 16, 0xFF8089A0);
 
-                row.toggleButton().extractRenderState(graphics);
+                row.toggleButton().render(graphics, mouseX, mouseY, partialTick);
 
                 if (mouseInList && mouseY >= y && mouseY < y + ROW_HEIGHT && !row.toggleButton().isMouseOver(mouseX, mouseY)) {
                     if (this.font.width(fullName) > maxTextWidth || this.font.width(row.id()) > maxTextWidth) {
@@ -389,10 +388,6 @@ public final class XRayConfigScreen extends Screen {
         }
         graphics.disableScissor();
 
-        if (hoveredTooltip != null) {
-            graphics.setComponentTooltipForNextFrame(this.font, hoveredTooltip, mouseX, mouseY);
-        }
-
         // Scrollbar
         int maxScroll = getMaxScroll();
         if (maxScroll > 0) {
@@ -404,7 +399,11 @@ public final class XRayConfigScreen extends Screen {
             graphics.fill(trackX, thumbY, trackX + 4, thumbY + thumbHeight, 0xFF5C6A8A);
         }
 
-        super.extractRenderState(graphics);
+        super.render(graphics, mouseX, mouseY, partialTick);
+
+        if (hoveredTooltip != null) {
+            graphics.renderComponentTooltip(this.font, hoveredTooltip, mouseX, mouseY);
+        }
     }
 
     @Override
@@ -414,7 +413,7 @@ public final class XRayConfigScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.gui.setScreen(this.parent);
+        this.minecraft.setScreen(this.parent);
     }
 
     private record BlockRow(Block block, String id, ItemStack icon, int color, Button toggleButton) {

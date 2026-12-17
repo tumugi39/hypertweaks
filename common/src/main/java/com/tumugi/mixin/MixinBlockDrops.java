@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -72,15 +72,15 @@ public class MixinBlockDrops {
                 continue;
             }
             SingleRecipeInput input = new SingleRecipeInput(drop);
-            Optional<RecipeHolder<SmeltingRecipe>> recipeOpt = serverLevel.recipeAccess()
+            Optional<RecipeHolder<SmeltingRecipe>> recipeOpt = serverLevel.getRecipeManager()
                     .getRecipeFor(RecipeType.SMELTING, input, serverLevel);
             if (recipeOpt.isPresent()) {
                 SmeltingRecipe recipe = recipeOpt.get().value();
-                ItemStack smelted = recipe.assemble(input);
+                ItemStack smelted = recipe.assemble(input, serverLevel.registryAccess());
                 if (!smelted.isEmpty()) {
                     int totalCount = smelted.getCount() * drop.getCount();
                     popSplit(serverLevel, pos, smelted, totalCount);
-                    totalXp += recipe.experience() * drop.getCount();
+                    totalXp += recipe.getExperience() * drop.getCount();
                     continue;
                 }
             }
@@ -97,7 +97,7 @@ public class MixinBlockDrops {
             }
         }
 
-        state.spawnAfterBreak(serverLevel, pos, tool, true, entity);
+        state.spawnAfterBreak(serverLevel, pos, tool, true);
         ci.cancel();
     }
 

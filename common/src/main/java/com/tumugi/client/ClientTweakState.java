@@ -19,8 +19,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
 public final class ClientTweakState {
 
@@ -118,7 +118,7 @@ public final class ClientTweakState {
         }
         List<Component> parts = new ArrayList<>();
         for (String itemStr : info.items()) {
-            Identifier itemId = Identifier.tryParse(itemStr);
+            ResourceLocation itemId = ResourceLocation.tryParse(itemStr);
             if (itemId != null) {
                 var itemOpt = BuiltInRegistries.ITEM.getOptional(itemId);
                 if (itemOpt.isPresent()) {
@@ -242,9 +242,9 @@ public final class ClientTweakState {
         reloadChunksIfXRayChanged(xrayBefore);
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.gui.screen() instanceof HyperTweaksScreen screen) {
+        if (mc.screen instanceof HyperTweaksScreen screen) {
             screen.refreshFromState();
-        } else if (mc.gui.screen() instanceof EnvironmentControlScreen envScreen) {
+        } else if (mc.screen instanceof EnvironmentControlScreen envScreen) {
             if (!isSingleplayerStrict() || !isEffectivelyEnabled(TweakId.ENVIRONMENT_CONTROL)) {
                 envScreen.onClose();
             } else {
@@ -280,33 +280,33 @@ public final class ClientTweakState {
         LocalPlayer player = mc.player;
         if (!serverHandshakeReceived) {
             if (showOverlay && player != null) {
-                player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_no_server").withStyle(ChatFormatting.RED));
+                player.displayClientMessage(Component.translatable("hypertweaks.message.locked_no_server").withStyle(ChatFormatting.RED), true);
             }
             return;
         }
         if (!serverAllowed) {
             if (showOverlay && player != null) {
-                player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_no_permission").withStyle(ChatFormatting.RED));
+                player.displayClientMessage(Component.translatable("hypertweaks.message.locked_no_permission").withStyle(ChatFormatting.RED), true);
             }
             return;
         }
         if (!isAllowed(id)) {
             if (showOverlay && player != null) {
                 if (id.isSingleplayerOnly() && !singleplayerStrict) {
-                    player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_singleplayer_only", id.displayName()).withStyle(ChatFormatting.RED));
+                    player.displayClientMessage(Component.translatable("hypertweaks.message.locked_singleplayer_only", id.displayName()).withStyle(ChatFormatting.RED), true);
                 } else {
-                    player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_disabled_by_server", id.displayName()).withStyle(ChatFormatting.RED));
+                    player.displayClientMessage(Component.translatable("hypertweaks.message.locked_disabled_by_server", id.displayName()).withStyle(ChatFormatting.RED), true);
                 }
             }
             return;
         }
         if (!isUnlocked(id)) {
             if (showOverlay && player != null) {
-                player.sendOverlayMessage(Component.translatable(
+                player.displayClientMessage(Component.translatable(
                         "hypertweaks.message.locked_not_unlocked",
                         id.displayName(),
                         getLockRequirementText(id)
-                ).withStyle(ChatFormatting.GOLD));
+                ).withStyle(ChatFormatting.GOLD), true);
             }
             return;
         }
@@ -326,7 +326,7 @@ public final class ClientTweakState {
         if (showOverlay && player != null) {
             Component stateText = Component.translatable(newState ? "hypertweaks.state.on" : "hypertweaks.state.off")
                     .withStyle(newState ? ChatFormatting.GREEN : ChatFormatting.GRAY);
-            player.sendOverlayMessage(Component.translatable("hypertweaks.message.toggled", id.displayName(), stateText));
+            player.displayClientMessage(Component.translatable("hypertweaks.message.toggled", id.displayName(), stateText), true);
         }
     }
 
@@ -370,44 +370,44 @@ public final class ClientTweakState {
         LocalPlayer player = mc.player;
         if (!serverHandshakeReceived) {
             if (showOverlay && player != null) {
-                player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_no_server").withStyle(ChatFormatting.RED));
+                player.displayClientMessage(Component.translatable("hypertweaks.message.locked_no_server").withStyle(ChatFormatting.RED), true);
             }
             return;
         }
         if (!serverAllowed) {
             if (showOverlay && player != null) {
-                player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_no_permission").withStyle(ChatFormatting.RED));
+                player.displayClientMessage(Component.translatable("hypertweaks.message.locked_no_permission").withStyle(ChatFormatting.RED), true);
             }
             return;
         }
         if (!isAllowed(id)) {
             if (showOverlay && player != null) {
                 if (id.isSingleplayerOnly() && !singleplayerStrict) {
-                    player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_singleplayer_only", id.displayName()).withStyle(ChatFormatting.RED));
+                    player.displayClientMessage(Component.translatable("hypertweaks.message.locked_singleplayer_only", id.displayName()).withStyle(ChatFormatting.RED), true);
                 } else {
-                    player.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_disabled_by_server", id.displayName()).withStyle(ChatFormatting.RED));
+                    player.displayClientMessage(Component.translatable("hypertweaks.message.locked_disabled_by_server", id.displayName()).withStyle(ChatFormatting.RED), true);
                 }
             }
             return;
         }
         if (!isUnlocked(id)) {
             if (showOverlay && player != null) {
-                player.sendOverlayMessage(Component.translatable(
+                player.displayClientMessage(Component.translatable(
                         "hypertweaks.message.locked_not_unlocked",
                         id.displayName(),
                         getLockRequirementText(id)
-                ).withStyle(ChatFormatting.GOLD));
+                ).withStyle(ChatFormatting.GOLD), true);
             }
             return;
         }
         if (!isEffectivelyEnabled(id)) {
             if (showOverlay && player != null) {
-                player.sendOverlayMessage(Component.translatable("hypertweaks.message.enable_before_open", id.displayName()).withStyle(ChatFormatting.GOLD));
+                player.displayClientMessage(Component.translatable("hypertweaks.message.enable_before_open", id.displayName()).withStyle(ChatFormatting.GOLD), true);
             }
             return;
         }
         if (id == TweakId.ENVIRONMENT_CONTROL) {
-            mc.gui.setScreen(new EnvironmentControlScreen(parent));
+            mc.setScreen(new EnvironmentControlScreen(parent));
         } else {
             Services.PLATFORM.sendToServer(new HyperTweaksPayloads.C2SOpenDirectMenuPayload(id.id()));
         }
@@ -437,10 +437,10 @@ public final class ClientTweakState {
 
     private static void triggerChunkReload() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null && mc.levelExtractor != null) {
+        if (mc.level != null && mc.levelRenderer != null) {
             mc.execute(() -> {
                 if (mc.level != null) {
-                    mc.levelExtractor.allChanged();
+                    mc.levelRenderer.allChanged();
                 }
             });
         }

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -58,7 +58,7 @@ public final class XRayBlocks {
             if (idStr == null || idStr.isBlank()) {
                 continue;
             }
-            Identifier id = Identifier.tryParse(idStr.trim());
+            ResourceLocation id = ResourceLocation.tryParse(idStr.trim());
             if (id != null) {
                 BuiltInRegistries.BLOCK.getOptional(id).ifPresent(resolved::add);
             }
@@ -74,7 +74,7 @@ public final class XRayBlocks {
     }
 
     public static int getHighlightColor(Block block) {
-        Identifier key = BuiltInRegistries.BLOCK.getKey(block);
+        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(block);
         String path = key.getPath().toLowerCase(Locale.ROOT);
         if (path.contains("diamond")) {
             return 0xFF00F0FF;

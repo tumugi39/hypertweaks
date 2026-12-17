@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": "minecraft:iron_ingot",
-    "C": "minecraft:cobblestone"
+    "I": { "item": "minecraft:iron_ingot" },
+    "C": { "item": "minecraft:cobblestone" }
   },
   "pattern": [
     "III",

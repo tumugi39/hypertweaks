@@ -44,7 +44,7 @@ public abstract class MixinNaturalSpawner {
             double nearestPlayerDistanceSqr,
             CallbackInfoReturnable<Boolean> cir
     ) {
-        if ((mobCategory == MobCategory.MONSTER || currentSpawnData.type().getCategory() == MobCategory.MONSTER)
+        if ((mobCategory == MobCategory.MONSTER || currentSpawnData.type.getCategory() == MobCategory.MONSTER)
                 && ChunkBlockManager.isSpawnBlocked(level, pos)) {
             cir.setReturnValue(false);
         }

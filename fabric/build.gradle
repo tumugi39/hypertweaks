@@ -1,7 +1,8 @@
 plugins {
     id 'multiloader-loader'
-    id 'net.fabricmc.fabric-loom'
+    id 'fabric-loom'
 }
+
 repositories {
     maven {
         name = 'TerraformersMC'
@@ -10,16 +11,54 @@ repositories {
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:${minecraft_version}")
-    implementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
-    implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
-    compileOnly("com.terraformersmc:modmenu:${modmenu_version}")
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
+    }
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    modCompileOnly "com.terraformersmc:modmenu:${modmenu_version}"
+}
+
+sourceSets {
+    gametest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
+configurations {
+    commonGametestJava {
+        canBeResolved = true
+    }
+    commonGametestResources {
+        canBeResolved = true
+    }
+}
+
+dependencies {
+    commonGametestJava(project(path: ':common', configuration: 'commonGametestJava'))
+    commonGametestResources(project(path: ':common', configuration: 'commonGametestResources'))
+}
+
+tasks.named('compileGametestJava', JavaCompile) {
+    dependsOn(configurations.commonGametestJava)
+    source(configurations.commonGametestJava)
+}
+
+tasks.named('processGametestResources', ProcessResources) {
+    dependsOn(configurations.commonGametestResources)
+    from(configurations.commonGametestResources)
 }
 
 loom {
     def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
     if (aw.exists()) {
         accessWidenerPath.set(aw)
+    }
+    mixin {
+        defaultRefmapName.set("${mod_id}.refmap.json")
     }
     runs {
         client {
@@ -36,49 +75,15 @@ loom {
             runDir('runs/server')
             vmArgs '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-Dsun.stderr.encoding=UTF-8', '-Dlog4j2.skipJansi=true', '-Dterminal.jline=false'
         }
-    }
-}
-
-fabricApi {
-    configureTests {
-        createSourceSet = true
-        modId = "${mod_id}_gametest"
-        enableGameTests = true
-        enableClientGameTests = false
-        eula = true
-    }
-}
-
-configurations {
-    commonGametestJava {
-        canBeResolved = true
-    }
-}
-
-dependencies {
-    commonGametestJava(project(path: ':common', configuration: 'commonGametestJava'))
-}
-
-tasks.named('compileGametestJava', JavaCompile) {
-    dependsOn(configurations.commonGametestJava)
-    source(configurations.commonGametestJava)
-}
-
-// Implement mcgradleconventions loader attribute
-def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
-['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
-    configurations.named(variant) {
-        attributes {
-            attribute(loaderAttribute, 'fabric')
-        }
-    }
-}
-sourceSets.configureEach {
-    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
-        configurations.named(variant) {
-            attributes {
-                attribute(loaderAttribute, 'fabric')
-            }
+        gametest {
+            server()
+            setConfigName('Fabric GameTest')
+            ideConfigGenerated(true)
+            runDir('runs/gametest')
+            source(sourceSets.gametest)
+            vmArgs '-Dfabric-api.gametest',
+                    "-Dfabric-api.gametest.report-file=${file('build/test-results/gametest/TEST-fabric-gametest.xml').absolutePath}",
+                    '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-Dsun.stderr.encoding=UTF-8', '-Dlog4j2.skipJansi=true', '-Dterminal.jline=false'
         }
     }
 }

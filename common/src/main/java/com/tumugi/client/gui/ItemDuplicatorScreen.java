@@ -1,7 +1,7 @@
 package com.tumugi.client.gui;
 
 import com.tumugi.menu.ItemDuplicatorMenu;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -10,7 +10,9 @@ import net.minecraft.world.entity.player.Inventory;
 public class ItemDuplicatorScreen extends AbstractContainerScreen<ItemDuplicatorMenu> {
 
     public ItemDuplicatorScreen(ItemDuplicatorMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title, 176, 184);
+        super(menu, playerInventory, title);
+        this.imageWidth = 176;
+        this.imageHeight = 184;
         this.titleLabelX = 10;
         this.titleLabelY = 8;
         this.inventoryLabelX = 8;
@@ -51,15 +53,24 @@ public class ItemDuplicatorScreen extends AbstractContainerScreen<ItemDuplicator
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics) {
-        graphics.fill(0, 0, this.width, this.height, 0x88080A10);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(graphics, mouseX, mouseY);
+    }
 
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.fill(0, 0, this.width, this.height, 0x88080A10);
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = this.leftPos;
         int y = this.topPos;
 
         // Main panel
         graphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xF0151824);
-        graphics.outline(x, y, this.imageWidth, this.imageHeight, 0xFF313A54);
+        graphics.renderOutline(x, y, this.imageWidth, this.imageHeight, 0xFF313A54);
 
         // Header bar
         graphics.fill(x + 1, y + 1, x + this.imageWidth - 1, y + 22, 0xFF1D2234);
@@ -71,7 +82,7 @@ public class ItemDuplicatorScreen extends AbstractContainerScreen<ItemDuplicator
         drawSlotBox(graphics, x + 115, y + 31, 0xFF38D39F);
 
         // Center arrow
-        graphics.centeredText(this.font, ">>>", x + 88, y + 36, 0xFF7CE8FF);
+        graphics.drawCenteredString(this.font, ">>>", x + 88, y + 36, 0xFF7CE8FF);
 
         // Player inventory slots (3x9)
         for (int row = 0; row < 3; row++) {
@@ -85,14 +96,14 @@ public class ItemDuplicatorScreen extends AbstractContainerScreen<ItemDuplicator
         }
     }
 
-    private static void drawSlotBox(GuiGraphicsExtractor graphics, int x, int y, int borderColor) {
+    private static void drawSlotBox(GuiGraphics graphics, int x, int y, int borderColor) {
         graphics.fill(x, y, x + 18, y + 18, 0xFF0E111A);
-        graphics.outline(x, y, 18, 18, borderColor);
+        graphics.renderOutline(x, y, 18, 18, borderColor);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics) {
-        graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFFF2F5FF, false);
-        graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 0xFFB5BED4, false);
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFFF2F5FF, false);
+        graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 0xFFB5BED4, false);
     }
 }

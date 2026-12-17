@@ -5,7 +5,14 @@
 
 ## [Unreleased]
 
-- [ ] **Minecraft 1.21.1 への対応**（Fabric / NeoForge）。
+## [1.0.0+1.21.1] - 2026-12-17
+
+Minecraft `1.21.1`（Fabric / NeoForge MultiLoader・Java 21）向けの正式リリース版です。
+
+### Added
+- **Minecraft `1.21.1` 対応（Fabric / NeoForge）**:
+  - `1.0.0` 相当の全 28 種チート＆QoL 機能、専用ブロック 6 種（アイテム複製機・簡易ゴミ箱・アンエンチャントテーブル・経験値貯蔵庫・湧き潰しブロック・チャンクローダー）、4 Phase サバイバル段階解放システム、および `/hypertweaks` 管理コマンドを実装。
+  - Sodium / Iris Shaders 環境対応 X-Ray（3D 枠線ハイライト・自動明視含む）、Fabric Mod Menu / NeoForge Mods 画面からの設定 GUI 連携、および Fabric / NeoForge 共通 GameTest（7 項目）に対応。
 
 ## [1.0.0+26.4] - 2026-12-17
 

@@ -3,7 +3,6 @@ package com.tumugi.menu;
 import com.tumugi.config.ServerConfig;
 import com.tumugi.registry.ModRegistries;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -43,8 +42,8 @@ public class ItemDuplicatorMenu extends AbstractContainerMenu {
         super(ModRegistries.itemDuplicatorMenuType(), containerId);
         this.access = access;
 
-        this.addSlot(new Slot(this.templateContainer, 0, 44, 32, Slot.Section.INPUT));
-        this.addSlot(new Slot(this.outputContainer, 0, 116, 32, Slot.Section.RESULT) {
+        this.addSlot(new Slot(this.templateContainer, 0, 44, 32));
+        this.addSlot(new Slot(this.outputContainer, 0, 116, 32) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -62,7 +61,14 @@ public class ItemDuplicatorMenu extends AbstractContainerMenu {
             }
         });
 
-        this.addStandardInventorySlots(playerInventory, 8, 102);
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 102 + row * 18));
+            }
+        }
+        for (int col = 0; col < 9; col++) {
+            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 160));
+        }
     }
 
     private void updateOutputSlot() {
@@ -119,7 +125,7 @@ public class ItemDuplicatorMenu extends AbstractContainerMenu {
 
     private static void giveCopy(Player player, ItemStack stack, boolean dropIfFull) {
         if (!player.getInventory().add(stack) && dropIfFull) {
-            player.drop(stack, false, Prediction.SERVER_ONLY);
+            player.drop(stack, false);
         }
     }
 

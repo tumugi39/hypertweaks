@@ -5,14 +5,12 @@ import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.tweak.TweakId;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.clock.WorldClocks;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public final class EnvironmentControlScreen extends Screen {
 
@@ -143,11 +141,7 @@ public final class EnvironmentControlScreen extends Screen {
         if (this.minecraft == null || this.minecraft.level == null) {
             return 0L;
         }
-        return this.minecraft.level.registryAccess()
-                .lookup(Registries.WORLD_CLOCK)
-                .flatMap(reg -> reg.get(WorldClocks.OVERWORLD))
-                .map(clock -> this.minecraft.level.clockManager().getInstance(clock).totalTicks())
-                .orElse(0L);
+        return this.minecraft.level.getDayTime();
     }
 
     @Override
@@ -159,26 +153,27 @@ public final class EnvironmentControlScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics) {
-        graphics.fill(0, 0, this.width, this.height, 0x88080A10);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics) {
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.fill(0, 0, this.width, this.height, 0x88080A10);
+
         graphics.fill(this.panelLeft, this.panelTop, this.panelLeft + PANEL_WIDTH, this.panelTop + PANEL_HEIGHT, 0xE8121520);
-        graphics.outline(this.panelLeft, this.panelTop, PANEL_WIDTH, PANEL_HEIGHT, 0xFF2D354C);
+        graphics.renderOutline(this.panelLeft, this.panelTop, PANEL_WIDTH, PANEL_HEIGHT, 0xFF2D354C);
 
         // Header
         graphics.fill(this.panelLeft + 1, this.panelTop + 1, this.panelLeft + PANEL_WIDTH - 1, this.panelTop + HEADER_HEIGHT, 0xFF191D2C);
-        graphics.text(this.font, this.title, this.panelLeft + 14, this.panelTop + 12, 0xFFF2F5FF);
+        graphics.drawString(this.font, this.title, this.panelLeft + 14, this.panelTop + 12, 0xFFF2F5FF);
 
         Component badge = Component.translatable("hypertweaks.env.badge").withStyle(ChatFormatting.GREEN);
         int badgeW = this.font.width(badge);
-        graphics.text(this.font, badge, this.panelLeft + PANEL_WIDTH - badgeW - 14, this.panelTop + 12, 0xFFFFFFFF);
+        graphics.drawString(this.font, badge, this.panelLeft + PANEL_WIDTH - badgeW - 14, this.panelTop + 12, 0xFFFFFFFF);
 
         // Time section label & live readout
         int contentLeft = this.panelLeft + 14;
-        graphics.text(this.font, Component.translatable("hypertweaks.env.section.time"), contentLeft, this.panelTop + 44, 0xFF7CE8FF);
+        graphics.drawString(this.font, Component.translatable("hypertweaks.env.section.time"), contentLeft, this.panelTop + 44, 0xFF7CE8FF);
         long totalTicks = getOverworldTotalTicks();
         long day = Math.floorDiv(totalTicks, 24000L);
         long timeOfDay = Math.floorMod(totalTicks, 24000L);
@@ -187,20 +182,20 @@ public final class EnvironmentControlScreen extends Screen {
         String clockStr = String.format(Locale.ROOT, "Day %d - %02d:%02d (%d)", day, hours, minutes, timeOfDay);
         Component timeInfo = Component.translatable("hypertweaks.env.time.current", clockStr).withStyle(ChatFormatting.GRAY);
         int timeInfoW = this.font.width(timeInfo);
-        graphics.text(this.font, timeInfo, this.panelLeft + PANEL_WIDTH - timeInfoW - 14, this.panelTop + 44, 0xFFFFFFFF);
+        graphics.drawString(this.font, timeInfo, this.panelLeft + PANEL_WIDTH - timeInfoW - 14, this.panelTop + 44, 0xFFFFFFFF);
 
         // Divider
         graphics.fill(contentLeft, this.panelTop + 122, this.panelLeft + PANEL_WIDTH - 14, this.panelTop + 123, 0xFF2B3247);
 
         // Weather section label
-        graphics.text(this.font, Component.translatable("hypertweaks.env.section.weather"), contentLeft, this.panelTop + 132, 0xFF7CE8FF);
+        graphics.drawString(this.font, Component.translatable("hypertweaks.env.section.weather"), contentLeft, this.panelTop + 132, 0xFF7CE8FF);
 
         // Singleplayer note
         Component note = Component.translatable("hypertweaks.env.singleplayer_note").withStyle(ChatFormatting.DARK_GRAY);
         int noteW = this.font.width(note);
-        graphics.text(this.font, note, this.panelLeft + (PANEL_WIDTH - noteW) / 2, this.panelTop + PANEL_HEIGHT - 46, 0xFFFFFFFF);
+        graphics.drawString(this.font, note, this.panelLeft + (PANEL_WIDTH - noteW) / 2, this.panelTop + PANEL_HEIGHT - 46, 0xFFFFFFFF);
 
-        super.extractRenderState(graphics);
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -211,7 +206,7 @@ public final class EnvironmentControlScreen extends Screen {
     @Override
     public void onClose() {
         if (this.minecraft != null) {
-            this.minecraft.gui.setScreen(this.parent);
+            this.minecraft.setScreen(this.parent);
         }
     }
 

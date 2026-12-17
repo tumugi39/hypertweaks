@@ -1,7 +1,6 @@
 package com.tumugi.block;
 
 import com.tumugi.config.ServerConfig;
-import com.tumugi.registry.ModRegistries;
 import com.tumugi.server.ChunkBlockManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -13,7 +12,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -27,12 +26,11 @@ public class SpawnBlockerBlock extends Block {
 
     public SpawnBlockerBlock() {
         super(BlockBehaviour.Properties.of()
-                .setId(ModRegistries.SPAWN_BLOCKER_BLOCK_KEY)
                 .mapColor(MapColor.COLOR_BLUE)
-                .sound(BlockSoundSets.METAL)
+                .sound(SoundType.METAL)
                 .strength(3.0F, 6.0F)
                 .lightLevel(state -> 4)
-                .pushReaction(PushReaction.IMMOVEABLE));
+                .pushReaction(PushReaction.BLOCK));
     }
 
     @Override
@@ -44,16 +42,16 @@ public class SpawnBlockerBlock extends Block {
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        if (!level.getBlockState(pos).is(this)) {
-            ChunkBlockManager.unregisterSpawnBlocker(level, pos);
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
+            ChunkBlockManager.unregisterSpawnBlocker(serverLevel, pos);
         }
-        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level.isClientSide()) {
+        if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
         if (player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel) {

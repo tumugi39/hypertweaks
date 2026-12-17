@@ -28,7 +28,11 @@ public class MixinExperienceOrb {
 
     @Redirect(
             method = "playerTouch",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ExperienceOrb;getValue()I")
+            at = @At(
+                    value = "FIELD",
+                    target = "Lnet/minecraft/world/entity/ExperienceOrb;value:I",
+                    opcode = 180 // Opcodes.GETFIELD
+            )
     )
     private int hypertweaks$scaleOrbValue(ExperienceOrb orb) {
         int base = orb.getValue();

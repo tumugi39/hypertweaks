@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "hypertweaks:xp_storage"
+        "recipe": "hypertweaks:xp_storage"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -16,7 +16,6 @@ import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
 import com.tumugi.server.HyperTweaksCommands;
 import com.tumugi.server.ServerTweakManager;
-import java.util.Set;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.flag.FeatureFlags;
@@ -100,35 +99,35 @@ public class HyperTweaks {
         event.register(Registries.ITEM, helper -> {
             Item item = new BlockItem(
                     ModRegistries.itemDuplicatorBlock(),
-                    new Item.Properties().setId(ModRegistries.ITEM_DUPLICATOR_ITEM_KEY).useBlockDescriptionPrefix()
+                    new Item.Properties()
             );
             ModRegistries.setItemDuplicator(item);
             helper.register(ModRegistries.ITEM_DUPLICATOR_ID, item);
 
             Item trashCanItem = new BlockItem(
                     ModRegistries.trashCanBlock(),
-                    new Item.Properties().setId(ModRegistries.TRASH_CAN_ITEM_KEY).useBlockDescriptionPrefix()
+                    new Item.Properties()
             );
             ModRegistries.setTrashCan(trashCanItem);
             helper.register(ModRegistries.TRASH_CAN_ID, trashCanItem);
 
             Item disenchantItem = new BlockItem(
                     ModRegistries.disenchantingTableBlock(),
-                    new Item.Properties().setId(ModRegistries.DISENCHANTING_TABLE_ITEM_KEY).useBlockDescriptionPrefix()
+                    new Item.Properties()
             );
             ModRegistries.setDisenchantingTable(disenchantItem);
             helper.register(ModRegistries.DISENCHANTING_TABLE_ID, disenchantItem);
 
             Item xpStorageItem = new BlockItem(
                     ModRegistries.xpStorageBlock(),
-                    new Item.Properties().setId(ModRegistries.XP_STORAGE_ITEM_KEY).useBlockDescriptionPrefix()
+                    new Item.Properties()
             );
             ModRegistries.setXpStorage(xpStorageItem);
             helper.register(ModRegistries.XP_STORAGE_ID, xpStorageItem);
 
             Item spawnBlockerItem = new ChunkUtilityBlockItem(
                     ModRegistries.spawnBlockerBlock(),
-                    new Item.Properties().setId(ModRegistries.SPAWN_BLOCKER_ITEM_KEY).useBlockDescriptionPrefix(),
+                    new Item.Properties(),
                     ChunkUtilityBlockItem.Kind.SPAWN_BLOCKER
             );
             ModRegistries.setSpawnBlocker(spawnBlockerItem);
@@ -136,17 +135,17 @@ public class HyperTweaks {
 
             Item chunkLoaderItem = new ChunkUtilityBlockItem(
                     ModRegistries.chunkLoaderBlock(),
-                    new Item.Properties().setId(ModRegistries.CHUNK_LOADER_ITEM_KEY).useBlockDescriptionPrefix(),
+                    new Item.Properties(),
                     ChunkUtilityBlockItem.Kind.CHUNK_LOADER
             );
             ModRegistries.setChunkLoader(chunkLoaderItem);
             helper.register(ModRegistries.CHUNK_LOADER_ID, chunkLoaderItem);
         });
         event.register(Registries.BLOCK_ENTITY_TYPE, helper -> {
-            BlockEntityType<XpStorageBlockEntity> xpStorageBeType = new BlockEntityType<>(
+            BlockEntityType<XpStorageBlockEntity> xpStorageBeType = BlockEntityType.Builder.of(
                     XpStorageBlockEntity::new,
-                    Set.of(ModRegistries.xpStorageBlock())
-            );
+                    ModRegistries.xpStorageBlock()
+            ).build(null);
             ModRegistries.setXpStorageBlockEntityType(xpStorageBeType);
             helper.register(ModRegistries.XP_STORAGE_ID, xpStorageBeType);
         });
@@ -196,7 +195,8 @@ public class HyperTweaks {
         PayloadRegistrar registrar = event.registrar("6").optional();
         registrar.playToClient(
                 HyperTweaksPayloads.S2CPermissionSyncPayload.TYPE,
-                HyperTweaksPayloads.S2CPermissionSyncPayload.STREAM_CODEC
+                HyperTweaksPayloads.S2CPermissionSyncPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> CommonClass.handleClientPermissionSync(payload))
         );
         registrar.playToServer(
                 HyperTweaksPayloads.C2STweakUpdatePayload.TYPE,

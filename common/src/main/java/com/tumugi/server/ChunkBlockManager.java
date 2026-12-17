@@ -22,14 +22,14 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Tracks placed Spawn Blocker and Chunk Loader blocks per dimension and persists them with world data.
@@ -57,7 +57,7 @@ public final class ChunkBlockManager {
 
     public static synchronized void onServerStarting(MinecraftServer server) {
         clearState();
-        filePath = server.getWorldPath(LevelResource.DATA).resolve(FILE_NAME);
+        filePath = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(FILE_NAME);
         if (Files.exists(filePath)) {
             try {
                 String json = Files.readString(filePath, StandardCharsets.UTF_8);
@@ -125,7 +125,7 @@ public final class ChunkBlockManager {
         if (ServerConfig.isSpawnBlockerDisabled() || level == null || chunkPos == null) {
             return false;
         }
-        return isSpawnBlockedChunkCoord(level, chunkPos.x(), chunkPos.z());
+        return isSpawnBlockedChunkCoord(level, chunkPos.x, chunkPos.z);
     }
 
     private static boolean isSpawnBlockedChunkCoord(ServerLevel level, int chunkX, int chunkZ) {
@@ -386,7 +386,7 @@ public final class ChunkBlockManager {
     }
 
     private static @Nullable ServerLevel resolveLevel(MinecraftServer server, String dimId) {
-        Identifier id = Identifier.tryParse(dimId);
+        ResourceLocation id = ResourceLocation.tryParse(dimId);
         if (id == null) {
             return null;
         }
@@ -395,7 +395,7 @@ public final class ChunkBlockManager {
     }
 
     private static String dimensionId(ServerLevel level) {
-        return level.dimension().identifier().toString();
+        return level.dimension().location().toString();
     }
 
     private static long packChunk(BlockPos pos) {

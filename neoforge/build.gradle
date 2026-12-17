@@ -54,6 +54,10 @@ neoForge {
     if (at.exists()) {
         accessTransformers.from(at.absolutePath)
     }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
@@ -80,7 +84,7 @@ neoForge {
             loadedMods = [mods."${mod_id}"]
         }
         data {
-            clientData()
+            data()
             gameDirectory = this.mkdir(this.file('runs/data'))
             // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
             // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
@@ -90,42 +94,16 @@ neoForge {
         server {
             server()
             systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
-            this.file('runs/server').createParentDirectories()
             gameDirectory = this.mkdir(this.file('runs/server'))
             loadedMods = [mods."${mod_id}"]
         }
         gameTestServer {
             type = 'gameTestServer'
-            this.file('runs/gametest').createParentDirectories()
             gameDirectory = this.mkdir(this.file('runs/gametest'))
-            this.file('build/test-results/gametest').mkdirs()
             systemProperty('neoforge.enabledGameTestNamespaces', "${mod_id}_gametest")
-            programArguments.addAll(
-                    '--tests', "${mod_id}_gametest:*",
-                    '--report', file('build/test-results/gametest/TEST-neoforge-gametest.xml').absolutePath
-            )
             loadedMods = [mods."${mod_id}", mods."${mod_id}_gametest"]
         }
     }
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
-
-// Implement mcgradleconventions loader attribute
-def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
-['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
-    configurations.named(variant) {
-        attributes {
-            attribute(loaderAttribute, 'neoforge')
-        }
-    }
-}
-sourceSets.configureEach {
-    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName, it.getTaskName(null, 'jarJar')].each { variant ->
-        configurations.named(variant) {
-            attributes {
-                attribute(loaderAttribute, 'neoforge')
-            }
-        }
-    }
-}

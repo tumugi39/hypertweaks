@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": "minecraft:iron_ingot",
-    "G": "minecraft:glass",
-    "E": "minecraft:emerald"
+    "I": { "item": "minecraft:iron_ingot" },
+    "G": { "item": "minecraft:glass" },
+    "E": { "item": "minecraft:emerald" }
   },
   "pattern": [
     "IGI",

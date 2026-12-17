@@ -2,10 +2,10 @@ package com.tumugi.block.entity;
 
 import com.tumugi.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 
 public class XpStorageBlockEntity extends BlockEntity {
 
@@ -53,14 +53,14 @@ public class XpStorageBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        this.storedXp = Math.max(0, input.getIntOr(TAG_STORED_XP, 0));
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        this.storedXp = Math.max(0, tag.getInt(TAG_STORED_XP));
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        output.putInt(TAG_STORED_XP, this.storedXp);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putInt(TAG_STORED_XP, this.storedXp);
     }
 }

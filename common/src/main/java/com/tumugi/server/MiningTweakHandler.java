@@ -109,7 +109,15 @@ public final class MiningTweakHandler {
     }
 
     private static boolean isDefaultVeinTarget(BlockState state) {
-        return state.is(BlockTags.ORES)
+        return state.is(BlockTags.COAL_ORES)
+                || state.is(BlockTags.IRON_ORES)
+                || state.is(BlockTags.COPPER_ORES)
+                || state.is(BlockTags.GOLD_ORES)
+                || state.is(BlockTags.REDSTONE_ORES)
+                || state.is(BlockTags.LAPIS_ORES)
+                || state.is(BlockTags.DIAMOND_ORES)
+                || state.is(BlockTags.EMERALD_ORES)
+                || state.is(Blocks.NETHER_QUARTZ_ORE)
                 || state.is(BlockTags.LOGS)
                 || state.is(Blocks.ANCIENT_DEBRIS)
                 || state.is(Blocks.GLOWSTONE)

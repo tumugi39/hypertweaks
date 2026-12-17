@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "hypertweaks:disenchanting_table"
+        "recipe": "hypertweaks:disenchanting_table"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

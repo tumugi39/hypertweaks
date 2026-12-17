@@ -19,7 +19,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
@@ -40,7 +40,7 @@ public final class PlayerUnlockStore {
     public static synchronized void load(MinecraftServer server) {
         data = new StoreData();
         dirty = false;
-        filePath = server.getWorldPath(LevelResource.DATA).resolve(FILE_NAME);
+        filePath = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(FILE_NAME);
         if (Files.exists(filePath)) {
             try {
                 String json = Files.readString(filePath, StandardCharsets.UTF_8);
@@ -151,7 +151,7 @@ public final class PlayerUnlockStore {
         return true;
     }
 
-    public static synchronized boolean isAdvancementSuppressed(UUID uuid, Identifier advId) {
+    public static synchronized boolean isAdvancementSuppressed(UUID uuid, ResourceLocation advId) {
         List<String> suppressed = data.suppressedAdvancements.get(uuid.toString());
         return suppressed != null && suppressed.contains(advId.toString());
     }
@@ -224,7 +224,7 @@ public final class PlayerUnlockStore {
         }
     }
 
-    public static synchronized void pruneSuppressedAdvancements(UUID uuid, Predicate<Identifier> stillDonePredicate) {
+    public static synchronized void pruneSuppressedAdvancements(UUID uuid, Predicate<ResourceLocation> stillDonePredicate) {
         String key = uuid.toString();
         List<String> suppressed = data.suppressedAdvancements.get(key);
         if (suppressed == null || suppressed.isEmpty()) {
@@ -233,7 +233,7 @@ public final class PlayerUnlockStore {
         boolean changed = false;
         Iterator<String> it = suppressed.iterator();
         while (it.hasNext()) {
-            Identifier id = Identifier.tryParse(it.next());
+            ResourceLocation id = ResourceLocation.tryParse(it.next());
             if (id == null || !stillDonePredicate.test(id)) {
                 it.remove();
                 changed = true;
@@ -267,7 +267,7 @@ public final class PlayerUnlockStore {
         data.obtainedItems.remove(key);
 
         List<String> suppressedAdv = new ArrayList<>();
-        for (Identifier advId : ServerConfig.getAllConfiguredAdvancements()) {
+        for (ResourceLocation advId : ServerConfig.getAllConfiguredAdvancements()) {
             AdvancementHolder holder = server.getAdvancements().get(advId);
             if (holder != null && player.getAdvancements().getOrStartProgress(holder).isDone()) {
                 suppressedAdv.add(advId.toString());
@@ -285,7 +285,7 @@ public final class PlayerUnlockStore {
                 continue;
             }
             for (String itemIdStr : id.requiredItemIds()) {
-                Identifier itemId = Identifier.tryParse(itemIdStr);
+                ResourceLocation itemId = ResourceLocation.tryParse(itemIdStr);
                 if (itemId == null) {
                     continue;
                 }

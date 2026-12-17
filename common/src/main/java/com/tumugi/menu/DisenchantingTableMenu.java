@@ -96,19 +96,19 @@ public class DisenchantingTableMenu extends AbstractContainerMenu {
         this.access = access;
         this.owner = playerInventory.player;
 
-        this.addSlot(new Slot(this.inputContainer, 0, 34, 36, Slot.Section.INPUT) {
+        this.addSlot(new Slot(this.inputContainer, 0, 34, 36) {
             @Override
             public int getMaxStackSize() {
                 return 1;
             }
         });
-        this.addSlot(new Slot(this.inputContainer, 1, 68, 36, Slot.Section.INPUT) {
+        this.addSlot(new Slot(this.inputContainer, 1, 68, 36) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.BOOK);
             }
         });
-        this.addSlot(new Slot(this.resultContainer, 0, 128, 36, Slot.Section.RESULT) {
+        this.addSlot(new Slot(this.resultContainer, 0, 128, 36) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -126,7 +126,14 @@ public class DisenchantingTableMenu extends AbstractContainerMenu {
             }
         });
 
-        this.addStandardInventorySlots(playerInventory, 8, 110);
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 110 + row * 18));
+            }
+        }
+        for (int col = 0; col < 9; col++) {
+            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 168));
+        }
         this.addDataSlots(this.data);
     }
 
@@ -309,7 +316,7 @@ public class DisenchantingTableMenu extends AbstractContainerMenu {
 
         this.inputContainer.removeItem(1, 1);
 
-        if (!player.level().isClientSide()) {
+        if (!player.level().isClientSide) {
             if (totalMinCost > 0) {
                 int half = (int) Math.ceil(totalMinCost / 2.0);
                 int xp = half + player.level().getRandom().nextInt(half);

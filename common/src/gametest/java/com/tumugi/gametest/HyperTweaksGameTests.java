@@ -1,6 +1,7 @@
 package com.tumugi.gametest;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.ParseResults;
 import com.tumugi.Constants;
 import com.tumugi.block.entity.XpStorageBlockEntity;
 import com.tumugi.registry.ModRegistries;
@@ -13,20 +14,20 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import net.minecraft.commands.ParseBox;
-import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootTable;
 
@@ -65,7 +66,7 @@ public final class HyperTweaksGameTests {
 
     public static void blockRegistrationAndProperties(GameTestHelper helper) {
         for (String name : BLOCK_NAMES) {
-            Identifier id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, name);
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name);
             Block block = BuiltInRegistries.BLOCK.getOptional(id).orElse(null);
             helper.assertTrue(block != null, "Missing registered block: " + id);
             helper.assertTrue(BuiltInRegistries.ITEM.getOptional(id).isPresent(), "Missing registered item: " + id);
@@ -76,11 +77,11 @@ public final class HyperTweaksGameTests {
         }
 
         helper.assertTrue(
-                ModRegistries.spawnBlockerBlock().defaultBlockState().getPistonPushReaction() == PushReaction.IMMOVEABLE,
+                ModRegistries.spawnBlockerBlock().defaultBlockState().getPistonPushReaction() == PushReaction.BLOCK,
                 "Spawn Blocker must be piston-immoveable"
         );
         helper.assertTrue(
-                ModRegistries.chunkLoaderBlock().defaultBlockState().getPistonPushReaction() == PushReaction.IMMOVEABLE,
+                ModRegistries.chunkLoaderBlock().defaultBlockState().getPistonPushReaction() == PushReaction.BLOCK,
                 "Chunk Loader must be piston-immoveable"
         );
         helper.succeed();
@@ -89,10 +90,10 @@ public final class HyperTweaksGameTests {
     public static void recipesLootTablesAndAdvancements(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         for (String name : BLOCK_NAMES) {
-            Identifier id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, name);
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name);
 
             boolean hasRecipe = server.getRecipeManager()
-                    .byKey(ResourceKey.create(Registries.RECIPE, id))
+                    .byKey(id)
                     .isPresent();
             helper.assertTrue(hasRecipe, "Missing recipe: " + id);
 
@@ -100,7 +101,7 @@ public final class HyperTweaksGameTests {
                     .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id.withPrefix("blocks/")));
             helper.assertTrue(lootTable != LootTable.EMPTY, "Missing or empty block loot table for: " + id);
 
-            Identifier advId = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "recipe/" + name);
+            ResourceLocation advId = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "recipe/" + name);
             helper.assertTrue(server.getAdvancements().get(advId) != null, "Missing recipe advancement: " + advId);
         }
         helper.succeed();
@@ -117,7 +118,7 @@ public final class HyperTweaksGameTests {
                     "Spawn Blocker should mark block pos chunk as blocked"
             );
             helper.assertTrue(
-                    ChunkBlockManager.isSpawnBlockedChunk(level, ChunkPos.containing(abs)),
+                    ChunkBlockManager.isSpawnBlockedChunk(level, new ChunkPos(abs)),
                     "Spawn Blocker should mark ChunkPos as blocked"
             );
 
@@ -127,7 +128,7 @@ public final class HyperTweaksGameTests {
                     "Spawn Blocker removal should immediately clear spawn block"
             );
             helper.assertFalse(
-                    ChunkBlockManager.isSpawnBlockedChunk(level, ChunkPos.containing(abs)),
+                    ChunkBlockManager.isSpawnBlockedChunk(level, new ChunkPos(abs)),
                     "Spawn Blocker removal should immediately clear ChunkPos spawn block"
             );
         } finally {
@@ -141,11 +142,11 @@ public final class HyperTweaksGameTests {
         // Use a chunk well outside the GameTest structure's own force-loaded area
         BlockPos abs1 = helper.absolutePos(new BlockPos(256, 64, 256));
         BlockPos abs2 = abs1.above();
-        long chunkKey = ChunkPos.pack(abs1);
+        long chunkKey = ChunkPos.asLong(abs1);
 
         try {
             helper.assertFalse(
-                    level.getForceLoadedChunks().contains(chunkKey),
+                    level.getForcedChunks().contains(chunkKey),
                     "Target chunk must not be force-loaded before placing Chunk Loader"
             );
 
@@ -155,7 +156,7 @@ public final class HyperTweaksGameTests {
                     "Chunk Loader should be registered in ChunkBlockManager"
             );
             helper.assertTrue(
-                    level.getForceLoadedChunks().contains(chunkKey),
+                    level.getForcedChunks().contains(chunkKey),
                     "Placing Chunk Loader should force-load its chunk"
             );
 
@@ -163,13 +164,13 @@ public final class HyperTweaksGameTests {
             level.setBlockAndUpdate(abs2, ModRegistries.chunkLoaderBlock().defaultBlockState());
             level.setBlockAndUpdate(abs1, Blocks.AIR.defaultBlockState());
             helper.assertTrue(
-                    level.getForceLoadedChunks().contains(chunkKey),
+                    level.getForcedChunks().contains(chunkKey),
                     "Removing one of two Chunk Loaders should keep chunk force-loaded"
             );
 
             level.setBlockAndUpdate(abs2, Blocks.AIR.defaultBlockState());
             helper.assertFalse(
-                    level.getForceLoadedChunks().contains(chunkKey),
+                    level.getForcedChunks().contains(chunkKey),
                     "Removing final Chunk Loader should immediately unforce chunk"
             );
         } finally {
@@ -183,7 +184,9 @@ public final class HyperTweaksGameTests {
         BlockPos rel = new BlockPos(0, 0, 0);
         try {
             helper.setBlock(rel, ModRegistries.xpStorageBlock());
-            XpStorageBlockEntity be = helper.getBlockEntity(rel, XpStorageBlockEntity.class);
+            BlockEntity rawBe = helper.getBlockEntity(rel);
+            helper.assertTrue(rawBe instanceof XpStorageBlockEntity, "Expected XpStorageBlockEntity");
+            XpStorageBlockEntity be = (XpStorageBlockEntity) rawBe;
             helper.assertValueEqual(be.getStoredXp(), 0, "initial storedXp");
 
             int added = be.addXp(1500);
@@ -230,27 +233,30 @@ public final class HyperTweaksGameTests {
 
     public static void commandsRegisteredAndPhaseRange(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
-        ParseBox parseBox = server.getCommands().parseBox();
-        ParseContext parseContext = ParseContext.of(server.createCommandSourceStack());
+        CommandDispatcher<CommandSourceStack> dispatcher = server.getCommands().getDispatcher();
+        CommandSourceStack source = server.createCommandSourceStack();
 
-        try {
-            ParseBox.Result phase4 = parseBox.parse("hypertweaks unlock @a phase 4", parseContext);
-            helper.assertFalse(phase4.isEmpty(), "Command '/hypertweaks unlock @a phase 4' must be registered");
-            phase4.unpack();
-            parseBox.parse("hypertweaks reload", parseContext).unpack();
-            parseBox.parse("hypertweaks status", parseContext).unpack();
-        } catch (CommandSyntaxException e) {
-            helper.fail("Valid /hypertweaks command failed to parse: " + e.getMessage());
-            return;
-        }
+        ParseResults<CommandSourceStack> phase4 = dispatcher.parse("hypertweaks unlock @a phase 4", source);
+        helper.assertTrue(
+                !phase4.getReader().canRead() && phase4.getExceptions().isEmpty(),
+                "Command '/hypertweaks unlock @a phase 4' must be registered and valid"
+        );
+        ParseResults<CommandSourceStack> reload = dispatcher.parse("hypertweaks reload", source);
+        helper.assertTrue(
+                !reload.getReader().canRead() && reload.getExceptions().isEmpty(),
+                "Command '/hypertweaks reload' must be registered and valid"
+        );
+        ParseResults<CommandSourceStack> status = dispatcher.parse("hypertweaks status", source);
+        helper.assertTrue(
+                !status.getReader().canRead() && status.getExceptions().isEmpty(),
+                "Command '/hypertweaks status' must be registered and valid"
+        );
 
-        boolean phase5Rejected = false;
-        try {
-            parseBox.parse("hypertweaks unlock @a phase 5", parseContext).unpack();
-        } catch (CommandSyntaxException expected) {
-            phase5Rejected = true;
-        }
-        helper.assertTrue(phase5Rejected, "Command '/hypertweaks unlock @a phase 5' must fail range validation");
+        ParseResults<CommandSourceStack> phase5 = dispatcher.parse("hypertweaks unlock @a phase 5", source);
+        helper.assertTrue(
+                phase5.getReader().canRead() || !phase5.getExceptions().isEmpty(),
+                "Command '/hypertweaks unlock @a phase 5' must fail range validation"
+        );
 
         helper.succeed();
     }

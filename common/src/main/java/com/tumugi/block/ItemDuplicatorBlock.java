@@ -2,7 +2,6 @@ package com.tumugi.block;
 
 import com.tumugi.config.ServerConfig;
 import com.tumugi.menu.ItemDuplicatorMenu;
-import com.tumugi.registry.ModRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -14,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -26,22 +25,21 @@ public class ItemDuplicatorBlock extends Block {
 
     public ItemDuplicatorBlock() {
         super(BlockBehaviour.Properties.of()
-                .setId(ModRegistries.ITEM_DUPLICATOR_BLOCK_KEY)
                 .mapColor(MapColor.DIAMOND)
-                .sound(BlockSoundSets.METAL)
+                .sound(SoundType.METAL)
                 .strength(3.0F, 6.0F)
                 .lightLevel(state -> 7));
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer && serverPlayer.level().getServer() != null) {
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer && serverPlayer.level().getServer() != null) {
             if (!ServerConfig.canUseTweaks(serverPlayer.level().getServer(), serverPlayer)) {
-                serverPlayer.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_no_permission").withStyle(ChatFormatting.RED));
+                serverPlayer.displayClientMessage(Component.translatable("hypertweaks.message.locked_no_permission").withStyle(ChatFormatting.RED), true);
                 return InteractionResult.FAIL;
             }
             if (ServerConfig.isItemDuplicatorDisabled()) {
-                serverPlayer.sendOverlayMessage(Component.translatable("hypertweaks.message.duplicator_disabled").withStyle(ChatFormatting.RED));
+                serverPlayer.displayClientMessage(Component.translatable("hypertweaks.message.duplicator_disabled").withStyle(ChatFormatting.RED), true);
                 return InteractionResult.FAIL;
             }
             serverPlayer.openMenu(state.getMenuProvider(level, pos));

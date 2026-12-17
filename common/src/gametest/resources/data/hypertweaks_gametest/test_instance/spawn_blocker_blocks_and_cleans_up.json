@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:function",
-  "environment": "minecraft:default",
-  "function": "hypertweaks_gametest:spawn_blocker_blocks_and_cleans_up",
-  "max_ticks": 100,
-  "required": true,
-  "setup_ticks": 1,
-  "structure": "minecraft:empty"
-}

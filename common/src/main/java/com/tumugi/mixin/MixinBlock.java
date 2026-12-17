@@ -3,7 +3,9 @@ package com.tumugi.mixin;
 import com.tumugi.client.ClientTweakState;
 import com.tumugi.client.XRayBlocks;
 import com.tumugi.tweak.TweakId;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,14 +17,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class MixinBlock {
 
     @Inject(
-            method = "shouldRenderFace(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;)Z",
+            method = "shouldRenderFace(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Lnet/minecraft/core/BlockPos;)Z",
             at = @At("HEAD"),
             cancellable = true
     )
     private static void hypertweaks$onShouldRenderFace(
             BlockState state,
-            BlockState neighborState,
-            Direction direction,
+            BlockGetter level,
+            BlockPos offsetPos,
+            Direction face,
+            BlockPos pos,
             CallbackInfoReturnable<Boolean> cir
     ) {
         if (ClientTweakState.isEffectivelyEnabled(TweakId.XRAY)) {

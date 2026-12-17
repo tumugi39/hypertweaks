@@ -33,11 +33,18 @@ public class TrashCanMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 int index = row * 9 + col;
-                this.addSlot(new Slot(this.trashContainer, index, 8 + col * 18, 28 + row * 18, Slot.Section.INPUT));
+                this.addSlot(new Slot(this.trashContainer, index, 8 + col * 18, 28 + row * 18));
             }
         }
 
-        this.addStandardInventorySlots(playerInventory, 8, 116);
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 116 + row * 18));
+            }
+        }
+        for (int col = 0; col < 9; col++) {
+            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 174));
+        }
     }
 
     private boolean canUseTrashCan(Player player) {

@@ -2,10 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": "minecraft:grindstone",
-    "B": "minecraft:book",
-    "E": "minecraft:enchanting_table",
-    "O": "minecraft:obsidian"
+    "G": { "item": "minecraft:grindstone" },
+    "B": { "item": "minecraft:book" },
+    "E": { "item": "minecraft:enchanting_table" },
+    "O": { "item": "minecraft:obsidian" }
   },
   "pattern": [
     " G ",

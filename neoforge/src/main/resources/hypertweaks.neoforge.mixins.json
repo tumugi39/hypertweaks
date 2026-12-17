@@ -2,10 +2,10 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.tumugi.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [],
   "client": [
-    "MixinNeoForgeBlock"
+    "MixinNeoForgeModelBlockRenderer"
   ],
   "server": [],
   "injectors": {

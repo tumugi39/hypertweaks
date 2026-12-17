@@ -7,21 +7,15 @@ import com.tumugi.client.gui.ItemDuplicatorScreen;
 import com.tumugi.client.gui.TrashCanScreen;
 import com.tumugi.client.gui.XpStorageScreen;
 import com.tumugi.config.ClientConfig;
-import com.tumugi.menu.DisenchantingTableMenu;
-import com.tumugi.menu.ItemDuplicatorMenu;
-import com.tumugi.menu.TrashCanMenu;
-import com.tumugi.menu.XpStorageMenu;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.core.Registry;
 
 public class HyperTweaksClient implements ClientModInitializer {
 
@@ -29,26 +23,10 @@ public class HyperTweaksClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientConfig.load();
 
-        Registry.register(
-                BuiltInClientRegistries.MENU_SCREEN,
-                ModRegistries.ITEM_DUPLICATOR_ID,
-                (MenuScreens.ScreenConstructor<ItemDuplicatorMenu, ItemDuplicatorScreen>) ItemDuplicatorScreen::new
-        );
-        Registry.register(
-                BuiltInClientRegistries.MENU_SCREEN,
-                ModRegistries.TRASH_CAN_ID,
-                (MenuScreens.ScreenConstructor<TrashCanMenu, TrashCanScreen>) TrashCanScreen::new
-        );
-        Registry.register(
-                BuiltInClientRegistries.MENU_SCREEN,
-                ModRegistries.DISENCHANTING_TABLE_ID,
-                (MenuScreens.ScreenConstructor<DisenchantingTableMenu, DisenchantingTableScreen>) DisenchantingTableScreen::new
-        );
-        Registry.register(
-                BuiltInClientRegistries.MENU_SCREEN,
-                ModRegistries.XP_STORAGE_ID,
-                (MenuScreens.ScreenConstructor<XpStorageMenu, XpStorageScreen>) XpStorageScreen::new
-        );
+        MenuScreens.register(ModRegistries.itemDuplicatorMenuType(), ItemDuplicatorScreen::new);
+        MenuScreens.register(ModRegistries.trashCanMenuType(), TrashCanScreen::new);
+        MenuScreens.register(ModRegistries.disenchantingTableMenuType(), DisenchantingTableScreen::new);
+        MenuScreens.register(ModRegistries.xpStorageMenuType(), XpStorageScreen::new);
 
         CommonClass.setClientPacketSender(payload -> {
             if (ClientPlayNetworking.canSend(payload.type())) {
@@ -56,9 +34,8 @@ public class HyperTweaksClient implements ClientModInitializer {
             }
         });
 
-        KeyMapping.Category category = KeyMapping.Category.register(HyperTweaksKeyMappings.CATEGORY_ID);
-        for (KeyMapping mapping : HyperTweaksKeyMappings.init(category)) {
-            KeyMappingHelper.registerKeyMapping(mapping);
+        for (KeyMapping mapping : HyperTweaksKeyMappings.init()) {
+            KeyBindingHelper.registerKeyBinding(mapping);
         }
 
         ClientPlayNetworking.registerGlobalReceiver(

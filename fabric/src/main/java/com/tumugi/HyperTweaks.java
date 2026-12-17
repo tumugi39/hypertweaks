@@ -16,13 +16,13 @@ import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
 import com.tumugi.server.HyperTweaksCommands;
 import com.tumugi.server.ServerTweakManager;
-import java.util.Set;
+import java.util.Objects;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -53,7 +53,7 @@ public class HyperTweaks implements ModInitializer {
                 ModRegistries.ITEM_DUPLICATOR_ID,
                 new BlockItem(
                         duplicatorBlock,
-                        new Item.Properties().setId(ModRegistries.ITEM_DUPLICATOR_ITEM_KEY).useBlockDescriptionPrefix()
+                        new Item.Properties()
                 )
         );
         ModRegistries.setItemDuplicator(duplicatorItem);
@@ -77,7 +77,7 @@ public class HyperTweaks implements ModInitializer {
                 ModRegistries.TRASH_CAN_ID,
                 new BlockItem(
                         trashCanBlock,
-                        new Item.Properties().setId(ModRegistries.TRASH_CAN_ITEM_KEY).useBlockDescriptionPrefix()
+                        new Item.Properties()
                 )
         );
         ModRegistries.setTrashCan(trashCanItem);
@@ -101,7 +101,7 @@ public class HyperTweaks implements ModInitializer {
                 ModRegistries.DISENCHANTING_TABLE_ID,
                 new BlockItem(
                         disenchantBlock,
-                        new Item.Properties().setId(ModRegistries.DISENCHANTING_TABLE_ITEM_KEY).useBlockDescriptionPrefix()
+                        new Item.Properties()
                 )
         );
         ModRegistries.setDisenchantingTable(disenchantItem);
@@ -125,7 +125,7 @@ public class HyperTweaks implements ModInitializer {
                 ModRegistries.XP_STORAGE_ID,
                 new BlockItem(
                         xpStorageBlock,
-                        new Item.Properties().setId(ModRegistries.XP_STORAGE_ITEM_KEY).useBlockDescriptionPrefix()
+                        new Item.Properties()
                 )
         );
         ModRegistries.setXpStorage(xpStorageItem);
@@ -133,7 +133,7 @@ public class HyperTweaks implements ModInitializer {
         BlockEntityType<XpStorageBlockEntity> xpStorageBeType = Registry.register(
                 BuiltInRegistries.BLOCK_ENTITY_TYPE,
                 ModRegistries.XP_STORAGE_ID,
-                new BlockEntityType<>(XpStorageBlockEntity::new, Set.of(xpStorageBlock))
+                BlockEntityType.Builder.of(XpStorageBlockEntity::new, xpStorageBlock).build(null)
         );
         ModRegistries.setXpStorageBlockEntityType(xpStorageBeType);
 
@@ -156,7 +156,7 @@ public class HyperTweaks implements ModInitializer {
                 ModRegistries.SPAWN_BLOCKER_ID,
                 new ChunkUtilityBlockItem(
                         spawnBlockerBlock,
-                        new Item.Properties().setId(ModRegistries.SPAWN_BLOCKER_ITEM_KEY).useBlockDescriptionPrefix(),
+                        new Item.Properties(),
                         ChunkUtilityBlockItem.Kind.SPAWN_BLOCKER
                 )
         );
@@ -174,39 +174,39 @@ public class HyperTweaks implements ModInitializer {
                 ModRegistries.CHUNK_LOADER_ID,
                 new ChunkUtilityBlockItem(
                         chunkLoaderBlock,
-                        new Item.Properties().setId(ModRegistries.CHUNK_LOADER_ITEM_KEY).useBlockDescriptionPrefix(),
+                        new Item.Properties(),
                         ChunkUtilityBlockItem.Kind.CHUNK_LOADER
                 )
         );
         ModRegistries.setChunkLoader(chunkLoaderItem);
 
-        CreativeModeTabEvents.modifyOutputEvent(ModRegistries.FUNCTIONAL_BLOCKS_TAB)
-                .register(output -> {
-                    output.accept(duplicatorItem);
-                    output.accept(trashCanItem);
-                    output.accept(disenchantItem);
-                    output.accept(xpStorageItem);
-                    output.accept(spawnBlockerItem);
-                    output.accept(chunkLoaderItem);
+        ItemGroupEvents.modifyEntriesEvent(ModRegistries.FUNCTIONAL_BLOCKS_TAB)
+                .register(entries -> {
+                    entries.accept(duplicatorItem);
+                    entries.accept(trashCanItem);
+                    entries.accept(disenchantItem);
+                    entries.accept(xpStorageItem);
+                    entries.accept(spawnBlockerItem);
+                    entries.accept(chunkLoaderItem);
                 });
 
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
                 HyperTweaksPayloads.S2CPermissionSyncPayload.TYPE,
                 HyperTweaksPayloads.S2CPermissionSyncPayload.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
                 HyperTweaksPayloads.C2STweakUpdatePayload.TYPE,
                 HyperTweaksPayloads.C2STweakUpdatePayload.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
                 HyperTweaksPayloads.C2SBatchSyncPayload.TYPE,
                 HyperTweaksPayloads.C2SBatchSyncPayload.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
                 HyperTweaksPayloads.C2SOpenDirectMenuPayload.TYPE,
                 HyperTweaksPayloads.C2SOpenDirectMenuPayload.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
                 HyperTweaksPayloads.C2SEnvironmentControlPayload.TYPE,
                 HyperTweaksPayloads.C2SEnvironmentControlPayload.STREAM_CODEC
         );

@@ -8,14 +8,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public final class HyperTweaksScreen extends Screen {
 
@@ -209,7 +209,7 @@ public final class HyperTweaksScreen extends Screen {
                         Component.translatable("hypertweaks.gui.xray_targets"),
                         btn -> {
                             if (ClientTweakState.isUsable(TweakId.XRAY)) {
-                                this.minecraft.gui.setScreen(new XRayConfigScreen(this));
+                                this.minecraft.setScreen(new XRayConfigScreen(this));
                             }
                         }
                 ).bounds(extraX, 0, extraButtonWidth, 20).build();
@@ -287,18 +287,18 @@ public final class HyperTweaksScreen extends Screen {
             boolean usable = ClientTweakState.isUsable(card.id());
 
             card.toggleButton().setY(widgetY);
-            card.toggleButton().setVisible(widgetVisible);
+            card.toggleButton().visible = widgetVisible;
             card.toggleButton().active = widgetVisible && usable;
 
             if (card.slider() != null) {
                 card.slider().setY(widgetY);
-                card.slider().setVisible(widgetVisible);
+                card.slider().visible = widgetVisible;
                 card.slider().active = widgetVisible && usable;
             }
 
             if (card.extraButton() != null) {
                 card.extraButton().setY(widgetY);
-                card.extraButton().setVisible(widgetVisible);
+                card.extraButton().visible = widgetVisible;
                 boolean extraActive = card.id().hasOpenAction()
                         ? (usable && ClientTweakState.isEffectivelyEnabled(card.id()))
                         : usable;
@@ -345,19 +345,20 @@ public final class HyperTweaksScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics) {
-        graphics.fill(0, 0, this.width, this.height, 0x88080A10);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics) {
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.fill(0, 0, this.width, this.height, 0x88080A10);
+
         // Main panel
         graphics.fill(this.panelLeft, this.panelTop, this.panelLeft + this.panelWidth, this.panelTop + this.panelHeight, 0xE0121520);
-        graphics.outline(this.panelLeft, this.panelTop, this.panelWidth, this.panelHeight, 0xFF2D354C);
+        graphics.renderOutline(this.panelLeft, this.panelTop, this.panelWidth, this.panelHeight, 0xFF2D354C);
 
         // Header
         graphics.fill(this.panelLeft + 1, this.panelTop + 1, this.panelLeft + this.panelWidth - 1, this.panelTop + HEADER_HEIGHT, 0xFF191D2C);
-        graphics.text(this.font, this.title, this.panelLeft + 12, this.panelTop + 13, 0xFFF2F5FF);
+        graphics.drawString(this.font, this.title, this.panelLeft + 12, this.panelTop + 13, 0xFFF2F5FF);
 
         // Connection / permission status badge
         boolean inWorld = this.minecraft != null && this.minecraft.level != null;
@@ -367,8 +368,8 @@ public final class HyperTweaksScreen extends Screen {
         int badgeColor = !inWorld ? 0xFF232838 : (ClientTweakState.isServerAllowed() ? 0xFF173A2B : 0xFF3E1C22);
         int badgeOutline = !inWorld ? 0xFF6B7894 : (ClientTweakState.isServerAllowed() ? 0xFF2ECC71 : 0xFFE74C3C);
         graphics.fill(badgeX - 6, this.panelTop + 9, this.panelLeft + this.panelWidth - 10, this.panelTop + 26, badgeColor);
-        graphics.outline(badgeX - 6, this.panelTop + 9, statusWidth + 14, 17, badgeOutline);
-        graphics.text(this.font, statusText, badgeX, this.panelTop + 13, 0xFFFFFFFF);
+        graphics.renderOutline(badgeX - 6, this.panelTop + 9, statusWidth + 14, 17, badgeOutline);
+        graphics.drawString(this.font, statusText, badgeX, this.panelTop + 13, 0xFFFFFFFF);
 
         // Separator lines
         graphics.fill(this.panelLeft + 1, this.listTop - 3, this.panelLeft + this.panelWidth - 1, this.listTop - 2, 0xFF2B3247);
@@ -383,7 +384,7 @@ public final class HyperTweaksScreen extends Screen {
             int msgWidth = this.font.width(emptyMessage);
             int msgX = this.listLeft + (this.listRight - this.listLeft - msgWidth) / 2;
             int msgY = (this.listTop + this.listBottom) / 2 - 4;
-            graphics.text(this.font, emptyMessage, msgX, msgY, 0xFF8E97AE);
+            graphics.drawString(this.font, emptyMessage, msgX, msgY, 0xFF8E97AE);
         }
         int y = this.listTop - (int) Math.round(this.scrollOffset);
         int cardWidth = this.listRight - this.listLeft;
@@ -399,7 +400,7 @@ public final class HyperTweaksScreen extends Screen {
                 int borderColor = enabled ? 0xFF34A8C7 : (lockedByProgression ? 0xFF5A4626 : (allowed ? 0xFF2A3145 : 0xFF232633));
 
                 graphics.fill(this.listLeft, y, this.listRight, y + cardHeight, bgColor);
-                graphics.outline(this.listLeft, y, cardWidth, cardHeight, borderColor);
+                graphics.renderOutline(this.listLeft, y, cardWidth, cardHeight, borderColor);
 
                 // Left accent stripe
                 int stripeColor = enabled ? 0xFF38D39F : (lockedByProgression ? 0xFFD49B35 : (lockedMuted ? 0xFF49526B : (allowed ? 0xFF3B445E : 0xFF55333A)));
@@ -408,11 +409,11 @@ public final class HyperTweaksScreen extends Screen {
                 int titleColor = !allowed ? 0xFF7B8194 : (lockedByProgression ? 0xFFB8A98C : (enabled ? 0xFF7CE8FF : 0xFFE8ECF7));
                 int totalLines = card.descLines().size() + card.unlockLines().size();
                 int titleY = y + (totalLines <= 1 ? 8 : 7);
-                graphics.text(this.font, card.id().displayName(), this.listLeft + 11, titleY, titleColor);
+                graphics.drawString(this.font, card.id().displayName(), this.listLeft + 11, titleY, titleColor);
 
                 int descY = y + (totalLines <= 1 ? 23 : 20);
                 for (FormattedCharSequence line : card.descLines()) {
-                    graphics.text(this.font, line, this.listLeft + 11, descY, 0xFF9AA3B8);
+                    graphics.drawString(this.font, line, this.listLeft + 11, descY, 0xFF9AA3B8);
                     descY += DESC_LINE_HEIGHT;
                 }
                 if (!card.unlockLines().isEmpty()) {
@@ -423,17 +424,17 @@ public final class HyperTweaksScreen extends Screen {
                         default -> 0xFFE57373;
                     };
                     for (FormattedCharSequence line : card.unlockLines()) {
-                        graphics.text(this.font, line, this.listLeft + 11, descY, lockColor);
+                        graphics.drawString(this.font, line, this.listLeft + 11, descY, lockColor);
                         descY += DESC_LINE_HEIGHT;
                     }
                 }
 
-                card.toggleButton().extractRenderState(graphics);
+                card.toggleButton().render(graphics, mouseX, mouseY, partialTick);
                 if (card.slider() != null) {
-                    card.slider().extractRenderState(graphics);
+                    card.slider().render(graphics, mouseX, mouseY, partialTick);
                 }
                 if (card.extraButton() != null) {
-                    card.extraButton().extractRenderState(graphics);
+                    card.extraButton().render(graphics, mouseX, mouseY, partialTick);
                 }
             }
             y += cardHeight + CARD_GAP;
@@ -451,7 +452,7 @@ public final class HyperTweaksScreen extends Screen {
             graphics.fill(trackX, thumbY, trackX + 4, thumbY + thumbHeight, 0xFF5C6A8A);
         }
 
-        super.extractRenderState(graphics);
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private LockReason resolveLockReason(TweakId id) {
@@ -524,7 +525,7 @@ public final class HyperTweaksScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.gui.setScreen(this.parent);
+        this.minecraft.setScreen(this.parent);
     }
 
     private record TweakCard(

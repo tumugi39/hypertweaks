@@ -21,15 +21,15 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public class XpStorageBlock extends Block implements EntityBlock {
 
@@ -38,9 +38,8 @@ public class XpStorageBlock extends Block implements EntityBlock {
 
     public XpStorageBlock() {
         super(BlockBehaviour.Properties.of()
-                .setId(ModRegistries.XP_STORAGE_BLOCK_KEY)
                 .mapColor(MapColor.EMERALD)
-                .sound(BlockSoundSets.METAL)
+                .sound(SoundType.METAL)
                 .strength(3.0F, 6.0F)
                 .lightLevel(state -> 6));
     }
@@ -52,13 +51,13 @@ public class XpStorageBlock extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer && serverPlayer.level().getServer() != null) {
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer && serverPlayer.level().getServer() != null) {
             if (!ServerConfig.canUseTweaks(serverPlayer.level().getServer(), serverPlayer)) {
-                serverPlayer.sendOverlayMessage(Component.translatable("hypertweaks.message.locked_no_permission").withStyle(ChatFormatting.RED));
+                serverPlayer.displayClientMessage(Component.translatable("hypertweaks.message.locked_no_permission").withStyle(ChatFormatting.RED), true);
                 return InteractionResult.FAIL;
             }
             if (ServerConfig.isXpStorageDisabled()) {
-                serverPlayer.sendOverlayMessage(Component.translatable("hypertweaks.message.xp_storage_disabled").withStyle(ChatFormatting.RED));
+                serverPlayer.displayClientMessage(Component.translatable("hypertweaks.message.xp_storage_disabled").withStyle(ChatFormatting.RED), true);
                 return InteractionResult.FAIL;
             }
             serverPlayer.openMenu(state.getMenuProvider(level, pos));
@@ -79,10 +78,10 @@ public class XpStorageBlock extends Block implements EntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (!level.isClientSide()) {
+        if (!level.isClientSide) {
             CustomData custom = stack.get(DataComponents.CUSTOM_DATA);
             if (custom != null && level.getBlockEntity(pos) instanceof XpStorageBlockEntity xpBe) {
-                int stored = custom.copyTag().getIntOr(TAG_STORED_XP, 0);
+                int stored = custom.copyTag().getInt(TAG_STORED_XP);
                 if (stored > 0) {
                     xpBe.setStoredXp(stored);
                 }

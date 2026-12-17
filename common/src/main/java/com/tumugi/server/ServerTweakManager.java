@@ -20,15 +20,13 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
-import net.minecraft.world.clock.WorldClock;
-import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -37,25 +35,24 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.food.FoodData;
-import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.saveddata.WeatherData;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public final class ServerTweakManager {
 
     private static final float DEFAULT_FLYING_SPEED = 0.05F;
     private static final double DEFAULT_STEP_HEIGHT = 0.6;
 
-    private static final Identifier MOD_SPEED = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "speed_boost");
-    private static final Identifier MOD_NO_FALL = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "no_fall");
-    private static final Identifier MOD_STEP_ASSIST = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "step_assist");
-    private static final Identifier MOD_ATTACK_DAMAGE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "attack_damage");
-    private static final Identifier MOD_ATTACK_SPEED = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "attack_speed");
-    private static final Identifier MOD_REACH_BLOCK = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "reach_block");
-    private static final Identifier MOD_REACH_ENTITY = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "reach_entity");
-    private static final Identifier MOD_FAST_BREAK = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "fast_break");
+    private static final ResourceLocation MOD_SPEED = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "speed_boost");
+    private static final ResourceLocation MOD_NO_FALL = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "no_fall");
+    private static final ResourceLocation MOD_STEP_ASSIST = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "step_assist");
+    private static final ResourceLocation MOD_ATTACK_DAMAGE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "attack_damage");
+    private static final ResourceLocation MOD_ATTACK_SPEED = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "attack_speed");
+    private static final ResourceLocation MOD_REACH_BLOCK = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "reach_block");
+    private static final ResourceLocation MOD_REACH_ENTITY = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "reach_entity");
+    private static final ResourceLocation MOD_FAST_BREAK = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "fast_break");
 
     private static final Map<UUID, PlayerTweakData> PLAYER_DATA = new ConcurrentHashMap<>();
     private static final Set<UUID> GRANTED_FLIGHT = ConcurrentHashMap.newKeySet();
@@ -210,15 +207,20 @@ public final class ServerTweakManager {
         }
         switch (payload.action()) {
             case HyperTweaksPayloads.C2SEnvironmentControlPayload.ACTION_SET_TIME -> {
-                Holder<WorldClock> overworldClock = server.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
-                long currentTotal = server.clockManager().getInstance(overworldClock).totalTicks();
-                long dayBase = Math.floorDiv(currentTotal, 24000L) * 24000L;
-                long timeOfDay = Math.floorMod(payload.value(), 24000L);
-                server.clockManager().setTotalTicks(overworldClock, dayBase + timeOfDay);
+                ServerLevel overworld = server.overworld();
+                if (overworld != null) {
+                    long currentTotal = overworld.getDayTime();
+                    long dayBase = Math.floorDiv(currentTotal, 24000L) * 24000L;
+                    long timeOfDay = Math.floorMod(payload.value(), 24000L);
+                    long targetTime = dayBase + timeOfDay;
+                    for (ServerLevel lvl : server.getAllLevels()) {
+                        lvl.setDayTime(targetTime);
+                    }
+                }
             }
             case HyperTweaksPayloads.C2SEnvironmentControlPayload.ACTION_TOGGLE_TIME_LOCK -> {
                 boolean lock = payload.value() != 0L;
-                server.getGameRules().set(GameRules.ADVANCE_TIME, !lock, server);
+                server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(!lock, server);
                 PlayerUnlockStore.setEnvTimeLocked(lock);
             }
             case HyperTweaksPayloads.C2SEnvironmentControlPayload.ACTION_SET_WEATHER -> {
@@ -226,9 +228,9 @@ public final class ServerTweakManager {
                 if (overworld != null) {
                     int mode = (int) payload.value();
                     switch (mode) {
-                        case 0 -> server.setWeatherParameters(ServerLevel.RAIN_DELAY.sample(overworld.getRandom()), 0, false, false);
-                        case 1 -> server.setWeatherParameters(0, ServerLevel.RAIN_DURATION.sample(overworld.getRandom()), true, false);
-                        case 2 -> server.setWeatherParameters(0, ServerLevel.THUNDER_DURATION.sample(overworld.getRandom()), true, true);
+                        case 0 -> overworld.setWeatherParameters(ServerLevel.RAIN_DELAY.sample(overworld.getRandom()), 0, false, false);
+                        case 1 -> overworld.setWeatherParameters(0, ServerLevel.RAIN_DURATION.sample(overworld.getRandom()), true, false);
+                        case 2 -> overworld.setWeatherParameters(0, ServerLevel.THUNDER_DURATION.sample(overworld.getRandom()), true, true);
                         default -> {
                         }
                     }
@@ -236,7 +238,7 @@ public final class ServerTweakManager {
             }
             case HyperTweaksPayloads.C2SEnvironmentControlPayload.ACTION_TOGGLE_WEATHER_LOCK -> {
                 boolean lock = payload.value() != 0L;
-                server.getGameRules().set(GameRules.ADVANCE_WEATHER, !lock, server);
+                server.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(!lock, server);
                 PlayerUnlockStore.setEnvWeatherLocked(lock);
             }
             default -> {
@@ -347,7 +349,7 @@ public final class ServerTweakManager {
                 if (PlayerUnlockStore.hasObtainedItem(uuid, itemIdStr)) {
                     continue;
                 }
-                Identifier itemId = Identifier.tryParse(itemIdStr);
+                ResourceLocation itemId = ResourceLocation.tryParse(itemIdStr);
                 if (itemId == null) {
                     continue;
                 }
@@ -482,12 +484,12 @@ public final class ServerTweakManager {
     private static void releaseEnvironmentLocks(MinecraftServer server) {
         boolean changed = false;
         if (PlayerUnlockStore.isEnvTimeLocked()) {
-            server.getGameRules().set(GameRules.ADVANCE_TIME, true, server);
+            server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(true, server);
             PlayerUnlockStore.setEnvTimeLocked(false);
             changed = true;
         }
         if (PlayerUnlockStore.isEnvWeatherLocked()) {
-            server.getGameRules().set(GameRules.ADVANCE_WEATHER, true, server);
+            server.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(true, server);
             PlayerUnlockStore.setEnvWeatherLocked(false);
             changed = true;
         }
@@ -779,7 +781,7 @@ public final class ServerTweakManager {
     }
 
     private static void applyItemMagnet(ServerPlayer player, double radius) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         AABB box = player.getBoundingBox().inflate(radius);
         Vec3 target = new Vec3(player.getX(), player.getY() + player.getBbHeight() * 0.5, player.getZ());
 
@@ -806,13 +808,13 @@ public final class ServerTweakManager {
             Vec3 pull = diff.normalize().scale(0.65);
             entity.setDeltaMovement(entity.getDeltaMovement().scale(0.5).add(pull.scale(0.5)));
         }
-        entity.needsSync = true;
+        entity.hasImpulse = true;
     }
 
     private static void setModifier(
             ServerPlayer player,
             Holder<Attribute> attribute,
-            Identifier modifierId,
+            ResourceLocation modifierId,
             double amount,
             AttributeModifier.Operation operation
     ) {
@@ -827,7 +829,7 @@ public final class ServerTweakManager {
         instance.addOrUpdateTransientModifier(new AttributeModifier(modifierId, amount, operation));
     }
 
-    private static void removeModifier(ServerPlayer player, Holder<Attribute> attribute, Identifier modifierId) {
+    private static void removeModifier(ServerPlayer player, Holder<Attribute> attribute, ResourceLocation modifierId) {
         AttributeInstance instance = player.getAttribute(attribute);
         if (instance != null && instance.hasModifier(modifierId)) {
             instance.removeModifier(modifierId);
@@ -846,8 +848,8 @@ public final class ServerTweakManager {
     }
 
     private static void syncToPlayer(MinecraftServer server, ServerPlayer player, long allowedMask, long unlockedMask, PlayerTweakData data) {
-        WeatherData weatherData = server.getWeatherData();
-        int weatherState = weatherData.isThundering() ? 2 : (weatherData.isRaining() ? 1 : 0);
+        ServerLevel overworld = server.overworld();
+        int weatherState = overworld != null ? (overworld.isThundering() ? 2 : (overworld.isRaining() ? 1 : 0)) : 0;
         int highestPhase = player.isCreative() || !ServerConfig.isRequireUnlockInSurvival()
                 ? TweakUnlockTier.MAX_PHASE
                 : PlayerUnlockStore.getHighestPhase(player.getUUID());
