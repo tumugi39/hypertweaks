@@ -144,13 +144,13 @@ Stores your toggle states, slider values, `autoRestoreOnJoin` preference, and cu
 - **専用ブロック**: アイテム複製機 (`hypertweaks:item_duplicator`)、簡易ゴミ箱 (`hypertweaks:trash_can`)、アンエンチャントテーブル (`hypertweaks:disenchanting_table`)、経験値貯蔵庫 (`hypertweaks:xp_storage`)、湧き潰しブロック (`hypertweaks:spawn_blocker`)、チャンクローダー (`hypertweaks:chunk_loader`)
 - **サバイバル段階解放 (Phase 1〜4)**: 初期解放に加え、石 (Phase 1)・鉄 (Phase 2)・ダイヤ (Phase 3)・ネザライトまたはエンドラ討伐＆帰還 (Phase 4) に応じて強力機能を段階解放（サーバー設定で割り当てや条件を自由に変更可能、`/hypertweaks` 管理コマンド対応）
 - **安心の権限管理**: シングルプレイまたはサーバー導入＋OP/ホワイトリスト許可制。MOD 未導入のサーバーでは全機能が自動でロックされます。
-- **AI 利用の開示**: 方向性の決定とアイコン以外は Google Antigravity（生成 AI）を用いて開発しています。
+- **AI 利用の開示**: 方向性の決定とブロックテクスチャ・アイコン以外は Google Antigravity（生成 AI）を用いて開発しています。
 
 ---
 
 ## AI Disclosure
 
-While the mod's concept, direction, and mod icon were created by the author, most of the implementation — including code, block textures, translations, and documentation — was generated with **Google Antigravity** (generative AI). All screenshots shown on this page are real in-game captures.
+While the mod's concept, direction, block textures, and mod icon were created by the author, most of the implementation — including code, translations, and documentation — was generated with **Google Antigravity** (generative AI). All screenshots shown on this page are real in-game captures.
 
 ---
 
