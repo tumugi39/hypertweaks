@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "hypertweaks:block/spawn_blocker"
+    }
+  }
+}

@@ -1,10 +1,13 @@
 package com.tumugi;
 
+import com.tumugi.block.ChunkLoaderBlock;
 import com.tumugi.block.DisenchantingTableBlock;
 import com.tumugi.block.ItemDuplicatorBlock;
+import com.tumugi.block.SpawnBlockerBlock;
 import com.tumugi.block.TrashCanBlock;
 import com.tumugi.block.XpStorageBlock;
 import com.tumugi.block.entity.XpStorageBlockEntity;
+import com.tumugi.item.ChunkUtilityBlockItem;
 import com.tumugi.menu.DisenchantingTableMenu;
 import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.menu.TrashCanMenu;
@@ -141,12 +144,50 @@ public class HyperTweaks implements ModInitializer {
         );
         ModRegistries.setXpStorageMenuType(xpStorageMenu);
 
+        Block spawnBlockerBlock = Registry.register(
+                BuiltInRegistries.BLOCK,
+                ModRegistries.SPAWN_BLOCKER_ID,
+                new SpawnBlockerBlock()
+        );
+        ModRegistries.setSpawnBlockerBlock(spawnBlockerBlock);
+
+        Item spawnBlockerItem = Registry.register(
+                BuiltInRegistries.ITEM,
+                ModRegistries.SPAWN_BLOCKER_ID,
+                new ChunkUtilityBlockItem(
+                        spawnBlockerBlock,
+                        new Item.Properties().setId(ModRegistries.SPAWN_BLOCKER_ITEM_KEY).useBlockDescriptionPrefix(),
+                        ChunkUtilityBlockItem.Kind.SPAWN_BLOCKER
+                )
+        );
+        ModRegistries.setSpawnBlocker(spawnBlockerItem);
+
+        Block chunkLoaderBlock = Registry.register(
+                BuiltInRegistries.BLOCK,
+                ModRegistries.CHUNK_LOADER_ID,
+                new ChunkLoaderBlock()
+        );
+        ModRegistries.setChunkLoaderBlock(chunkLoaderBlock);
+
+        Item chunkLoaderItem = Registry.register(
+                BuiltInRegistries.ITEM,
+                ModRegistries.CHUNK_LOADER_ID,
+                new ChunkUtilityBlockItem(
+                        chunkLoaderBlock,
+                        new Item.Properties().setId(ModRegistries.CHUNK_LOADER_ITEM_KEY).useBlockDescriptionPrefix(),
+                        ChunkUtilityBlockItem.Kind.CHUNK_LOADER
+                )
+        );
+        ModRegistries.setChunkLoader(chunkLoaderItem);
+
         CreativeModeTabEvents.modifyOutputEvent(ModRegistries.FUNCTIONAL_BLOCKS_TAB)
                 .register(output -> {
                     output.accept(duplicatorItem);
                     output.accept(trashCanItem);
                     output.accept(disenchantItem);
                     output.accept(xpStorageItem);
+                    output.accept(spawnBlockerItem);
+                    output.accept(chunkLoaderItem);
                 });
 
         PayloadTypeRegistry.clientboundPlay().register(
@@ -196,6 +237,7 @@ public class HyperTweaks implements ModInitializer {
         );
 
         ServerLifecycleEvents.SERVER_STARTING.register(ServerTweakManager::onServerStarting);
+        ServerLifecycleEvents.SERVER_STARTED.register(ServerTweakManager::onServerStarted);
         ServerLifecycleEvents.SERVER_STOPPING.register(ServerTweakManager::onServerStopping);
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> HyperTweaksCommands.register(dispatcher));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerTweakManager.onPlayerJoin(server, handler.getPlayer()));

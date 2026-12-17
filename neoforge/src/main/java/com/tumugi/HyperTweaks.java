@@ -1,10 +1,13 @@
 package com.tumugi;
 
+import com.tumugi.block.ChunkLoaderBlock;
 import com.tumugi.block.DisenchantingTableBlock;
 import com.tumugi.block.ItemDuplicatorBlock;
+import com.tumugi.block.SpawnBlockerBlock;
 import com.tumugi.block.TrashCanBlock;
 import com.tumugi.block.XpStorageBlock;
 import com.tumugi.block.entity.XpStorageBlockEntity;
+import com.tumugi.item.ChunkUtilityBlockItem;
 import com.tumugi.menu.DisenchantingTableMenu;
 import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.menu.TrashCanMenu;
@@ -28,6 +31,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -46,6 +50,7 @@ public class HyperTweaks {
         eventBus.addListener(RegisterPayloadHandlersEvent.class, this::onRegisterPayloads);
 
         NeoForge.EVENT_BUS.addListener(ServerStartingEvent.class, event -> ServerTweakManager.onServerStarting(event.getServer()));
+        NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, event -> ServerTweakManager.onServerStarted(event.getServer()));
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, event -> ServerTweakManager.onServerStopping(event.getServer()));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, event -> {
             if (event.getEntity() instanceof ServerPlayer player && player.level().getServer() != null) {
@@ -83,6 +88,14 @@ public class HyperTweaks {
             Block xpStorageBlock = new XpStorageBlock();
             ModRegistries.setXpStorageBlock(xpStorageBlock);
             helper.register(ModRegistries.XP_STORAGE_ID, xpStorageBlock);
+
+            Block spawnBlockerBlock = new SpawnBlockerBlock();
+            ModRegistries.setSpawnBlockerBlock(spawnBlockerBlock);
+            helper.register(ModRegistries.SPAWN_BLOCKER_ID, spawnBlockerBlock);
+
+            Block chunkLoaderBlock = new ChunkLoaderBlock();
+            ModRegistries.setChunkLoaderBlock(chunkLoaderBlock);
+            helper.register(ModRegistries.CHUNK_LOADER_ID, chunkLoaderBlock);
         });
         event.register(Registries.ITEM, helper -> {
             Item item = new BlockItem(
@@ -112,6 +125,22 @@ public class HyperTweaks {
             );
             ModRegistries.setXpStorage(xpStorageItem);
             helper.register(ModRegistries.XP_STORAGE_ID, xpStorageItem);
+
+            Item spawnBlockerItem = new ChunkUtilityBlockItem(
+                    ModRegistries.spawnBlockerBlock(),
+                    new Item.Properties().setId(ModRegistries.SPAWN_BLOCKER_ITEM_KEY).useBlockDescriptionPrefix(),
+                    ChunkUtilityBlockItem.Kind.SPAWN_BLOCKER
+            );
+            ModRegistries.setSpawnBlocker(spawnBlockerItem);
+            helper.register(ModRegistries.SPAWN_BLOCKER_ID, spawnBlockerItem);
+
+            Item chunkLoaderItem = new ChunkUtilityBlockItem(
+                    ModRegistries.chunkLoaderBlock(),
+                    new Item.Properties().setId(ModRegistries.CHUNK_LOADER_ITEM_KEY).useBlockDescriptionPrefix(),
+                    ChunkUtilityBlockItem.Kind.CHUNK_LOADER
+            );
+            ModRegistries.setChunkLoader(chunkLoaderItem);
+            helper.register(ModRegistries.CHUNK_LOADER_ID, chunkLoaderItem);
         });
         event.register(Registries.BLOCK_ENTITY_TYPE, helper -> {
             BlockEntityType<XpStorageBlockEntity> xpStorageBeType = new BlockEntityType<>(
@@ -153,6 +182,12 @@ public class HyperTweaks {
             }
             if (ModRegistries.xpStorage() != null) {
                 event.accept(ModRegistries.xpStorage());
+            }
+            if (ModRegistries.spawnBlocker() != null) {
+                event.accept(ModRegistries.spawnBlocker());
+            }
+            if (ModRegistries.chunkLoader() != null) {
+                event.accept(ModRegistries.chunkLoader());
             }
         }
     }

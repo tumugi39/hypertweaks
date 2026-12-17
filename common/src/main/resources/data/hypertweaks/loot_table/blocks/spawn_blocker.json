@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hypertweaks:spawn_blocker"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "hypertweaks:blocks/spawn_blocker"
+}

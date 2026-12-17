@@ -138,30 +138,25 @@ public final class HyperTweaksScreen extends Screen {
         // Tweak cards
         List<TweakId> filtered = getFilteredTweaks();
         int cardWidth = this.listRight - this.listLeft;
-        int toggleWidth = 64;
+        int toggleWidth = 72;
         int sliderWidth = 112;
         int extraButtonWidth = 68;
 
         for (TweakId id : filtered) {
-            boolean allowed = ClientTweakState.isAllowed(id);
-            boolean unlocked = ClientTweakState.isUnlocked(id);
-            boolean usable = allowed && unlocked;
-            boolean lockedSingleplayerOnly = id.isSingleplayerOnly()
-                    && ClientTweakState.hasHandshake()
-                    && !ClientTweakState.isSingleplayerStrict();
-            boolean lockedByProgression = allowed && !unlocked && (ClientTweakState.requiresUnlock(id) || id.hasRequiredItems());
+            LockReason lockReason = resolveLockReason(id);
+            boolean usable = lockReason == LockReason.NONE;
             boolean enabled = ClientTweakState.isEffectivelyEnabled(id);
 
-            Component toggleLabel;
-            if (!allowed) {
-                toggleLabel = Component.translatable("hypertweaks.state.locked").withStyle(ChatFormatting.DARK_GRAY);
-            } else if (!unlocked) {
-                toggleLabel = Component.translatable("hypertweaks.state.not_unlocked").withStyle(ChatFormatting.GOLD);
-            } else if (enabled) {
-                toggleLabel = Component.translatable("hypertweaks.state.on").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD);
-            } else {
-                toggleLabel = Component.translatable("hypertweaks.state.off").withStyle(ChatFormatting.GRAY);
-            }
+            Component toggleLabel = switch (lockReason) {
+                case NONE -> enabled
+                        ? Component.translatable("hypertweaks.state.on").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)
+                        : Component.translatable("hypertweaks.state.off").withStyle(ChatFormatting.GRAY);
+                case PROGRESSION -> Component.translatable("hypertweaks.state.not_unlocked").withStyle(ChatFormatting.GOLD);
+                case DISABLED_BY_SERVER -> Component.translatable("hypertweaks.state.disabled").withStyle(ChatFormatting.RED);
+                case NOT_IN_WORLD -> Component.translatable("hypertweaks.state.locked").withStyle(ChatFormatting.GRAY);
+                case NO_SERVER, NO_PERMISSION, SINGLEPLAYER_ONLY ->
+                        Component.translatable("hypertweaks.state.locked").withStyle(ChatFormatting.DARK_GRAY);
+            };
 
             int toggleX = this.listLeft + cardWidth - toggleWidth - 8;
             int controlsLeft = toggleX;
@@ -216,21 +211,10 @@ public final class HyperTweaksScreen extends Screen {
 
             int textMaxWidth = Math.max(60, controlsLeft - (this.listLeft + 11) - 8);
             List<FormattedCharSequence> descLines = this.font.split(id.description(), textMaxWidth);
-            List<FormattedCharSequence> unlockLines = List.of();
-            if (lockedSingleplayerOnly) {
-                unlockLines = this.font.split(
-                        Component.translatable("hypertweaks.gui.locked_singleplayer_only"),
-                        textMaxWidth
-                );
-            } else if (lockedByProgression) {
-                unlockLines = this.font.split(
-                        Component.translatable(
-                                "hypertweaks.gui.unlock_requirement",
-                                ClientTweakState.getLockRequirementText(id)
-                        ),
-                        textMaxWidth
-                );
-            }
+            Component lockMessage = getLockReasonMessage(id, lockReason);
+            List<FormattedCharSequence> unlockLines = lockMessage != null
+                    ? this.font.split(lockMessage, textMaxWidth)
+                    : List.of();
             int totalLines = descLines.size() + unlockLines.size();
             int descTopOffset = totalLines <= 1 ? 23 : 20;
             int extraGap = unlockLines.isEmpty() ? 0 : 2;
@@ -375,12 +359,10 @@ public final class HyperTweaksScreen extends Screen {
         for (TweakCard card : this.cards) {
             int cardHeight = card.height();
             if (y + cardHeight >= this.listTop && y <= this.listBottom) {
+                LockReason lockReason = resolveLockReason(card.id());
                 boolean allowed = ClientTweakState.isAllowed(card.id());
-                boolean unlocked = ClientTweakState.isUnlocked(card.id());
-                boolean lockedSingleplayerOnly = card.id().isSingleplayerOnly()
-                        && ClientTweakState.hasHandshake()
-                        && !ClientTweakState.isSingleplayerStrict();
-                boolean lockedByProgression = allowed && !unlocked && (ClientTweakState.requiresUnlock(card.id()) || card.id().hasRequiredItems());
+                boolean lockedByProgression = lockReason == LockReason.PROGRESSION;
+                boolean lockedMuted = lockReason == LockReason.NOT_IN_WORLD;
                 boolean enabled = ClientTweakState.isEffectivelyEnabled(card.id());
                 int bgColor = enabled ? 0xFF182834 : 0xFF181C29;
                 int borderColor = enabled ? 0xFF34A8C7 : (lockedByProgression ? 0xFF5A4626 : (allowed ? 0xFF2A3145 : 0xFF232633));
@@ -389,7 +371,7 @@ public final class HyperTweaksScreen extends Screen {
                 graphics.outline(this.listLeft, y, cardWidth, cardHeight, borderColor);
 
                 // Left accent stripe
-                int stripeColor = enabled ? 0xFF38D39F : (lockedByProgression ? 0xFFD49B35 : (allowed ? 0xFF3B445E : 0xFF55333A));
+                int stripeColor = enabled ? 0xFF38D39F : (lockedByProgression ? 0xFFD49B35 : (lockedMuted ? 0xFF49526B : (allowed ? 0xFF3B445E : 0xFF55333A)));
                 graphics.fill(this.listLeft + 1, y + 1, this.listLeft + 4, y + cardHeight - 1, stripeColor);
 
                 int titleColor = !allowed ? 0xFF7B8194 : (lockedByProgression ? 0xFFB8A98C : (enabled ? 0xFF7CE8FF : 0xFFE8ECF7));
@@ -404,7 +386,11 @@ public final class HyperTweaksScreen extends Screen {
                 }
                 if (!card.unlockLines().isEmpty()) {
                     descY += 2;
-                    int lockColor = lockedSingleplayerOnly ? 0xFFE57373 : 0xFFE6B450;
+                    int lockColor = switch (lockReason) {
+                        case PROGRESSION -> 0xFFE6B450;
+                        case NOT_IN_WORLD -> 0xFF8E97AE;
+                        default -> 0xFFE57373;
+                    };
                     for (FormattedCharSequence line : card.unlockLines()) {
                         graphics.text(this.font, line, this.listLeft + 11, descY, lockColor);
                         descY += DESC_LINE_HEIGHT;
@@ -435,6 +421,53 @@ public final class HyperTweaksScreen extends Screen {
         }
 
         super.extractRenderState(graphics);
+    }
+
+    private LockReason resolveLockReason(TweakId id) {
+        if (this.minecraft == null || this.minecraft.level == null) {
+            return LockReason.NOT_IN_WORLD;
+        }
+        if (!ClientTweakState.hasHandshake()) {
+            return LockReason.NO_SERVER;
+        }
+        if (!ClientTweakState.isServerAllowed()) {
+            return LockReason.NO_PERMISSION;
+        }
+        if (!ClientTweakState.isAllowed(id)) {
+            if (id.isSingleplayerOnly() && !ClientTweakState.isSingleplayerStrict()) {
+                return LockReason.SINGLEPLAYER_ONLY;
+            }
+            return LockReason.DISABLED_BY_SERVER;
+        }
+        if (!ClientTweakState.isUnlocked(id)) {
+            return LockReason.PROGRESSION;
+        }
+        return LockReason.NONE;
+    }
+
+    private static Component getLockReasonMessage(TweakId id, LockReason reason) {
+        return switch (reason) {
+            case NONE -> null;
+            case NOT_IN_WORLD -> Component.translatable("hypertweaks.gui.locked_not_in_world");
+            case NO_SERVER -> Component.translatable("hypertweaks.gui.locked_no_server");
+            case NO_PERMISSION -> Component.translatable("hypertweaks.gui.locked_no_permission");
+            case SINGLEPLAYER_ONLY -> Component.translatable("hypertweaks.gui.locked_singleplayer_only");
+            case DISABLED_BY_SERVER -> Component.translatable("hypertweaks.gui.locked_disabled_by_server");
+            case PROGRESSION -> Component.translatable(
+                    "hypertweaks.gui.unlock_requirement",
+                    ClientTweakState.getLockRequirementText(id)
+            );
+        };
+    }
+
+    private enum LockReason {
+        NONE,
+        NOT_IN_WORLD,
+        NO_SERVER,
+        NO_PERMISSION,
+        SINGLEPLAYER_ONLY,
+        DISABLED_BY_SERVER,
+        PROGRESSION
     }
 
     private Component getStatusBadge() {

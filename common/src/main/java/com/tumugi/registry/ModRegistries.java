@@ -37,6 +37,14 @@ public final class ModRegistries {
     public static final ResourceKey<Block> XP_STORAGE_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, XP_STORAGE_ID);
     public static final ResourceKey<Item> XP_STORAGE_ITEM_KEY = ResourceKey.create(Registries.ITEM, XP_STORAGE_ID);
 
+    public static final Identifier SPAWN_BLOCKER_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "spawn_blocker");
+    public static final ResourceKey<Block> SPAWN_BLOCKER_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, SPAWN_BLOCKER_ID);
+    public static final ResourceKey<Item> SPAWN_BLOCKER_ITEM_KEY = ResourceKey.create(Registries.ITEM, SPAWN_BLOCKER_ID);
+
+    public static final Identifier CHUNK_LOADER_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "chunk_loader");
+    public static final ResourceKey<Block> CHUNK_LOADER_BLOCK_KEY = ResourceKey.create(Registries.BLOCK, CHUNK_LOADER_ID);
+    public static final ResourceKey<Item> CHUNK_LOADER_ITEM_KEY = ResourceKey.create(Registries.ITEM, CHUNK_LOADER_ID);
+
     private static Block itemDuplicatorBlock;
     private static Item itemDuplicator;
     private static MenuType<ItemDuplicatorMenu> itemDuplicatorMenuType;
@@ -53,6 +61,10 @@ public final class ModRegistries {
     private static Item xpStorage;
     private static BlockEntityType<XpStorageBlockEntity> xpStorageBlockEntityType;
     private static MenuType<XpStorageMenu> xpStorageMenuType;
+    private static Block spawnBlockerBlock;
+    private static Item spawnBlocker;
+    private static Block chunkLoaderBlock;
+    private static Item chunkLoader;
 
     private ModRegistries() {
     }
@@ -159,5 +171,37 @@ public final class ModRegistries {
 
     public static void setXpStorageMenuType(MenuType<XpStorageMenu> menuType) {
         xpStorageMenuType = menuType;
+    }
+
+    public static Block spawnBlockerBlock() {
+        return spawnBlockerBlock;
+    }
+
+    public static void setSpawnBlockerBlock(Block block) {
+        spawnBlockerBlock = block;
+    }
+
+    public static Item spawnBlocker() {
+        return spawnBlocker;
+    }
+
+    public static void setSpawnBlocker(Item item) {
+        spawnBlocker = item;
+    }
+
+    public static Block chunkLoaderBlock() {
+        return chunkLoaderBlock;
+    }
+
+    public static void setChunkLoaderBlock(Block block) {
+        chunkLoaderBlock = block;
+    }
+
+    public static Item chunkLoader() {
+        return chunkLoader;
+    }
+
+    public static void setChunkLoader(Item item) {
+        chunkLoader = item;
     }
 }

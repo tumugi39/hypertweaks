@@ -71,6 +71,7 @@ public final class ServerTweakManager {
     public static void onServerStarting(MinecraftServer server) {
         ServerConfig.load();
         PlayerUnlockStore.load(server);
+        ChunkBlockManager.onServerStarting(server);
         PLAYER_DATA.clear();
         GRANTED_FLIGHT.clear();
         MODIFIED_FLYING_SPEED.clear();
@@ -84,7 +85,12 @@ public final class ServerTweakManager {
         }
     }
 
+    public static void onServerStarted(MinecraftServer server) {
+        ChunkBlockManager.onServerStarted(server);
+    }
+
     public static void onServerStopping(MinecraftServer server) {
+        ChunkBlockManager.onServerStopping(server);
         PlayerUnlockStore.saveIfDirty();
         PlayerUnlockStore.clear();
         PLAYER_DATA.clear();
@@ -230,6 +236,7 @@ public final class ServerTweakManager {
     }
 
     public static void onServerTick(MinecraftServer server) {
+        ChunkBlockManager.onServerTick(server);
         unlockCheckTickCounter++;
         boolean checkUnlocks = (unlockCheckTickCounter % 10 == 0);
         boolean strictSingleplayer = ServerConfig.isStrictSingleplayer(server);
@@ -484,6 +491,7 @@ public final class ServerTweakManager {
     public static ServerConfig.ReloadResult reloadConfig(MinecraftServer server) {
         ServerConfig.ReloadResult result = ServerConfig.reload();
         if (result.success()) {
+            ChunkBlockManager.syncConfig(server);
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 evaluateUnlocks(server, player, true);
                 refreshPlayerState(server, player, true);

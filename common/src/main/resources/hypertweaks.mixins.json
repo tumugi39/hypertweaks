@@ -11,7 +11,8 @@
     "MixinExperienceOrb",
     "MixinLivingEntity",
     "MixinBlockDrops",
-    "MixinAbstractFurnaceBlockEntity"
+    "MixinAbstractFurnaceBlockEntity",
+    "MixinNaturalSpawner"
   ],
   "client": [
     "MixinLightmapRenderStateExtractor",

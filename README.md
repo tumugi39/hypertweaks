@@ -74,6 +74,12 @@ Minecraft **26.4** の **Fabric** および **NeoForge** の両方に対応し�
 - **経験値貯蔵庫 (`hypertweaks:xp_storage`)**
   - レベルではなく**総経験値ポイント**単位で損失なく経験値を出し入れできる専用 UI を備えています（`+100` / `+1000` / `1 Lv` / `すべて` による預け・引き出し）。破壊しても貯蔵中の経験値を保持します。
   - クリエイティブタブ「機能ブロック」またはクラフトレシピ（鉄インゴット ×4 + ガラス ×4 + 中央にエメラルド ×1）で入手可能。`disabledTweaks` に `"xp_storage"` を追加すると無効化できます。
+- **湧き潰しブロック (`hypertweaks:spawn_blocker`)**
+  - 設置したチャンク内の敵対モブの自然スポーン（隣接チャンクからの集団スポーンはみ出し含む）を停止します。右クリックで現在の稼働チャンクを確認でき、ワールド再起動後も維持されます。
+  - クラフトレシピ（上段: ラピスラズリ＋グロウストーンダスト＋ラピスラズリ、中段: アメジストのかけら＋ダイヤモンド＋アメジストのかけら、下段: 鉄インゴット ×3）で入手可能。ピストン移動不可、`disabledTweaks` (`"spawn_blocker"`)・サーバー権限チェック対応。
+- **チャンクローダー (`hypertweaks:chunk_loader`)**
+  - 設置したチャンクをワールド／サーバー稼働中に強制ロードし続けます（破壊・爆発時は即時解除、複数個設置時の参照カウント管理および定期整合性検証あり）。
+  - クラフトレシピ（上段: 黒曜石＋エンダーアイ＋黒曜石、中段: ネザライトインゴット＋ロードストーン＋ネザライトインゴット、下段: 黒曜石 ×3）で入手可能。ピストン移動不可、`maxChunkLoadersPerPlayer` による 1 人あたりの設置上限管理および `disabledTweaks` (`"chunk_loader"`) に対応しています。
 
 ---
 
@@ -120,6 +126,7 @@ Hyper Tweaks はサーバー同意・権限管理を前提とした設計にな�
   "requireUnlockInSurvival": true,
   "allowCurseDisenchantInSurvival": false,
   "requiredPermissionLevel": 2,
+  "maxChunkLoadersPerPlayer": 4,
   "allowedPlayers": [],
   "disabledTweaks": [],
   "tweakPhases": {
@@ -143,6 +150,7 @@ Hyper Tweaks はサーバー同意・権限管理を前提とした設計にな�
 - `requireUnlockInSurvival`: サバイバルモードで対象機能の段階的解放条件を必須にするか（デフォルト: `true`）。`false` にすると最初から全機能が解放されます。
 - `allowCurseDisenchantInSurvival`: サバイバルモードでアンエンチャントテーブルによる呪い系エンチャントの抽出を許可するか（デフォルト: `false`）。
 - `requiredPermissionLevel`: 使用に必要な OP 権限レベル（`0` 〜 `4`、デフォルト: `2`）。`0` にするとサーバー内の全員が使用可能になります。
+- `maxChunkLoadersPerPlayer`: プレイヤー 1 人あたりが設置できるチャンクローダーの上限数（デフォルト: `4`、`-1` で無制限）。
 - `allowedPlayers`: OP 権限がなくても使用を許可するプレイヤーの UUID またはプレイヤー名（MCID）のリスト。
 - `disabledTweaks`: サーバー全体で個別禁止したい機能の ID リスト（例: `["god_mode", "flight"]`）。
 - `tweakPhases`: 各機能 ID に割り当てる解放 Phase（`0` = 初期解放、`1` 〜 `5` = Phase 1〜5）。

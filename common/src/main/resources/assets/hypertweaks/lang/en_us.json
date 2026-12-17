@@ -40,6 +40,10 @@
   "hypertweaks.gui.xray_targets": "Targets",
   "hypertweaks.gui.open": "Open",
   "hypertweaks.gui.unlock_requirement": "Unlock: %s",
+  "hypertweaks.gui.locked_not_in_world": "Join a world or server to use tweaks",
+  "hypertweaks.gui.locked_no_server": "Locked: Mod is not installed on this server",
+  "hypertweaks.gui.locked_no_permission": "Locked: No permission on this server",
+  "hypertweaks.gui.locked_disabled_by_server": "Disabled by server config",
   "hypertweaks.gui.locked_singleplayer_only": "Singleplayer only (disabled in multiplayer / LAN)",
 
   "hypertweaks.xray_config.title": "X-Ray Target Blocks",
@@ -63,6 +67,7 @@
   "hypertweaks.state.off": "OFF",
   "hypertweaks.state.locked": "LOCKED",
   "hypertweaks.state.not_unlocked": "LOCKED",
+  "hypertweaks.state.disabled": "DISABLED",
 
   "hypertweaks.phase.phase_1": "Phase 1",
   "hypertweaks.phase.phase_2": "Phase 2",
@@ -130,6 +135,11 @@
   "hypertweaks.message.trash_can_disabled": "[Hyper Tweaks] Trash Can is disabled by server config.",
   "hypertweaks.message.disenchanting_table_disabled": "[Hyper Tweaks] Disenchanting Table is disabled by server config.",
   "hypertweaks.message.xp_storage_disabled": "[Hyper Tweaks] XP Storage is disabled by server config.",
+  "hypertweaks.message.spawn_blocker_disabled": "[Hyper Tweaks] Spawn Blocker is disabled by server config.",
+  "hypertweaks.message.chunk_loader_disabled": "[Hyper Tweaks] Chunk Loader is disabled by server config.",
+  "hypertweaks.message.chunk_loader_limit": "[Hyper Tweaks] Chunk Loader limit reached (%d / %d).",
+  "hypertweaks.message.chunk_loader_placed": "[Hyper Tweaks] Chunk Loader placed (%d / %d).",
+  "hypertweaks.message.chunk_loader_placed_unlimited": "[Hyper Tweaks] Chunk Loader placed (%d active).",
 
   "block.hypertweaks.item_duplicator": "Item Duplicator",
   "item.hypertweaks.item_duplicator": "Item Duplicator",
@@ -168,6 +178,15 @@
   "hypertweaks.xp_storage.btn.minus_1000": "-1000",
   "hypertweaks.xp_storage.btn.withdraw_1lv": "+1 Lv",
   "hypertweaks.xp_storage.btn.withdraw_all": "All",
+
+  "block.hypertweaks.spawn_blocker": "Spawn Blocker",
+  "item.hypertweaks.spawn_blocker": "Spawn Blocker",
+  "hypertweaks.spawn_blocker.status_active": "[Hyper Tweaks] Spawn Blocker active in chunk (%d, %d): hostile mob natural spawning disabled.",
+
+  "block.hypertweaks.chunk_loader": "Chunk Loader",
+  "item.hypertweaks.chunk_loader": "Chunk Loader",
+  "hypertweaks.chunk_loader.status_active": "[Hyper Tweaks] Chunk Loader active in chunk (%d, %d) — your placed loaders: %d / %d.",
+  "hypertweaks.chunk_loader.status_active_unlimited": "[Hyper Tweaks] Chunk Loader active in chunk (%d, %d) — your placed loaders: %d (unlimited).",
 
   "hypertweaks.tweak.flight": "Survival Flight",
   "hypertweaks.tweak.flight.desc": "Allows creative-style flying in survival mode and adjusts creative flight speed.",

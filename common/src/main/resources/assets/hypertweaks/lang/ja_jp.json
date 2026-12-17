@@ -40,6 +40,10 @@
   "hypertweaks.gui.xray_targets": "対象設定",
   "hypertweaks.gui.open": "開く",
   "hypertweaks.gui.unlock_requirement": "解放条件: %s",
+  "hypertweaks.gui.locked_not_in_world": "ワールドまたはサーバー参加後に使用できます",
+  "hypertweaks.gui.locked_no_server": "利用不可: このサーバーには MOD が導入されていません",
+  "hypertweaks.gui.locked_no_permission": "利用不可: サーバー上の使用権限がありません",
+  "hypertweaks.gui.locked_disabled_by_server": "利用不可: サーバー設定により無効化されています",
   "hypertweaks.gui.locked_singleplayer_only": "シングルプレイ限定（マルチ／LAN公開では使用不可）",
 
   "hypertweaks.xray_config.title": "X-Ray 対象ブロック設定",
@@ -63,6 +67,7 @@
   "hypertweaks.state.off": "OFF",
   "hypertweaks.state.locked": "ロック中",
   "hypertweaks.state.not_unlocked": "未解放",
+  "hypertweaks.state.disabled": "無効化",
 
   "hypertweaks.phase.phase_1": "Phase 1",
   "hypertweaks.phase.phase_2": "Phase 2",
@@ -130,6 +135,11 @@
   "hypertweaks.message.trash_can_disabled": "[Hyper Tweaks] 簡易ゴミ箱はサーバー設定で無効化されています。",
   "hypertweaks.message.disenchanting_table_disabled": "[Hyper Tweaks] アンエンチャントテーブルはサーバー設定で無効化されています。",
   "hypertweaks.message.xp_storage_disabled": "[Hyper Tweaks] 経験値貯蔵庫はサーバー設定で無効化されています。",
+  "hypertweaks.message.spawn_blocker_disabled": "[Hyper Tweaks] 湧き潰しブロックはサーバー設定で無効化されています。",
+  "hypertweaks.message.chunk_loader_disabled": "[Hyper Tweaks] チャンクローダーはサーバー設定で無効化されています。",
+  "hypertweaks.message.chunk_loader_limit": "[Hyper Tweaks] チャンクローダーの設置上限に達しています（%d / %d 個）。",
+  "hypertweaks.message.chunk_loader_placed": "[Hyper Tweaks] チャンクローダーを設置しました（%d / %d 個）。",
+  "hypertweaks.message.chunk_loader_placed_unlimited": "[Hyper Tweaks] チャンクローダーを設置しました（現在 %d 個稼働中）。",
 
   "block.hypertweaks.item_duplicator": "アイテム複製機",
   "item.hypertweaks.item_duplicator": "アイテム複製機",
@@ -168,6 +178,15 @@
   "hypertweaks.xp_storage.btn.minus_1000": "-1000",
   "hypertweaks.xp_storage.btn.withdraw_1lv": "+1 Lv",
   "hypertweaks.xp_storage.btn.withdraw_all": "すべて",
+
+  "block.hypertweaks.spawn_blocker": "湧き潰しブロック",
+  "item.hypertweaks.spawn_blocker": "湧き潰しブロック",
+  "hypertweaks.spawn_blocker.status_active": "[Hyper Tweaks] チャンク (%d, %d) で湧き潰しブロックが稼働中です（敵対モブの自然スポーン停止）。",
+
+  "block.hypertweaks.chunk_loader": "チャンクローダー",
+  "item.hypertweaks.chunk_loader": "チャンクローダー",
+  "hypertweaks.chunk_loader.status_active": "[Hyper Tweaks] チャンク (%d, %d) でチャンクローダーが稼働中です（設置数: %d / %d）。",
+  "hypertweaks.chunk_loader.status_active_unlimited": "[Hyper Tweaks] チャンク (%d, %d) でチャンクローダーが稼働中です（設置数: %d / 無制限）。",
 
   "hypertweaks.tweak.flight": "サバイバル飛行",
   "hypertweaks.tweak.flight.desc": "サバイバルモードでも飛行でき、クリエイティブ中の飛行速度も変更できます。",

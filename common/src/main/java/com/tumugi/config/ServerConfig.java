@@ -189,6 +189,26 @@ public final class ServerConfig {
         return canUseTweaks(server, player) && !isXpStorageDisabled();
     }
 
+    public static boolean isSpawnBlockerDisabled() {
+        return isFeatureDisabled("spawn_blocker");
+    }
+
+    public static boolean canUseSpawnBlocker(MinecraftServer server, ServerPlayer player) {
+        return canUseTweaks(server, player) && !isSpawnBlockerDisabled();
+    }
+
+    public static boolean isChunkLoaderDisabled() {
+        return isFeatureDisabled("chunk_loader");
+    }
+
+    public static boolean canUseChunkLoader(MinecraftServer server, ServerPlayer player) {
+        return canUseTweaks(server, player) && !isChunkLoaderDisabled();
+    }
+
+    public static int getMaxChunkLoadersPerPlayer() {
+        return data.maxChunkLoadersPerPlayer == null ? 4 : data.maxChunkLoadersPerPlayer;
+    }
+
     private static boolean isFeatureDisabled(String featureId) {
         for (String entry : data.disabledTweaks) {
             if (entry != null && entry.equalsIgnoreCase(featureId)) {
@@ -484,6 +504,7 @@ public final class ServerConfig {
         public boolean requireUnlockInSurvival = true;
         public boolean allowCurseDisenchantInSurvival = false;
         public int requiredPermissionLevel = 2;
+        public Integer maxChunkLoadersPerPlayer = 4;
         public List<String> allowedPlayers = new ArrayList<>();
         public List<String> disabledTweaks = new ArrayList<>();
         public Map<String, Integer> tweakPhases = new LinkedHashMap<>();
@@ -496,6 +517,13 @@ public final class ServerConfig {
                 modified = true;
             } else if (this.requiredPermissionLevel > 4) {
                 this.requiredPermissionLevel = 4;
+                modified = true;
+            }
+            if (this.maxChunkLoadersPerPlayer == null) {
+                this.maxChunkLoadersPerPlayer = 4;
+                modified = true;
+            } else if (this.maxChunkLoadersPerPlayer < -1) {
+                this.maxChunkLoadersPerPlayer = -1;
                 modified = true;
             }
             if (this.allowedPlayers == null) {

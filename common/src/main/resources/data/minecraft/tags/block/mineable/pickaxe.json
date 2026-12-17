@@ -4,6 +4,8 @@
     "hypertweaks:item_duplicator",
     "hypertweaks:trash_can",
     "hypertweaks:disenchanting_table",
-    "hypertweaks:xp_storage"
+    "hypertweaks:xp_storage",
+    "hypertweaks:spawn_blocker",
+    "hypertweaks:chunk_loader"
   ]
 }

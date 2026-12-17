@@ -60,6 +60,12 @@ Manage every tweak from a dark-themed in-game GUI (**`H`** by default) with cate
 - **XP Storage (`hypertweaks:xp_storage`)**:
   - Dedicated UI to store and withdraw exact **total XP points** without level conversion loss (`100` / `1000` / `1 Lv` / `All`). Preserves stored XP when mined and re-placed.
   - Crafted with 4 Iron Ingots, 4 Glass, and 1 Emerald. Respects server permissions and `"xp_storage"` in `disabledTweaks`.
+- **Spawn Blocker (`hypertweaks:spawn_blocker`)**:
+  - Disables natural hostile mob spawning (including pack spills from neighboring chunks) in the chunk where it is placed and persists across world restarts. Right-click to inspect status; piston-immovable.
+  - Crafted with Lapis Lazuli, Glowstone Dust, Amethyst Shards, a Diamond, and Iron Ingots. Respects server permissions and `"spawn_blocker"` in `disabledTweaks`.
+- **Chunk Loader (`hypertweaks:chunk_loader`)**:
+  - Force-loads its chunk while the world/server is running, automatically re-applying on restart and cleanly unloading on break, explosion, `/setblock`, or config reload (piston-immovable).
+  - Crafted with Obsidian, an Eye of Ender, Netherite Ingots, and a Lodestone. Supports server-wide per-player limits (`maxChunkLoadersPerPlayer`, default `4`, `-1` for unlimited) and `"chunk_loader"` in `disabledTweaks`.
 
 ### Survival Unlock Progression (Phase 1–5)
 - Powerful Survival tweaks unlock progressively per world upon reaching milestone items, advancements, or End completion (fully customizable via `tweakPhases` and `phaseConditions` in `hypertweaks-server.json`):
@@ -74,7 +80,7 @@ Manage every tweak from a dark-themed in-game GUI (**`H`** by default) with cate
 
 ## Controls & GUI
 
-- **Open Menu**: Press **`H`** (rebindable under *Controls → Hyper Tweaks*), or click **Config** from NeoForge's **Mods** screen or Fabric's **Mod Menu** (optional).
+- **Open Menu**: Press **`H`** (rebindable under *Controls → Hyper Tweaks*), or click **Config** from NeoForge's **Mods** screen or Fabric's **Mod Menu** (optional). Each card clearly indicates why any locked tweak is unavailable (Not in World, Not Installed on Server, No Permission, Singleplayer Only, Disabled by Server Config, or Progression/Item requirements).
 - **Individual Toggle Keys**: Every tweak has its own optional toggle keybind with action bar feedback.
 - **Disable All**: Quickly turn off all active tweaks from the bottom bar.
 - **Auto Restore**: Choose whether your enabled tweaks automatically restore when rejoining a world or permitted server.
@@ -98,6 +104,7 @@ Automatically generated on first launch:
   "requireUnlockInSurvival": true,
   "allowCurseDisenchantInSurvival": false,
   "requiredPermissionLevel": 2,
+  "maxChunkLoadersPerPlayer": 4,
   "allowedPlayers": [],
   "disabledTweaks": []
 }
@@ -107,8 +114,9 @@ Automatically generated on first launch:
 - `requireUnlockInSurvival`: Require item/advancement unlock progression in Survival mode (default: `true`).
 - `allowCurseDisenchantInSurvival`: Allow removing curse enchantments in Survival via the Disenchanting Table (default: `false`).
 - `requiredPermissionLevel`: Minimum OP permission level required (`0` – `4`, default: `2`; set to `0` to allow all players).
+- `maxChunkLoadersPerPlayer`: Maximum Chunk Loaders each player can place (`4` by default, `-1` for unlimited).
 - `allowedPlayers`: List of player UUIDs or usernames allowed to use tweaks without OP.
-- `disabledTweaks`: List of tweak IDs (or `"item_duplicator"`) disabled server-wide.
+- `disabledTweaks`: List of tweak IDs or special block IDs (`"item_duplicator"`, `"spawn_blocker"`, `"chunk_loader"`, etc.) disabled server-wide.
 - `tweakPhases` & `phaseConditions`: Customize each tweak's assigned Phase (`0`–`5`) and unlock requirements (`items`, `itemTags`, `advancements`, `requireEndReturn`, `description`) with `/hypertweaks reload` live reload support.
 
 ### Client Config (`config/hypertweaks-client.json`)
@@ -134,7 +142,7 @@ Stores your toggle states, slider values, `autoRestoreOnJoin` preference, and cu
 - **戦闘**: 攻撃力増加、攻撃速度ブースト、経験値ブースト、ドロップ増加、モブステルス
 - **プレイヤー**: 無敵モード、空腹なし、キープインベントリ、フルブライト、対象ブロックを GUI から自由に設定できる X-Ray
 - **便利**: アイテムマグネット、リーチ延長、高速採掘、一括破壊（鉱石・原木／全ブロック）、範囲破壊（`3x3`〜`7x7`）、右クリック収穫＆再植え付け、採掘時自動精錬、ブロック自動補充、精錬速度ブースト、ダイレクト作業台／金床／エンダーチェスト、環境コントロール（シングル限定）
-- **専用ブロック**: アイテム複製機 (`hypertweaks:item_duplicator`)、簡易ゴミ箱 (`hypertweaks:trash_can`)、アンエンチャントテーブル (`hypertweaks:disenchanting_table`)、経験値貯蔵庫 (`hypertweaks:xp_storage`)
+- **専用ブロック**: アイテム複製機 (`hypertweaks:item_duplicator`)、簡易ゴミ箱 (`hypertweaks:trash_can`)、アンエンチャントテーブル (`hypertweaks:disenchanting_table`)、経験値貯蔵庫 (`hypertweaks:xp_storage`)、湧き潰しブロック (`hypertweaks:spawn_blocker`)、チャンクローダー (`hypertweaks:chunk_loader`)
 - **サバイバル段階解放 (Phase 1〜5)**: 石 (Phase 1)・鉄 (Phase 2)・ダイヤ (Phase 3)・ネザライトまたはエンドラ討伐＆帰還 (Phase 4)・エリトラ (Phase 5) に応じて強力機能を段階解放（サーバー設定で割り当てや条件を自由に変更可能、`/hypertweaks` 管理コマンド対応）
 - **安心の権限管理**: シングルプレイまたはサーバー導入＋OP/ホワイトリスト許可制。MOD 未導入のサーバーでは全機能が自動でロックされます。
 - **AI 利用の開示**: 方向性の決定とアイコン以外は Google Antigravity（生成 AI）を用いて開発しています。
