@@ -3,7 +3,25 @@
 このプロジェクトのすべての重要な変更はこのファイルに記録されます。  
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に基づき、バージョン番号は `<MAJOR>.<MINOR>.<PATCH>+<MC_VERSION>`（例: `0.1.0+26.4`）の形式で管理します。
 
-## [Unreleased]
+## [1.0.0+26.4.1] - 2026-12-18
+
+Minecraft `26.4.1` (Fabric / NeoForge MultiLoader・Java 25) 向けの正式リリース版です。
+`1.0.0-rc.1+26.4.1` を出した直後に Mod Menu が対応するのは何？
+ちなみにNeoForge版は何にも変わってません。
+
+### Changed
+- **Mod Menu 連携の再有効化**:
+  - Mod Menu が Minecraft `26.4.1` に正式対応したため、Mod Menu 連携を再有効化しました。
+
+## [1.0.0-rc.1+26.4.1] - 2026-12-18 (Beta)
+
+Minecraft `26.4.1` (Fabric / NeoForge MultiLoader・Java 25) 向けの一時対応版です。
+基本的に `1.0.0+26.4` と同じ機能が使えます。
+ちなみに珍しく変更部分はほぼ自力でコーディングしました
+
+### Changed
+- **Mod Menu 対応の一時停止**
+  - 現時点で Minecraft `26.4.1` に Mod Menu が対応していないため、一時的に Mod Menu への連携を無効化しました。
 
 ## [1.0.0+1.21.1] - 2026-12-17
 

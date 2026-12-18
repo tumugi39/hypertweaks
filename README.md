@@ -3,7 +3,7 @@
 [![CurseForge](https://img.shields.io/badge/CurseForge-Hyper%20Tweaks-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/hypertweaks)
 
 **Hyper Tweaks** は、シングルプレイや権限管理されたマルチプレイサーバー向けに作られた、チート＆便利（QoL）機能集 MOD です。  
-Minecraft **1.21.1** の **Fabric** および **NeoForge** の両方に対応しています。
+Minecraft **26.4.1** の **Fabric** および **NeoForge** の両方に対応しています。
 
 すべての機能は「シングルプレイ」または「サーバー側導入＋権限許可制」で動作するため、未導入のマルチサーバーに誤ってチート効果が適用されることはありません。
 
@@ -171,14 +171,17 @@ GUI やキーバインドで変更した各機能の ON/OFF 状態、スライ�
 
 ---
 
-## 動作要件・導入方法
+### 対応バージョン・更新方針
 
-- **Minecraft**: `1.21.1`
-- **Java**: `21` 以上
-- **Fabric 版**: Fabric Loader `0.16.9` 以上 / **Fabric API（必須）**
-- **NeoForge 版**: NeoForge `21.1.80` 以上 / **前提 MOD なし**
+| Minecraft | サポート状況 | 動作要件 | 備考 |
+| :--- | :--- | :--- | :--- |
+| **`26.4.1`** | **Latest（更新対象）** | Java 25 / Fabric Loader 0.20.1+ / NeoForge 26.4.1+ | 最新版向けブランチ。次の Minecraft バージョンが出次第、新しい最新版へ移行します |
+| **`1.21.1`** | **更新対象** | Java 21+ / Fabric Loader 0.16.9+ / NeoForge 21.1.80+ | しばらく継続してアップデートを行います |
+| `26.4` | 更新終了 | Java 25 / Fabric Loader 0.20.1+ / NeoForge 26.4+ | 既存リリース版の配布のみ（新規アップデートは行いません） |
 
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hypertweaks) からダウンロードしたローダーに対応する JAR ファイルを `mods` フォルダに入れて起動してください。マルチプレイで使用する場合は、クライアントとサーバーの両方に導入する必要があります。
+
+Fabric版は [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) が必須です。
 
 ---
 
@@ -194,12 +197,15 @@ GUI やキーバインドで変更した各機能の ON/OFF 状態、スライ�
 ```bash
 # Fabric / NeoForge 両方ビルド
 ./gradlew build
+
+# キャッシュを削除した後にビルド
+./gradlew clean build
 ```
 
 ### 自動テストコマンド (GameTest)
 ```bash
 # Fabric GameTest 実行
-./gradlew :fabric:runGametest
+./gradlew :fabric:runGameTest
 
 # NeoForge GameTest 実行
 ./gradlew :neoforge:runGameTestServer
@@ -209,8 +215,8 @@ GUI やキーバインドで変更した各機能の ON/OFF 状態、スライ�
 ```
 
 ビルドが成功すると、配布用の JAR ファイルが以下に出力されます。
-- `fabric/build/libs/hypertweaks-fabric-<version>.jar`（例: `hypertweaks-fabric-1.0.0+1.21.1.jar`）
-- `neoforge/build/libs/hypertweaks-neoforge-<version>.jar`（例: `hypertweaks-neoforge-1.0.0+1.21.1.jar`）
+- `fabric/build/libs/hypertweaks-fabric-<version>.jar`（例: `hypertweaks-fabric-1.0.0+26.4.1.jar`）
+- `neoforge/build/libs/hypertweaks-neoforge-<version>.jar`（例: `hypertweaks-neoforge-1.0.0+26.4.1.jar`）
 
 ---
 

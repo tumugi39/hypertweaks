@@ -126,17 +126,22 @@ Stores your toggle states, slider values, `autoRestoreOnJoin` preference, and cu
 
 ## Requirements & Installation
 
-- **Minecraft**: `1.21.1`
-- **Java**: `21` or newer
-- **Fabric**: Fabric Loader `0.16.9+` & **Fabric API** (required)
-- **NeoForge**: NeoForge `21.1.80+` (no extra dependencies required)
+| Minecraft | Support Status | Java | Fabric (Fabric API required) | NeoForge |
+| :--- | :--- | :--- | :--- | :--- |
+| **`26.4.1`** | **Active (Latest)** | Java `25+` | Fabric Loader `0.20.1+` | NeoForge `26.4.1+` |
+| **`1.21.1`** | **Active** | Java `21+` | Fabric Loader `0.16.9+` | NeoForge `21.1.80+` |
+| `26.4` | Maintenance Ended | Java `25+` | Fabric Loader `0.20.1+` | NeoForge `26.4+` |
+
+- **Update Policy**: Actively maintained for the **latest Minecraft version** (currently `26.4.1`) and **`1.21.1`**. Older versions (such as `26.4`) remain available for download but no longer receive updates.
+- **Fabric**: Requires **Fabric API** matching your Minecraft version. 
+- **NeoForge**: No extra dependencies required.
 - **Multiplayer**: Must be installed on **both Client and Server**.
 
 ---
 
 ## 日本語概要 (Japanese Overview)
 
-**Hyper Tweaks** は、シングルプレイや権限管理されたマルチサーバー向けのチート＆QoL 機能集 MOD です（Minecraft `1.21.1` / Fabric・NeoForge 両対応）。
+**Hyper Tweaks** は、シングルプレイや権限管理されたマルチサーバー向けのチート＆QoL 機能集 MOD です（Minecraft `26.4.1`（最新）・`1.21.1` 対応／`26.4` は更新終了・Fabric／NeoForge 両対応）。
 
 - **移動**: サバイバル飛行、移動速度ブースト、落下ダメージ無効、ステップアシスト
 - **戦闘**: 攻撃力増加、攻撃速度ブースト、経験値ブースト、ドロップ増加、モブステルス
