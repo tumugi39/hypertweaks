@@ -3,7 +3,7 @@
 [![CurseForge](https://img.shields.io/badge/CurseForge-Hyper%20Tweaks-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/hypertweaks)
 
 **Hyper Tweaks** は、シングルプレイや権限管理されたマルチプレイサーバー向けに作られた、チート＆便利（QoL）機能集 MOD です。  
-Minecraft **26.4.1** の **Fabric** および **NeoForge** の両方に対応しています。
+Minecraft **26.4.1 / 1.21.1** の **Fabric** および **NeoForge** の両方に対応しています。
 
 すべての機能は「シングルプレイ」または「サーバー側導入＋権限許可制」で動作するため、未導入のマルチサーバーに誤ってチート効果が適用されることはありません。
 
