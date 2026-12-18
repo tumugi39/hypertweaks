@@ -3,16 +3,24 @@ package com.tumugi.gametest;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.tumugi.Constants;
 import com.tumugi.block.entity.XpStorageBlockEntity;
+import com.tumugi.config.ServerConfig;
+import com.tumugi.platform.Services;
 import com.tumugi.registry.ModRegistries;
 import com.tumugi.server.ChunkBlockManager;
+import com.tumugi.server.ServerTweakManager;
 import com.tumugi.tweak.PlayerTweakData;
 import com.tumugi.tweak.TweakId;
 import com.tumugi.tweak.TweakUnlockTier;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.ParseBox;
 import net.minecraft.commands.ParseContext;
 import net.minecraft.core.BlockPos;
@@ -230,8 +238,9 @@ public final class HyperTweaksGameTests {
 
     public static void commandsRegisteredAndPhaseRange(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
+        CommandSourceStack source = server.createCommandSourceStack();
         ParseBox parseBox = server.getCommands().parseBox();
-        ParseContext parseContext = ParseContext.of(server.createCommandSourceStack());
+        ParseContext parseContext = ParseContext.of(source);
 
         try {
             ParseBox.Result phase4 = parseBox.parse("hypertweaks unlock @a phase 4", parseContext);
@@ -239,6 +248,8 @@ public final class HyperTweaksGameTests {
             phase4.unpack();
             parseBox.parse("hypertweaks reload", parseContext).unpack();
             parseBox.parse("hypertweaks status", parseContext).unpack();
+            parseBox.parse("hypertweaks phase list", parseContext).unpack();
+            parseBox.parse("hypertweaks phase reset", parseContext).unpack();
         } catch (CommandSyntaxException e) {
             helper.fail("Valid /hypertweaks command failed to parse: " + e.getMessage());
             return;
@@ -252,6 +263,142 @@ public final class HyperTweaksGameTests {
         }
         helper.assertTrue(phase5Rejected, "Command '/hypertweaks unlock @a phase 5' must fail range validation");
 
+        Path configPath = Services.PLATFORM.getConfigDir().resolve(Constants.MOD_ID + "-server.json");
+        byte[] originalConfigBytes = null;
+        boolean hadConfigFile = false;
+        try {
+            if (Files.exists(configPath)) {
+                hadConfigFile = true;
+                originalConfigBytes = Files.readAllBytes(configPath);
+            }
+            if (configPath.getParent() != null) {
+                Files.createDirectories(configPath.getParent());
+            }
+            String customJson = """
+                    {
+                      "allowSingleplayerOwner": true,
+                      "requireUnlockInSurvival": true,
+                      "allowCurseDisenchantInSurvival": false,
+                      "requiredPermissionLevel": 2,
+                      "maxChunkLoadersPerPlayer": 7,
+                      "allowedPlayers": [],
+                      "disabledTweaks": ["chunk_loader", "god_mode"],
+                      "tweakPhases": {
+                        "flight": 0,
+                        "vein_mine_all": 4
+                      },
+                      "phaseConditions": {
+                        "phase_1": {
+                          "items": ["minecraft:dirt"],
+                          "itemTags": [],
+                          "advancements": [],
+                          "requireEndReturn": false,
+                          "description": "custom"
+                        },
+                        "phase_2": {
+                          "items": ["minecraft:gold_ingot"],
+                          "itemTags": ["minecraft:planks"],
+                          "advancements": ["minecraft:story/mine_stone"],
+                          "requireEndReturn": true,
+                          "description": ""
+                        }
+                      }
+                    }
+                    """;
+            Files.writeString(configPath, customJson, StandardCharsets.UTF_8);
+
+            ServerConfig.ReloadResult loadedCustom = ServerConfig.reload();
+            helper.assertTrue(loadedCustom.success(), "Custom config reload must succeed");
+            helper.assertValueEqual(ServerConfig.getTweakPhase(TweakId.FLIGHT), 0, "custom flight phase before reset");
+            helper.assertValueEqual(ServerConfig.getTweakPhase(TweakId.VEIN_MINE_ALL), 4, "custom vein_mine_all phase before reset");
+            helper.assertValueEqual(ServerConfig.getMaxChunkLoadersPerPlayer(), 7, "custom maxChunkLoadersPerPlayer before reset");
+            helper.assertTrue(ServerConfig.isChunkLoaderDisabled(), "custom disabledTweaks before reset");
+            helper.assertTrue(ServerConfig.isTweakDisabled(TweakId.GOD_MODE), "custom disabled god_mode before reset");
+            helper.assertFalse(
+                    ServerConfig.getPhaseCondition(TweakUnlockTier.PHASE_1).matchesDefault(TweakUnlockTier.PHASE_1),
+                    "custom phase_1 condition before reset"
+            );
+
+            int listCustomResult = executeCommand(server, source, "hypertweaks phase list");
+            helper.assertValueEqual(listCustomResult, 1, "Command '/hypertweaks phase list' on custom config");
+
+            ServerConfig.ReloadResult resetResult = ServerTweakManager.resetPhaseConfigToDefaults(server);
+            helper.assertTrue(resetResult.success(), "resetPhaseConfigToDefaults must succeed");
+
+            helper.assertValueEqual(
+                    ServerConfig.getTweakPhase(TweakId.FLIGHT),
+                    TweakId.FLIGHT.defaultUnlockTier().phaseNumber(),
+                    "reset flight phase"
+            );
+            helper.assertValueEqual(
+                    ServerConfig.getTweakPhase(TweakId.VEIN_MINE_ALL),
+                    TweakId.VEIN_MINE_ALL.defaultUnlockTier().phaseNumber(),
+                    "reset vein_mine_all phase"
+            );
+            helper.assertTrue(
+                    ServerConfig.getPhaseCondition(TweakUnlockTier.PHASE_1).matchesDefault(TweakUnlockTier.PHASE_1),
+                    "reset phase_1 condition matches default"
+            );
+            helper.assertTrue(
+                    ServerConfig.getPhaseCondition(TweakUnlockTier.PHASE_1).description.isEmpty(),
+                    "reset phase_1 description cleared"
+            );
+            helper.assertValueEqual(ServerConfig.getMaxChunkLoadersPerPlayer(), 7, "non-phase maxChunkLoadersPerPlayer preserved");
+            helper.assertTrue(ServerConfig.isChunkLoaderDisabled(), "non-phase disabledTweaks preserved");
+
+            ServerConfig.ReloadResult reloadedAfterReset = ServerConfig.reload();
+            helper.assertTrue(reloadedAfterReset.success(), "Reload after phase reset must succeed");
+            helper.assertValueEqual(
+                    ServerConfig.getTweakPhase(TweakId.FLIGHT),
+                    TweakId.FLIGHT.defaultUnlockTier().phaseNumber(),
+                    "persisted flight phase after reload"
+            );
+            helper.assertValueEqual(
+                    ServerConfig.getTweakPhase(TweakId.VEIN_MINE_ALL),
+                    TweakId.VEIN_MINE_ALL.defaultUnlockTier().phaseNumber(),
+                    "persisted vein_mine_all phase after reload"
+            );
+            helper.assertTrue(
+                    ServerConfig.getPhaseCondition(TweakUnlockTier.PHASE_1).matchesDefault(TweakUnlockTier.PHASE_1),
+                    "persisted phase_1 condition matches default after reload"
+            );
+            helper.assertTrue(
+                    ServerConfig.getPhaseCondition(TweakUnlockTier.PHASE_1).description.isEmpty(),
+                    "persisted phase_1 description cleared after reload"
+            );
+            helper.assertValueEqual(ServerConfig.getMaxChunkLoadersPerPlayer(), 7, "persisted maxChunkLoadersPerPlayer after reload");
+            helper.assertTrue(ServerConfig.isChunkLoaderDisabled(), "persisted disabledTweaks after reload");
+            helper.assertTrue(ServerConfig.isTweakDisabled(TweakId.GOD_MODE), "persisted disabled god_mode after reload");
+
+            int listDefaultResult = executeCommand(server, source, "hypertweaks phase list");
+            helper.assertValueEqual(listDefaultResult, 1, "Command '/hypertweaks phase list' on default config");
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to test /hypertweaks phase commands", e);
+        } finally {
+            try {
+                if (hadConfigFile) {
+                    Files.write(configPath, originalConfigBytes);
+                } else {
+                    Files.deleteIfExists(configPath);
+                }
+            } catch (IOException ignored) {
+            }
+            ServerConfig.load();
+        }
+
         helper.succeed();
+    }
+
+    private static int executeCommand(MinecraftServer server, CommandSourceStack source, String command) {
+        int[] result = new int[] { 0 };
+        server.getCommands().performPrefixedCommand(
+                source.withCallback((success, value) -> {
+                    if (success) {
+                        result[0] = value;
+                    }
+                }),
+                command
+        );
+        return result[0];
     }
 }

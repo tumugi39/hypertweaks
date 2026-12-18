@@ -73,7 +73,7 @@ Manage every tweak from a dark-themed in-game GUI (**`H`** by default) with cate
   - **Phase 2** (Iron Ingot): `flight`, `no_fall`, `attack_damage`, `no_hunger`, `extended_reach`, `fast_break`, `area_mine`, `auto_smelt`, `smelting_boost`
   - **Phase 3** (Diamond): `attack_speed`, `xp_boost`, `drop_boost`, `mob_stealth`, `direct_anvil` *(also requires crafting/obtaining an Anvil)*, `direct_ender_chest` *(also requires crafting/obtaining an Ender Chest)*
   - **Phase 4** (Netherite Ingot or Ender Dragon defeat & return): `god_mode`, `environment_control` *(Singleplayer only)*
-- Reaching a higher Phase automatically unlocks all lower Phases as well; Creative mode and `requireUnlockInSurvival: false` bypass this. Admin commands (`/hypertweaks reload`, `status`, `reset`, `unlock`) are available for server operators.
+- Reaching a higher Phase automatically unlocks all lower Phases as well; Creative mode and `requireUnlockInSurvival: false` bypass this. Admin commands (`/hypertweaks reload`, `phase list`, `phase reset`, `status`, `reset`, `unlock`) are available for server operators.
 
 ---
 
@@ -117,7 +117,7 @@ Automatically generated on first launch:
 - `maxChunkLoadersPerPlayer`: Maximum Chunk Loaders each player can place (`4` by default, `-1` for unlimited).
 - `allowedPlayers`: List of player UUIDs or usernames allowed to use tweaks without OP.
 - `disabledTweaks`: List of tweak IDs or special block IDs (`"item_duplicator"`, `"spawn_blocker"`, `"chunk_loader"`, etc.) disabled server-wide.
-- `tweakPhases` & `phaseConditions`: Customize each tweak's assigned Phase (`0`–`4`) and unlock requirements (`items`, `itemTags`, `advancements`, `requireEndReturn`, `description`) with `/hypertweaks reload` live reload support.
+- `tweakPhases` & `phaseConditions`: Customize each tweak's assigned Phase (`0`–`4`) and unlock requirements (`items`, `itemTags`, `advancements`, `requireEndReturn`, `description`) with `/hypertweaks reload` live reload support, `/hypertweaks phase list` to inspect current assignments/conditions, and `/hypertweaks phase reset` to restore current version defaults.
 
 ### Client Config (`config/hypertweaks-client.json`)
 Stores your toggle states, slider values, `autoRestoreOnJoin` preference, and custom `xrayBlocks` list.

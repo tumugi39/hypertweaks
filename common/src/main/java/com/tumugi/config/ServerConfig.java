@@ -97,6 +97,35 @@ public final class ServerConfig {
         }
     }
 
+    public static ReloadResult resetPhasesToDefaults() {
+        Data current = data;
+        Data updated = new Data();
+        updated.allowSingleplayerOwner = current.allowSingleplayerOwner;
+        updated.requireUnlockInSurvival = current.requireUnlockInSurvival;
+        updated.allowCurseDisenchantInSurvival = current.allowCurseDisenchantInSurvival;
+        updated.requiredPermissionLevel = current.requiredPermissionLevel;
+        updated.maxChunkLoadersPerPlayer = current.maxChunkLoadersPerPlayer;
+        updated.allowedPlayers = current.allowedPlayers != null ? new ArrayList<>(current.allowedPlayers) : new ArrayList<>();
+        updated.disabledTweaks = current.disabledTweaks != null ? new ArrayList<>(current.disabledTweaks) : new ArrayList<>();
+        updated.tweakPhases = new LinkedHashMap<>();
+        updated.phaseConditions = new LinkedHashMap<>();
+        updated.sanitize();
+
+        Path path = Services.PLATFORM.getConfigDir().resolve(FILE_NAME);
+        try {
+            if (path.getParent() != null) {
+                Files.createDirectories(path.getParent());
+            }
+            Files.writeString(path, GSON.toJson(updated), StandardCharsets.UTF_8);
+            data = updated;
+            return new ReloadResult(true, null);
+        } catch (IOException e) {
+            Constants.LOG.error("Failed to save server config to {}", path, e);
+            String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            return new ReloadResult(false, msg);
+        }
+    }
+
     public static void save() {
         Path path = Services.PLATFORM.getConfigDir().resolve(FILE_NAME);
         try {
@@ -207,6 +236,10 @@ public final class ServerConfig {
 
     public static int getMaxChunkLoadersPerPlayer() {
         return data.maxChunkLoadersPerPlayer == null ? 4 : data.maxChunkLoadersPerPlayer;
+    }
+
+    public static boolean isTweakDisabled(TweakId id) {
+        return isFeatureDisabled(id.id());
     }
 
     private static boolean isFeatureDisabled(String featureId) {

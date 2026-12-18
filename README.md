@@ -159,6 +159,8 @@ Hyper Tweaks はサーバー同意・権限管理を前提とした設計にな�
 
 ### 管理コマンド (OP 権限レベル 2 以上)
 - `/hypertweaks reload`: `config/hypertweaks-server.json` を再読み込みし、オンライン中の全プレイヤーへ即時同期します。
+- `/hypertweaks phase list`: 現在のサーバー設定における各 Phase（Phase 0〜4）の解放条件と、各 Phase に割り当てられている機能の一覧を表示します。
+- `/hypertweaks phase reset`: `config/hypertweaks-server.json` の Phase 設定（`tweakPhases`・`phaseConditions`）のみを現バージョンのデフォルトへ戻して保存し、オンライン中の全プレイヤーへ即時同期します（Phase 以外の設定は維持）。
 - `/hypertweaks status [<player>]`: 指定プレイヤー（省略時は自分）の権限・到達済み Phase・解放済み／未解放機能を確認します。
 - `/hypertweaks reset <targets>`: 対象プレイヤーの解放状態をリセットします。
 - `/hypertweaks unlock <targets> all`: 対象プレイヤーの全機能・全 Phase を解放します。
