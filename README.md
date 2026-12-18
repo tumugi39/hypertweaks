@@ -171,22 +171,17 @@ GUI やキーバインドで変更した各機能の ON/OFF 状態、スライ�
 
 ---
 
-## 動作要件・導入方法
-
-- **Minecraft**: `26.4.1`
-- **Java**: `25` 以上
-- **Fabric 版**: Fabric Loader `0.20.1` 以上 / **Fabric API（必須）**
-- **NeoForge 版**: NeoForge `26.4.1` 以上 / **前提 MOD なし**
-
 ### 対応バージョン・更新方針
 
-| Minecraft | サポート状況 | 備考 |
-| :--- | :--- | :--- |
-| **`26.4.1`** | **Latest（更新対象）** | 最新版向けブランチ。次の Minecraft バージョンが出次第、新しい最新版へ移行します |
-| **`1.21.1`** | **更新対象** | しばらく継続してアップデートを行います |
-| `26.4` | 更新終了 | 既存リリース版の配布のみ（新規アップデートは行いません） |
+| Minecraft | サポート状況 | 動作要件 | 備考 |
+| :--- | :--- | :--- | :--- |
+| **`26.4.1`** | **Latest（更新対象）** | Java 25 / Fabric Loader 0.20.1+ / NeoForge 26.4.1+ | 最新版向けブランチ。次の Minecraft バージョンが出次第、新しい最新版へ移行します |
+| **`1.21.1`** | **更新対象** | Java 21+ / Fabric Loader 0.16.9+ / NeoForge 21.1.80+ | しばらく継続してアップデートを行います |
+| `26.4` | 更新終了 | Java 25 / Fabric Loader 0.20.1+ / NeoForge 26.4+ | 既存リリース版の配布のみ（新規アップデートは行いません） |
 
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hypertweaks) からダウンロードしたローダーに対応する JAR ファイルを `mods` フォルダに入れて起動してください。マルチプレイで使用する場合は、クライアントとサーバーの両方に導入する必要があります。
+
+Fabric版は [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) が必須です。
 
 ---
 
