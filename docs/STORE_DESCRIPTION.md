@@ -133,7 +133,7 @@ Stores your toggle states, slider values, `autoRestoreOnJoin` preference, and cu
 | `26.4` | Maintenance Ended | Java `25+` | Fabric Loader `0.20.1+` | NeoForge `26.4+` |
 
 - **Update Policy**: Actively maintained for the **latest Minecraft version** (currently `26.4.1`) and **`1.21.1`**. Older versions (such as `26.4`) remain available for download but no longer receive updates.
-- **Fabric**: Requires **Fabric API** matching your Minecraft version. *(Note: Mod Menu integration is temporarily disabled in the `26.4.1` beta until Mod Menu supports `26.4.1`.)*
+- **Fabric**: Requires **Fabric API** matching your Minecraft version. 
 - **NeoForge**: No extra dependencies required.
 - **Multiplayer**: Must be installed on **both Client and Server**.
 
