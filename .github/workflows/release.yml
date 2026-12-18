@@ -13,7 +13,7 @@ on:
           - alpha
           - beta
           - release
-        default: release
+        default: beta # ここでリリース種別を変える
       publish_github_release:
         description: 'Create GitHub Release'
         type: boolean
@@ -25,7 +25,7 @@ on:
 
 env:
   CURSEFORGE_PROJECT_ID: 1874058
-  DEFAULT_VERSION_TYPE: release
+  DEFAULT_VERSION_TYPE: beta # ここでリリース種別を変える
 
 jobs:
   release:
@@ -60,7 +60,7 @@ jobs:
             TAG_NAME="${GITHUB_REF_NAME}"
             if [[ "${TAG_NAME}" == *"-alpha"* ]]; then
               VERSION_TYPE="alpha"
-            elif [[ "${TAG_NAME}" == *"-beta"* ]]; then
+            elif [[ "${TAG_NAME}" == *"-beta"* || "${TAG_NAME}" == *"-rc"* ]]; then
               VERSION_TYPE="beta"
             else
               VERSION_TYPE="${DEFAULT_VERSION_TYPE}"

@@ -3,6 +3,29 @@
 このプロジェクトのすべての重要な変更はこのファイルに記録されます。  
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に基づき、バージョン番号は `<MAJOR>.<MINOR>.<PATCH>+<MC_VERSION>`（例: `0.1.0+26.4`）の形式で管理します。
 
+## [Unreleased]
+
+- `1.0.0+26.4.1` : Mod Menu が Minecraft `26.4.1` に正式対応次第、Mod Menu 連携を再有効化してリリース予定
+
+## [1.0.0-rc.1+26.4.1] - 2026-12-18 (Beta)
+
+Minecraft `26.4.1` (Fabric / NeoForge MultiLoader・Java 25) 向けの一時対応版です。
+基本的に `1.0.0+26.4` と同じ機能が使えます。
+ちなみに珍しく変更部分はほぼ自力でコーディングしました
+
+### Changed
+- **Mod Menu 対応の一時停止**
+  - 現時点で Minecraft `26.4.1` に Mod Menu が対応していないため、一時的に Mod Menu への連携を無効化しました。
+
+## [1.0.0+1.21.1] - 2026-12-17
+
+Minecraft `1.21.1`（Fabric / NeoForge MultiLoader・Java 21）向けの正式リリース版です。
+
+### Added
+- **Minecraft `1.21.1` 対応（Fabric / NeoForge）**:
+  - `1.0.0` 相当の全 28 種チート＆QoL 機能、専用ブロック 6 種（アイテム複製機・簡易ゴミ箱・アンエンチャントテーブル・経験値貯蔵庫・湧き潰しブロック・チャンクローダー）、4 Phase サバイバル段階解放システム、および `/hypertweaks` 管理コマンドを実装。
+  - Sodium / Iris Shaders 環境対応 X-Ray（3D 枠線ハイライト・自動明視含む）、Fabric Mod Menu / NeoForge Mods 画面からの設定 GUI 連携、および Fabric / NeoForge 共通 GameTest（7 項目）に対応。
+
 ## [1.0.0+26.4] - 2026-12-17
 
 Minecraft `26.4`（Fabric / NeoForge MultiLoader）向けの正式リリース版です。

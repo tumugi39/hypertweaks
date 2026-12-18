@@ -21,10 +21,7 @@
         ],
         "client": [
             "com.tumugi.HyperTweaksClient"
-        ],
-        "modmenu": [
-            "com.tumugi.compat.ModMenuIntegration"
-        ]
+        ]${modmenu_supported}
     },
     "mixins": [
         "${mod_id}.mixins.json",
@@ -37,4 +34,3 @@
         "java": ">=${java_version}"
     }
 }
-  

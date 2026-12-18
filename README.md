@@ -3,7 +3,7 @@
 [![CurseForge](https://img.shields.io/badge/CurseForge-Hyper%20Tweaks-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/hypertweaks)
 
 **Hyper Tweaks** は、シングルプレイや権限管理されたマルチプレイサーバー向けに作られた、チート＆便利（QoL）機能集 MOD です。  
-Minecraft **26.4** の **Fabric** および **NeoForge** の両方に対応しています。
+Minecraft **26.4.1** の **Fabric** および **NeoForge** の両方に対応しています。
 
 すべての機能は「シングルプレイ」または「サーバー側導入＋権限許可制」で動作するため、未導入のマルチサーバーに誤ってチート効果が適用されることはありません。
 
@@ -103,6 +103,7 @@ Minecraft **26.4** の **Fabric** および **NeoForge** の両方に対応し�
 ## 操作方法
 
 - **専用設定画面を開く**: デフォルト **`H`** キー（ゲーム内の「操作設定」→「Hyper Tweaks」から変更可能）、または NeoForge の「Mods」画面／Fabric の「Mod Menu」（任意導入）の設定ボタンから開けます。
+  - ※ `1.0.0-rc.1+26.4.1`（Beta）では、Mod Menu が `26.4.1` に対応していないため一時的に Mod Menu 連携を無効化しています（**`H`** キーからの操作は通常通り利用可能です）。
 - **解放済みフィルター**: カテゴリタブ列右端の **`解放済み: ON / OFF`** ボタンで、現在のワールドで解放済みの機能のみに絞り込んで表示できます。
 - **個別トグルキー**: 各機能それぞれにトグル用キーバインドが用意されています（デフォルト未割り当て）。キーで切り替えるとアクションバーに状態が表示されます。
 - **すべて OFF**: GUI 下部のボタンから有効中の機能を一括で OFF にできます。
@@ -173,10 +174,18 @@ GUI やキーバインドで変更した各機能の ON/OFF 状態、スライ�
 
 ## 動作要件・導入方法
 
-- **Minecraft**: `26.4`
+- **Minecraft**: `26.4.1`
 - **Java**: `25` 以上
 - **Fabric 版**: Fabric Loader `0.20.1` 以上 / **Fabric API（必須）**
-- **NeoForge 版**: NeoForge `26.4` 以上 / **前提 MOD なし**
+- **NeoForge 版**: NeoForge `26.4.1` 以上 / **前提 MOD なし**
+
+### 対応バージョン・更新方針
+
+| Minecraft | サポート状況 | 備考 |
+| :--- | :--- | :--- |
+| **`26.4.1`** | **Latest（更新対象）** | 最新版向けブランチ。次の Minecraft バージョンが出次第、新しい最新版へ移行します |
+| **`1.21.1`** | **更新対象** | しばらく継続してアップデートを行います |
+| `26.4` | 更新終了 | 既存リリース版の配布のみ（新規アップデートは行いません） |
 
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hypertweaks) からダウンロードしたローダーに対応する JAR ファイルを `mods` フォルダに入れて起動してください。マルチプレイで使用する場合は、クライアントとサーバーの両方に導入する必要があります。
 
@@ -194,6 +203,9 @@ GUI やキーバインドで変更した各機能の ON/OFF 状態、スライ�
 ```bash
 # Fabric / NeoForge 両方ビルド
 ./gradlew build
+
+# キャッシュを削除した後にビルド
+./gradlew clean build
 ```
 
 ### 自動テストコマンド (GameTest)
@@ -209,8 +221,8 @@ GUI やキーバインドで変更した各機能の ON/OFF 状態、スライ�
 ```
 
 ビルドが成功すると、配布用の JAR ファイルが以下に出力されます。
-- `fabric/build/libs/hypertweaks-fabric-<version>.jar`（例: `hypertweaks-fabric-1.0.0+26.4.jar`）
-- `neoforge/build/libs/hypertweaks-neoforge-<version>.jar`（例: `hypertweaks-neoforge-1.0.0+26.4.jar`）
+- `fabric/build/libs/hypertweaks-fabric-<version>.jar`（例: `hypertweaks-fabric-1.0.0+26.4.1.jar`）
+- `neoforge/build/libs/hypertweaks-neoforge-<version>.jar`（例: `hypertweaks-neoforge-1.0.0+26.4.1.jar`）
 
 ---
 

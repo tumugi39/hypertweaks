@@ -9,12 +9,27 @@ repositories {
     }
 }
 
+def modmenuSupported = project.findProperty('ismodmenu_supported')?.toBoolean() ?: false
+
 dependencies {
     minecraft("com.mojang:minecraft:${minecraft_version}")
     implementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
     implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
-    compileOnly("com.terraformersmc:modmenu:${modmenu_version}")
+    if (modmenuSupported) {
+        compileOnly("com.terraformersmc:modmenu:${modmenu_version}")
+    }
 }
+
+if (!modmenuSupported) {
+    sourceSets {
+        main {
+            java {
+                exclude 'com/tumugi/compat/ModMenuIntegration.java'
+            }
+        }
+    }
+}
+
 
 loom {
     def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
