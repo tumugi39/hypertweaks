@@ -3,6 +3,17 @@
 このプロジェクトのすべての重要な変更はこのファイルに記録されます。  
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に基づき、バージョン番号は `<MAJOR>.<MINOR>.<PATCH>+<MC_VERSION>`（例: `0.1.0+26.4`）の形式で管理します。
 
+## [1.0.1+1.21.1] - 2026-12-18
+
+Minecraft `1.21.1`（Fabric / NeoForge MultiLoader・Java 21）向けのアップデート版です。
+
+### Added
+- **Phase 設定の一覧表示コマンド (`/hypertweaks phase list`)**:
+  - 現在のサーバー設定（`config/hypertweaks-server.json`）に基づき、サバイバル段階解放の有効／無効、各 Phase（Phase 0〜4）の解放条件、および各 Phase に割り当てられている機能一覧を表示する `/hypertweaks phase list` コマンドを追加しました（`disabledTweaks` に含まれる機能は取り消し線で表示）。
+- **Phase 設定のデフォルト復元コマンド (`/hypertweaks phase reset`)**:
+  - `config/hypertweaks-server.json` の Phase 設定（`tweakPhases`・`phaseConditions`）を現バージョンのデフォルト値へ戻して保存し、オンライン中の全プレイヤーへ即時同期する管理コマンド `/hypertweaks phase reset` を追加しました。
+  - 権限設定・`allowedPlayers`・`disabledTweaks`・`maxChunkLoadersPerPlayer` など Phase 以外の設定は維持されます。
+
 ## [1.0.0+26.4.1] - 2026-12-18
 
 Minecraft `26.4.1` (Fabric / NeoForge MultiLoader・Java 25) 向けの正式リリース版です。

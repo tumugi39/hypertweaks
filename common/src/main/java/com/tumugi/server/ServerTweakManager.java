@@ -512,6 +512,17 @@ public final class ServerTweakManager {
         return result;
     }
 
+    public static ServerConfig.ReloadResult resetPhaseConfigToDefaults(MinecraftServer server) {
+        ServerConfig.ReloadResult result = ServerConfig.resetPhasesToDefaults();
+        if (result.success()) {
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                evaluateUnlocks(server, player, true);
+                refreshPlayerState(server, player, true);
+            }
+        }
+        return result;
+    }
+
     public static void resetPlayerUnlocks(MinecraftServer server, ServerPlayer player) {
         PlayerUnlockStore.resetPlayer(server, player);
         refreshPlayerState(server, player, true);

@@ -6,15 +6,19 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.tumugi.config.ServerConfig;
 import com.tumugi.tweak.TweakId;
 import com.tumugi.tweak.TweakUnlockTier;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -33,6 +37,11 @@ public final class HyperTweaksCommands {
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.literal("reload")
                                 .executes(ctx -> executeReload(ctx.getSource())))
+                        .then(Commands.literal("phase")
+                                .then(Commands.literal("list")
+                                        .executes(ctx -> executePhaseList(ctx.getSource())))
+                                .then(Commands.literal("reset")
+                                        .executes(ctx -> executePhaseReset(ctx.getSource()))))
                         .then(Commands.literal("status")
                                 .executes(ctx -> executeStatus(ctx.getSource(), ctx.getSource().getPlayerOrException()))
                                 .then(Commands.argument("player", EntityArgument.player())
@@ -91,6 +100,136 @@ public final class HyperTweaksCommands {
                 true
         );
         return 1;
+    }
+
+    private static int executePhaseReset(CommandSourceStack source) {
+        MinecraftServer server = source.getServer();
+        ServerConfig.ReloadResult result = ServerTweakManager.resetPhaseConfigToDefaults(server);
+        if (!result.success()) {
+            String err = result.errorMessage() != null ? result.errorMessage() : "Unknown error";
+            source.sendFailure(Component.translatable("hypertweaks.command.phase.reset.failure", err));
+            return 0;
+        }
+        int playerCount = server.getPlayerList().getPlayers().size();
+        source.sendSuccess(
+                () -> Component.translatable("hypertweaks.command.phase.reset.success", playerCount)
+                        .withStyle(ChatFormatting.GREEN),
+                true
+        );
+        return 1;
+    }
+
+    private static int executePhaseList(CommandSourceStack source) {
+        source.sendSuccess(
+                () -> Component.translatable("hypertweaks.command.phase.list.header")
+                        .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+                false
+        );
+
+        boolean progressionEnabled = ServerConfig.isRequireUnlockInSurvival();
+        Component progressionState = Component.translatable(
+                progressionEnabled
+                        ? "hypertweaks.command.phase.list.enabled"
+                        : "hypertweaks.command.phase.list.disabled"
+        ).withStyle(progressionEnabled ? ChatFormatting.GREEN : ChatFormatting.GRAY);
+        source.sendSuccess(
+                () -> Component.translatable("hypertweaks.command.phase.list.progression", progressionState),
+                false
+        );
+
+        Component emptyMarker = Component.translatable("hypertweaks.command.status.empty")
+                .withStyle(ChatFormatting.GRAY);
+
+        for (TweakUnlockTier tier : TweakUnlockTier.values()) {
+            Component headerLine;
+            if (!tier.requiresUnlock()) {
+                headerLine = Component.translatable("hypertweaks.command.phase.list.phase_0")
+                        .withStyle(ChatFormatting.GOLD);
+            } else {
+                headerLine = formatPhaseRequirement(tier, ServerConfig.getPhaseCondition(tier))
+                        .copy()
+                        .withStyle(ChatFormatting.GOLD);
+            }
+            source.sendSuccess(() -> headerLine, false);
+
+            MutableComponent tweakNames = Component.empty();
+            int count = 0;
+            for (TweakId id : TweakId.values()) {
+                if (ServerConfig.getTweakPhase(id) != tier.phaseNumber()) {
+                    continue;
+                }
+                if (count > 0) {
+                    tweakNames.append(", ");
+                }
+                MutableComponent entry = id.displayName().copy();
+                if (ServerConfig.isTweakDisabled(id)) {
+                    entry.withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.STRIKETHROUGH);
+                } else {
+                    entry.withStyle(ChatFormatting.WHITE);
+                }
+                tweakNames.append(entry);
+                count++;
+            }
+
+            final int finalCount = count;
+            source.sendSuccess(
+                    () -> Component.translatable(
+                            "hypertweaks.command.phase.list.tweaks",
+                            finalCount,
+                            finalCount > 0 ? tweakNames : emptyMarker
+                    ),
+                    false
+            );
+        }
+        return 1;
+    }
+
+    private static Component formatPhaseRequirement(TweakUnlockTier tier, ServerConfig.PhaseCondition condition) {
+        if (condition.description != null && !condition.description.isBlank()) {
+            return Component.translatable(
+                    "hypertweaks.unlock.custom",
+                    tier.phaseLabel(),
+                    Component.literal(condition.description.trim())
+            );
+        }
+        if (condition.matchesDefault(tier)) {
+            return tier.requirementText();
+        }
+        List<Component> parts = new ArrayList<>();
+        for (String itemStr : condition.items) {
+            ResourceLocation itemId = ResourceLocation.tryParse(itemStr);
+            if (itemId != null) {
+                var itemOpt = BuiltInRegistries.ITEM.getOptional(itemId);
+                if (itemOpt.isPresent()) {
+                    var item = itemOpt.get();
+                    parts.add(item.getName(item.getDefaultInstance()));
+                    continue;
+                }
+            }
+            parts.add(Component.literal(itemStr));
+        }
+        for (String tagStr : condition.itemTags) {
+            String normalized = tagStr.startsWith("#") ? tagStr : "#" + tagStr;
+            parts.add(Component.literal(normalized));
+        }
+        for (String advStr : condition.advancements) {
+            parts.add(Component.literal(advStr));
+        }
+        if (condition.requireEndReturn) {
+            parts.add(Component.translatable("hypertweaks.unlock.condition.end_return"));
+        }
+        if (parts.isEmpty()) {
+            return Component.translatable("hypertweaks.unlock.custom_admin", tier.phaseLabel());
+        }
+        MutableComponent joined = Component.empty();
+        Component separator = Component.translatable("hypertweaks.unlock.condition.separator");
+        for (int i = 0; i < parts.size(); i++) {
+            if (i > 0) {
+                joined.append(separator);
+            }
+            joined.append(parts.get(i));
+        }
+        return Component.translatable("hypertweaks.unlock.custom", tier.phaseLabel(), joined);
     }
 
     private static int executeStatus(CommandSourceStack source, ServerPlayer target) {
