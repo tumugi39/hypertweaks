@@ -8,6 +8,7 @@ import com.tumugi.block.TrashCanBlock;
 import com.tumugi.block.XpStorageBlock;
 import com.tumugi.block.entity.XpStorageBlockEntity;
 import com.tumugi.item.ChunkUtilityBlockItem;
+import com.tumugi.item.XpStorageBlockItem;
 import com.tumugi.menu.DisenchantingTableMenu;
 import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.menu.TrashCanMenu;
@@ -119,7 +120,7 @@ public class HyperTweaks {
             ModRegistries.setDisenchantingTable(disenchantItem);
             helper.register(ModRegistries.DISENCHANTING_TABLE_ID, disenchantItem);
 
-            Item xpStorageItem = new BlockItem(
+            Item xpStorageItem = new XpStorageBlockItem(
                     ModRegistries.xpStorageBlock(),
                     new Item.Properties().setId(ModRegistries.XP_STORAGE_ITEM_KEY).useBlockDescriptionPrefix()
             );
@@ -193,10 +194,14 @@ public class HyperTweaks {
     }
 
     private void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("6").optional();
+        PayloadRegistrar registrar = event.registrar("7").optional();
         registrar.playToClient(
                 HyperTweaksPayloads.S2CPermissionSyncPayload.TYPE,
                 HyperTweaksPayloads.S2CPermissionSyncPayload.STREAM_CODEC
+        );
+        registrar.playToClient(
+                HyperTweaksPayloads.S2CChunkBorderPayload.TYPE,
+                HyperTweaksPayloads.S2CChunkBorderPayload.STREAM_CODEC
         );
         registrar.playToServer(
                 HyperTweaksPayloads.C2STweakUpdatePayload.TYPE,
@@ -231,6 +236,15 @@ public class HyperTweaks {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player && player.level().getServer() != null) {
                         ServerTweakManager.handleEnvironmentControl(player.level().getServer(), player, payload);
+                    }
+                })
+        );
+        registrar.playToServer(
+                HyperTweaksPayloads.C2STeleportPayload.TYPE,
+                HyperTweaksPayloads.C2STeleportPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player && player.level().getServer() != null) {
+                        ServerTweakManager.handleTeleport(player.level().getServer(), player);
                     }
                 })
         );

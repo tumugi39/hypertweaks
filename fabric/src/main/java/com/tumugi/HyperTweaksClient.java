@@ -1,5 +1,6 @@
 package com.tumugi;
 
+import com.tumugi.client.ChunkBorderRenderer;
 import com.tumugi.client.ClientTweakState;
 import com.tumugi.client.HyperTweaksKeyMappings;
 import com.tumugi.client.gui.DisenchantingTableScreen;
@@ -13,12 +14,14 @@ import com.tumugi.menu.TrashCanMenu;
 import com.tumugi.menu.XpStorageMenu;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
+import com.tumugi.tweak.TweakId;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.core.Registry;
@@ -55,6 +58,11 @@ public class HyperTweaksClient implements ClientModInitializer {
                 ClientPlayNetworking.send(payload);
             }
         });
+        CommonClass.setClientFastChargeProvider(player ->
+                player == Minecraft.getInstance().player && ClientTweakState.isEffectivelyEnabled(TweakId.FAST_CHARGE)
+                        ? ClientTweakState.getValue(TweakId.FAST_CHARGE)
+                        : 1.0
+        );
 
         KeyMapping.Category category = KeyMapping.Category.register(HyperTweaksKeyMappings.CATEGORY_ID);
         for (KeyMapping mapping : HyperTweaksKeyMappings.init(category)) {
@@ -64,6 +72,10 @@ public class HyperTweaksClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(
                 HyperTweaksPayloads.S2CPermissionSyncPayload.TYPE,
                 (payload, context) -> context.client().execute(() -> ClientTweakState.onPermissionSync(payload))
+        );
+        ClientPlayNetworking.registerGlobalReceiver(
+                HyperTweaksPayloads.S2CChunkBorderPayload.TYPE,
+                (payload, context) -> context.client().execute(() -> ChunkBorderRenderer.showChunkBorder(payload))
         );
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(ClientTweakState::onDisconnect));

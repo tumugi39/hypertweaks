@@ -76,16 +76,24 @@ public class XpStorageBlock extends Block implements EntityBlock {
         );
     }
 
+    public static int getStoredXpFromStack(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return 0;
+        }
+        CustomData custom = stack.get(DataComponents.CUSTOM_DATA);
+        if (custom == null) {
+            return 0;
+        }
+        return Math.max(0, custom.copyTag().getIntOr(TAG_STORED_XP, 0));
+    }
+
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (!level.isClientSide()) {
-            CustomData custom = stack.get(DataComponents.CUSTOM_DATA);
-            if (custom != null && level.getBlockEntity(pos) instanceof XpStorageBlockEntity xpBe) {
-                int stored = custom.copyTag().getIntOr(TAG_STORED_XP, 0);
-                if (stored > 0) {
-                    xpBe.setStoredXp(stored);
-                }
+            int stored = getStoredXpFromStack(stack);
+            if (stored > 0 && level.getBlockEntity(pos) instanceof XpStorageBlockEntity xpBe) {
+                xpBe.setStoredXp(stored);
             }
         }
     }

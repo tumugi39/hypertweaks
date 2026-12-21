@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -39,6 +38,12 @@ public class MixinServerPlayerGameMode {
 
     @Unique
     private InteractionHand hypertweaks$refillHand = null;
+
+    @Unique
+    private ItemStack hypertweaks$useItemRefillSample = ItemStack.EMPTY;
+
+    @Unique
+    private InteractionHand hypertweaks$useItemRefillHand = null;
 
     @Inject(method = "handleBlockBreakAction", at = @At("HEAD"))
     private void hypertweaks$onHandleBlockBreakAction(
@@ -83,8 +88,7 @@ public class MixinServerPlayerGameMode {
 
         if (!player.isCreative()
                 && ServerTweakManager.isAutoRefillActive(player)
-                && !stack.isEmpty()
-                && stack.getItem() instanceof BlockItem) {
+                && !stack.isEmpty()) {
             this.hypertweaks$refillSample = stack.copyWithCount(1);
             this.hypertweaks$refillHand = hand;
         }
@@ -109,6 +113,45 @@ public class MixinServerPlayerGameMode {
         } finally {
             this.hypertweaks$refillSample = ItemStack.EMPTY;
             this.hypertweaks$refillHand = null;
+        }
+    }
+
+    @Inject(method = "useItem", at = @At("HEAD"))
+    private void hypertweaks$beforeUseItem(
+            ServerPlayer player,
+            Level level,
+            ItemStack itemStack,
+            InteractionHand hand,
+            CallbackInfoReturnable<InteractionResult> cir
+    ) {
+        this.hypertweaks$useItemRefillSample = ItemStack.EMPTY;
+        this.hypertweaks$useItemRefillHand = null;
+        if (!player.isCreative()
+                && ServerTweakManager.isAutoRefillActive(player)
+                && !itemStack.isEmpty()) {
+            this.hypertweaks$useItemRefillSample = itemStack.copyWithCount(1);
+            this.hypertweaks$useItemRefillHand = hand;
+        }
+    }
+
+    @Inject(method = "useItem", at = @At("RETURN"))
+    private void hypertweaks$afterUseItem(
+            ServerPlayer player,
+            Level level,
+            ItemStack itemStack,
+            InteractionHand hand,
+            CallbackInfoReturnable<InteractionResult> cir
+    ) {
+        try {
+            if (this.hypertweaks$useItemRefillHand != null
+                    && !this.hypertweaks$useItemRefillSample.isEmpty()
+                    && cir.getReturnValue() != null
+                    && cir.getReturnValue().consumesAction()) {
+                InteractionTweakHandler.tryAutoRefill(player, this.hypertweaks$useItemRefillHand, this.hypertweaks$useItemRefillSample);
+            }
+        } finally {
+            this.hypertweaks$useItemRefillSample = ItemStack.EMPTY;
+            this.hypertweaks$useItemRefillHand = null;
         }
     }
 }

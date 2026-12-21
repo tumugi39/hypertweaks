@@ -1,5 +1,6 @@
 package com.tumugi.mixin;
 
+import com.tumugi.client.ChunkBorderRenderer;
 import com.tumugi.client.XRayHighlightRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -26,5 +27,6 @@ public class MixinLevelRenderer {
             CallbackInfo ci
     ) {
         XRayHighlightRenderer.submitGizmos();
+        ChunkBorderRenderer.submitGizmos();
     }
 }

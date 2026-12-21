@@ -8,6 +8,8 @@ import com.tumugi.platform.Services;
 import com.tumugi.tweak.PlayerTweakData;
 import com.tumugi.tweak.TweakId;
 import com.tumugi.tweak.TweakUnlockTier;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -16,7 +18,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -27,19 +32,45 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Abilities;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.food.FoodData;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.BambooSaplingBlock;
+import net.minecraft.world.level.block.BambooStalkBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CactusBlock;
+import net.minecraft.world.level.block.ChorusFlowerBlock;
+import net.minecraft.world.level.block.CocoaBlock;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.GrowingPlantHeadBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.PitcherCropBlock;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.StemBlock;
+import net.minecraft.world.level.block.SugarCaneBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.saveddata.WeatherData;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -47,12 +78,17 @@ public final class ServerTweakManager {
 
     private static final float DEFAULT_FLYING_SPEED = 0.05F;
     private static final double DEFAULT_STEP_HEIGHT = 0.6;
+    private static final long FLIGHT_FALL_GRACE_TICKS = 100L;
+    private static final long TELEPORT_COOLDOWN_TICKS = 5L;
+    private static final int GROWTH_BOOST_RADIUS = 16;
 
     private static final Identifier MOD_SPEED = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "speed_boost");
     private static final Identifier MOD_NO_FALL = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "no_fall");
     private static final Identifier MOD_STEP_ASSIST = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "step_assist");
     private static final Identifier MOD_ATTACK_DAMAGE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "attack_damage");
     private static final Identifier MOD_ATTACK_SPEED = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "attack_speed");
+    private static final Identifier MOD_NO_KNOCKBACK = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "no_knockback");
+    private static final Identifier MOD_NO_EXPLOSION_KNOCKBACK = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "no_explosion_knockback");
     private static final Identifier MOD_REACH_BLOCK = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "reach_block");
     private static final Identifier MOD_REACH_ENTITY = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "reach_entity");
     private static final Identifier MOD_FAST_BREAK = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "fast_break");
@@ -60,6 +96,9 @@ public final class ServerTweakManager {
     private static final Map<UUID, PlayerTweakData> PLAYER_DATA = new ConcurrentHashMap<>();
     private static final Set<UUID> GRANTED_FLIGHT = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> MODIFIED_FLYING_SPEED = ConcurrentHashMap.newKeySet();
+    private static final Set<UUID> ACTIVE_MOB_STEALTH = ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, Long> FLIGHT_FALL_GRACE_UNTIL = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> TELEPORT_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_ALLOWED_MASK = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_UNLOCKED_MASK = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> JOIN_GRACE_TICKS = new ConcurrentHashMap<>();
@@ -84,6 +123,9 @@ public final class ServerTweakManager {
         PLAYER_DATA.clear();
         GRANTED_FLIGHT.clear();
         MODIFIED_FLYING_SPEED.clear();
+        ACTIVE_MOB_STEALTH.clear();
+        FLIGHT_FALL_GRACE_UNTIL.clear();
+        TELEPORT_COOLDOWN_UNTIL.clear();
         LAST_ALLOWED_MASK.clear();
         LAST_UNLOCKED_MASK.clear();
         JOIN_GRACE_TICKS.clear();
@@ -105,6 +147,9 @@ public final class ServerTweakManager {
         PLAYER_DATA.clear();
         GRANTED_FLIGHT.clear();
         MODIFIED_FLYING_SPEED.clear();
+        ACTIVE_MOB_STEALTH.clear();
+        FLIGHT_FALL_GRACE_UNTIL.clear();
+        TELEPORT_COOLDOWN_UNTIL.clear();
         LAST_ALLOWED_MASK.clear();
         LAST_UNLOCKED_MASK.clear();
         JOIN_GRACE_TICKS.clear();
@@ -134,6 +179,9 @@ public final class ServerTweakManager {
         removeAllModifiers(player);
         revokeGrantedFlight(player);
         PLAYER_DATA.remove(uuid);
+        ACTIVE_MOB_STEALTH.remove(uuid);
+        FLIGHT_FALL_GRACE_UNTIL.remove(uuid);
+        TELEPORT_COOLDOWN_UNTIL.remove(uuid);
         LAST_ALLOWED_MASK.remove(uuid);
         LAST_UNLOCKED_MASK.remove(uuid);
         JOIN_GRACE_TICKS.remove(uuid);
@@ -142,6 +190,7 @@ public final class ServerTweakManager {
 
     public static void onPlayerRespawn(MinecraftServer server, ServerPlayer player) {
         UUID uuid = player.getUUID();
+        FLIGHT_FALL_GRACE_UNTIL.remove(uuid);
         PlayerTweakData data = PLAYER_DATA.computeIfAbsent(uuid, ignored -> new PlayerTweakData());
         long allowedMask = ServerConfig.getAllowedMask(server, player);
         long unlockedMask = getEffectiveUnlockedMask(server, player);
@@ -201,6 +250,143 @@ public final class ServerTweakManager {
         if (id != null && id.hasOpenAction() && id != TweakId.ENVIRONMENT_CONTROL) {
             DirectMenuHandler.openDirectMenu(player, id);
         }
+    }
+
+    public static void handleTeleport(MinecraftServer server, ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator() || !isTweakActive(player, TweakId.TELEPORT)) {
+            return;
+        }
+        ServerLevel level = player.level();
+        long now = level.getGameTime();
+        UUID uuid = player.getUUID();
+        Long cooldownUntil = TELEPORT_COOLDOWN_UNTIL.get(uuid);
+        if (cooldownUntil != null && now < cooldownUntil) {
+            return;
+        }
+
+        double maxDist = getTweakValue(player, TweakId.TELEPORT);
+        Vec3 eyePos = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        Vec3 endPos = eyePos.add(look.scale(maxDist));
+        BlockHitResult hit = level.clip(new ClipContext(
+                eyePos,
+                endPos,
+                ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE,
+                player
+        ));
+
+        Vec3 dest = findSafeTeleportDestination(level, player, eyePos, endPos, look, hit);
+        if (dest == null) {
+            player.sendOverlayMessage(
+                    Component.translatable("hypertweaks.message.teleport_no_safe_space").withStyle(ChatFormatting.RED)
+            );
+            return;
+        }
+
+        if (player.isPassenger()) {
+            player.stopRiding();
+        }
+        double oldX = player.getX();
+        double oldY = player.getY();
+        double oldZ = player.getZ();
+        level.sendParticles(ParticleTypes.PORTAL, oldX, oldY + 1.0, oldZ, 18, 0.3, 0.5, 0.3, 0.1);
+        level.playSound(null, oldX, oldY, oldZ, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 1.0F);
+
+        player.resetFallDistance();
+        player.teleportTo(dest.x, dest.y, dest.z);
+        level.sendParticles(ParticleTypes.PORTAL, dest.x, dest.y + 1.0, dest.z, 24, 0.3, 0.5, 0.3, 0.1);
+        level.playSound(null, dest.x, dest.y, dest.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 1.05F);
+        TELEPORT_COOLDOWN_UNTIL.put(uuid, now + TELEPORT_COOLDOWN_TICKS);
+    }
+
+    private static @Nullable Vec3 findSafeTeleportDestination(
+            ServerLevel level,
+            ServerPlayer player,
+            Vec3 eyePos,
+            Vec3 endPos,
+            Vec3 look,
+            BlockHitResult hit
+    ) {
+        if (hit.getType() == HitResult.Type.BLOCK) {
+            BlockPos hitPos = hit.getBlockPos();
+            Direction dir = hit.getDirection();
+            BlockPos facePos = hitPos.relative(dir);
+            if (dir == Direction.DOWN) {
+                BlockPos belowFace = facePos.below();
+                if (isSafeTeleportSpot(level, player, belowFace)) {
+                    return toFeetCenter(belowFace);
+                }
+            }
+            if (isSafeTeleportSpot(level, player, facePos)) {
+                return toFeetCenter(facePos);
+            }
+            if (dir.getAxis().isHorizontal()) {
+                BlockPos ledgeTop = hitPos.above();
+                if (isSafeTeleportSpot(level, player, ledgeTop)) {
+                    return toFeetCenter(ledgeTop);
+                }
+            }
+            double hitDist = hit.getLocation().distanceTo(eyePos);
+            for (double d = hitDist - 0.5; d >= 1.0; d -= 0.5) {
+                Vec3 sample = eyePos.add(look.scale(d));
+                BlockPos candidate = BlockPos.containing(sample);
+                if (isSafeTeleportSpot(level, player, candidate)) {
+                    return toFeetCenter(candidate);
+                }
+                if (isSafeTeleportSpot(level, player, candidate.above())) {
+                    return toFeetCenter(candidate.above());
+                }
+                if (isSafeTeleportSpot(level, player, candidate.below())) {
+                    return toFeetCenter(candidate.below());
+                }
+            }
+            return null;
+        }
+
+        double maxDist = endPos.distanceTo(eyePos);
+        for (double d = maxDist; d >= 1.0; d -= 0.5) {
+            Vec3 sample = eyePos.add(look.scale(d));
+            BlockPos candidate = BlockPos.containing(sample);
+            if (isSafeTeleportSpot(level, player, candidate)) {
+                return toFeetCenter(candidate);
+            }
+            if (isSafeTeleportSpot(level, player, candidate.above())) {
+                return toFeetCenter(candidate.above());
+            }
+            if (isSafeTeleportSpot(level, player, candidate.below())) {
+                return toFeetCenter(candidate.below());
+            }
+        }
+        return null;
+    }
+
+    private static boolean isSafeTeleportSpot(ServerLevel level, ServerPlayer player, BlockPos feetPos) {
+        if (feetPos.getY() < level.getMinY() || feetPos.getY() >= level.getMaxY() - 1) {
+            return false;
+        }
+        if (!level.isLoaded(feetPos)) {
+            return false;
+        }
+        BlockState feetState = level.getBlockState(feetPos);
+        BlockState headState = level.getBlockState(feetPos.above());
+        if (isHazard(feetState) || isHazard(headState)) {
+            return false;
+        }
+        AABB box = player.getDimensions(player.getPose()).makeBoundingBox(
+                feetPos.getX() + 0.5,
+                feetPos.getY(),
+                feetPos.getZ() + 0.5
+        );
+        return level.noCollision(player, box.deflate(1.0E-4));
+    }
+
+    private static boolean isHazard(BlockState state) {
+        return state.getFluidState().is(FluidTags.LAVA) || state.is(BlockTags.FIRE);
+    }
+
+    private static Vec3 toFeetCenter(BlockPos pos) {
+        return new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
     }
 
     public static void handleEnvironmentControl(MinecraftServer server, ServerPlayer player, HyperTweaksPayloads.C2SEnvironmentControlPayload payload) {
@@ -263,6 +449,7 @@ public final class ServerTweakManager {
         lastStrictSingleplayer = strictSingleplayer;
 
         boolean anyEnvControlActiveOrGrace = false;
+        Map<ServerLevel, List<ServerPlayer>> growthBoostPlayers = new HashMap<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             UUID uuid = player.getUUID();
             Integer grace = JOIN_GRACE_TICKS.get(uuid);
@@ -310,9 +497,22 @@ public final class ServerTweakManager {
                 }
             }
 
-            if (isEffective(data, usableMask, TweakId.ITEM_MAGNET) && player.isAlive() && !player.isSpectator()) {
+            if (isEffective(data, usableMask, TweakId.ITEM_MAGNET)
+                    && player.isAlive()
+                    && !player.isSpectator()
+                    && !player.isShiftKeyDown()) {
                 applyItemMagnet(player, data.getValue(TweakId.ITEM_MAGNET));
             }
+
+            if (isEffective(data, usableMask, TweakId.GROWTH_BOOST)
+                    && player.isAlive()
+                    && !player.isSpectator()) {
+                growthBoostPlayers.computeIfAbsent(player.level(), ignored -> new ArrayList<>()).add(player);
+            }
+        }
+
+        for (Map.Entry<ServerLevel, List<ServerPlayer>> entry : growthBoostPlayers.entrySet()) {
+            applyGrowthBoost(entry.getKey(), entry.getValue());
         }
 
         if (strictSingleplayer
@@ -587,6 +787,39 @@ public final class ServerTweakManager {
         return isTweakActive(player, TweakId.NO_FALL);
     }
 
+    public static boolean isFallDamageProtected(ServerPlayer player) {
+        if (isNoFallActive(player)) {
+            return true;
+        }
+        UUID uuid = player.getUUID();
+        Long graceUntil = FLIGHT_FALL_GRACE_UNTIL.get(uuid);
+        if (graceUntil == null) {
+            return false;
+        }
+        long now = player.level().getGameTime();
+        if (now <= graceUntil) {
+            return true;
+        }
+        FLIGHT_FALL_GRACE_UNTIL.remove(uuid, graceUntil);
+        return false;
+    }
+
+    public static boolean isFastChargeActive(ServerPlayer player) {
+        return isTweakActive(player, TweakId.FAST_CHARGE);
+    }
+
+    public static boolean isNoKnockbackActive(ServerPlayer player) {
+        return isTweakActive(player, TweakId.NO_KNOCKBACK);
+    }
+
+    public static boolean isUnbreakableActive(ServerPlayer player) {
+        return isTweakActive(player, TweakId.UNBREAKABLE);
+    }
+
+    public static boolean isGrowthBoostActive(ServerPlayer player) {
+        return isTweakActive(player, TweakId.GROWTH_BOOST);
+    }
+
     public static boolean isXpBoostActive(ServerPlayer player) {
         return isTweakActive(player, TweakId.XP_BOOST);
     }
@@ -713,6 +946,49 @@ public final class ServerTweakManager {
         } else {
             removeModifier(player, Attributes.ATTACK_SPEED, MOD_ATTACK_SPEED);
         }
+
+        if (isEffective(data, allowedMask, TweakId.NO_KNOCKBACK)) {
+            setModifier(player, Attributes.KNOCKBACK_RESISTANCE, MOD_NO_KNOCKBACK, 1.0, AttributeModifier.Operation.ADD_VALUE);
+            setModifier(player, Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, MOD_NO_EXPLOSION_KNOCKBACK, 1.0, AttributeModifier.Operation.ADD_VALUE);
+        } else {
+            removeModifier(player, Attributes.KNOCKBACK_RESISTANCE, MOD_NO_KNOCKBACK);
+            removeModifier(player, Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, MOD_NO_EXPLOSION_KNOCKBACK);
+        }
+
+        if (isEffective(data, allowedMask, TweakId.MOB_STEALTH)) {
+            if (ACTIVE_MOB_STEALTH.add(player.getUUID())) {
+                clearMobTargetsFor(player);
+            }
+        } else {
+            ACTIVE_MOB_STEALTH.remove(player.getUUID());
+        }
+    }
+
+    private static void clearMobTargetsFor(ServerPlayer player) {
+        ServerLevel level = player.level();
+        AABB box = player.getBoundingBox().inflate(64.0);
+        UUID playerUuid = player.getUUID();
+        List<Mob> mobs = level.getEntitiesOfClass(Mob.class, box, Mob::isAlive);
+        for (Mob mob : mobs) {
+            if (mob.getTarget() == player) {
+                mob.setTarget(null);
+            }
+            if (mob.getLastHurtByMob() == player) {
+                mob.setLastHurtByMob(null);
+            }
+            if (mob instanceof NeutralMob neutral && playerUuid.equals(neutral.getPersistentAngerTarget() != null ? neutral.getPersistentAngerTarget().getUUID() : null)) {
+                neutral.stopBeingAngry();
+            }
+            var brain = mob.getBrain();
+            if (brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET)
+                    && brain.getMemory(MemoryModuleType.ATTACK_TARGET).map(e -> e == player).orElse(false)) {
+                brain.eraseMemory(MemoryModuleType.ATTACK_TARGET);
+            }
+            if (brain.hasMemoryValue(MemoryModuleType.ANGRY_AT)
+                    && brain.getMemory(MemoryModuleType.ANGRY_AT).map(playerUuid::equals).orElse(false)) {
+                brain.eraseMemory(MemoryModuleType.ANGRY_AT);
+            }
+        }
     }
 
     private static void applyFlightTick(ServerPlayer player, PlayerTweakData data, long allowedMask) {
@@ -754,6 +1030,7 @@ public final class ServerTweakManager {
             }
             GRANTED_FLIGHT.add(uuid);
             MODIFIED_FLYING_SPEED.add(uuid);
+            FLIGHT_FALL_GRACE_UNTIL.remove(uuid);
             if (changed) {
                 player.onUpdateAbilities();
             }
@@ -782,6 +1059,7 @@ public final class ServerTweakManager {
             abilities.flying = false;
             abilities.setFlyingSpeed(DEFAULT_FLYING_SPEED);
             player.resetFallDistance();
+            FLIGHT_FALL_GRACE_UNTIL.put(uuid, player.level().getGameTime() + FLIGHT_FALL_GRACE_TICKS);
             player.onUpdateAbilities();
         } else if (hadSpeed) {
             abilities.setFlyingSpeed(DEFAULT_FLYING_SPEED);
@@ -789,14 +1067,131 @@ public final class ServerTweakManager {
         }
     }
 
+    private static void applyGrowthBoost(ServerLevel level, List<ServerPlayer> activePlayers) {
+        Map<Long, Integer> sectionMultipliers = new HashMap<>();
+        int minSectionY = level.getMinSectionY();
+        int maxSectionY = level.getMaxSectionY();
+
+        for (ServerPlayer player : activePlayers) {
+            int multiplier = Math.clamp((int) Math.round(getTweakValue(player, TweakId.GROWTH_BOOST)), 2, 10);
+            BlockPos pPos = player.blockPosition();
+            int minChunkX = SectionPos.blockToSectionCoord(pPos.getX() - GROWTH_BOOST_RADIUS);
+            int maxChunkX = SectionPos.blockToSectionCoord(pPos.getX() + GROWTH_BOOST_RADIUS);
+            int minChunkZ = SectionPos.blockToSectionCoord(pPos.getZ() - GROWTH_BOOST_RADIUS);
+            int maxChunkZ = SectionPos.blockToSectionCoord(pPos.getZ() + GROWTH_BOOST_RADIUS);
+            int minSecY = Math.max(minSectionY, SectionPos.blockToSectionCoord(pPos.getY() - GROWTH_BOOST_RADIUS));
+            int maxSecY = Math.min(maxSectionY, SectionPos.blockToSectionCoord(pPos.getY() + GROWTH_BOOST_RADIUS));
+
+            for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+                for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                    LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+                    if (chunk == null) {
+                        continue;
+                    }
+                    LevelChunkSection[] sections = chunk.getSections();
+                    for (int sy = minSecY; sy <= maxSecY; sy++) {
+                        int idx = level.getSectionIndexFromSectionY(sy);
+                        if (idx < 0 || idx >= sections.length) {
+                            continue;
+                        }
+                        LevelChunkSection section = sections[idx];
+                        if (section == null || !section.isRandomlyTickingBlocks()) {
+                            continue;
+                        }
+                        long key = SectionPos.asLong(cx, sy, cz);
+                        sectionMultipliers.merge(key, multiplier, Math::max);
+                    }
+                }
+            }
+        }
+
+        if (sectionMultipliers.isEmpty()) {
+            return;
+        }
+
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (Map.Entry<Long, Integer> entry : sectionMultipliers.entrySet()) {
+            long secLong = entry.getKey();
+            int cx = SectionPos.x(secLong);
+            int sy = SectionPos.y(secLong);
+            int cz = SectionPos.z(secLong);
+            LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+            if (chunk == null) {
+                continue;
+            }
+            int idx = level.getSectionIndexFromSectionY(sy);
+            LevelChunkSection section = chunk.getSection(idx);
+            if (section == null || !section.isRandomlyTickingBlocks()) {
+                continue;
+            }
+            int baseX = SectionPos.sectionToBlockCoord(cx);
+            int baseY = SectionPos.sectionToBlockCoord(sy);
+            int baseZ = SectionPos.sectionToBlockCoord(cz);
+            int samples = 6 * entry.getValue();
+
+            for (int i = 0; i < samples; i++) {
+                int lx = level.getRandom().nextInt(16);
+                int ly = level.getRandom().nextInt(16);
+                int lz = level.getRandom().nextInt(16);
+                BlockState state = section.getBlockState(lx, ly, lz);
+                if (!state.isRandomlyTicking() || !isBoostablePlant(state)) {
+                    continue;
+                }
+                int wx = baseX + lx;
+                int wy = baseY + ly;
+                int wz = baseZ + lz;
+                if (!isWithinAnyPlayerRadius(activePlayers, wx, wy, wz, GROWTH_BOOST_RADIUS)) {
+                    continue;
+                }
+                cursor.set(wx, wy, wz);
+                state.randomTick(level, cursor.immutable(), level.getRandom());
+            }
+        }
+    }
+
+    private static boolean isWithinAnyPlayerRadius(List<ServerPlayer> players, int x, int y, int z, int radius) {
+        int rSq = radius * radius;
+        for (ServerPlayer player : players) {
+            BlockPos p = player.blockPosition();
+            int dx = x - p.getX();
+            int dy = y - p.getY();
+            int dz = z - p.getZ();
+            if (dx * dx + dy * dy + dz * dz <= rSq) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isBoostablePlant(BlockState state) {
+        Block block = state.getBlock();
+        return block instanceof CropBlock
+                || block instanceof SaplingBlock
+                || block instanceof SugarCaneBlock
+                || block instanceof NetherWartBlock
+                || block instanceof CactusBlock
+                || block instanceof StemBlock
+                || block instanceof SweetBerryBushBlock
+                || block instanceof CocoaBlock
+                || block instanceof BambooStalkBlock
+                || block instanceof BambooSaplingBlock
+                || block instanceof GrowingPlantHeadBlock
+                || block instanceof PitcherCropBlock
+                || block instanceof ChorusFlowerBlock;
+    }
+
     private static void applyItemMagnet(ServerPlayer player, double radius) {
         ServerLevel level = player.level();
         AABB box = player.getBoundingBox().inflate(radius);
         Vec3 target = new Vec3(player.getX(), player.getY() + player.getBbHeight() * 0.5, player.getZ());
 
+        Inventory inv = player.getInventory();
+        boolean hasFreeSlot = inv.getFreeSlot() != -1;
         List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, box, item -> !item.isRemoved() && !item.hasPickUpDelay());
         for (ItemEntity item : items) {
-            pullEntityToward(item, target);
+            if (hasFreeSlot || inv.getSlotWithRemainingSpace(item.getItem()) != -1) {
+                pullEntityToward(item, target);
+            }
         }
 
         List<ExperienceOrb> orbs = level.getEntitiesOfClass(ExperienceOrb.class, box, orb -> !orb.isRemoved());
@@ -854,6 +1249,8 @@ public final class ServerTweakManager {
         removeModifier(player, Attributes.BLOCK_BREAK_SPEED, MOD_FAST_BREAK);
         removeModifier(player, Attributes.ATTACK_DAMAGE, MOD_ATTACK_DAMAGE);
         removeModifier(player, Attributes.ATTACK_SPEED, MOD_ATTACK_SPEED);
+        removeModifier(player, Attributes.KNOCKBACK_RESISTANCE, MOD_NO_KNOCKBACK);
+        removeModifier(player, Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, MOD_NO_EXPLOSION_KNOCKBACK);
     }
 
     private static void syncToPlayer(MinecraftServer server, ServerPlayer player, long allowedMask, long unlockedMask, PlayerTweakData data) {

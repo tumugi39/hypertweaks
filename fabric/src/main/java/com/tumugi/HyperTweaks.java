@@ -8,6 +8,7 @@ import com.tumugi.block.TrashCanBlock;
 import com.tumugi.block.XpStorageBlock;
 import com.tumugi.block.entity.XpStorageBlockEntity;
 import com.tumugi.item.ChunkUtilityBlockItem;
+import com.tumugi.item.XpStorageBlockItem;
 import com.tumugi.menu.DisenchantingTableMenu;
 import com.tumugi.menu.ItemDuplicatorMenu;
 import com.tumugi.menu.TrashCanMenu;
@@ -123,7 +124,7 @@ public class HyperTweaks implements ModInitializer {
         Item xpStorageItem = Registry.register(
                 BuiltInRegistries.ITEM,
                 ModRegistries.XP_STORAGE_ID,
-                new BlockItem(
+                new XpStorageBlockItem(
                         xpStorageBlock,
                         new Item.Properties().setId(ModRegistries.XP_STORAGE_ITEM_KEY).useBlockDescriptionPrefix()
                 )
@@ -194,6 +195,10 @@ public class HyperTweaks implements ModInitializer {
                 HyperTweaksPayloads.S2CPermissionSyncPayload.TYPE,
                 HyperTweaksPayloads.S2CPermissionSyncPayload.STREAM_CODEC
         );
+        PayloadTypeRegistry.clientboundPlay().register(
+                HyperTweaksPayloads.S2CChunkBorderPayload.TYPE,
+                HyperTweaksPayloads.S2CChunkBorderPayload.STREAM_CODEC
+        );
         PayloadTypeRegistry.serverboundPlay().register(
                 HyperTweaksPayloads.C2STweakUpdatePayload.TYPE,
                 HyperTweaksPayloads.C2STweakUpdatePayload.STREAM_CODEC
@@ -209,6 +214,10 @@ public class HyperTweaks implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(
                 HyperTweaksPayloads.C2SEnvironmentControlPayload.TYPE,
                 HyperTweaksPayloads.C2SEnvironmentControlPayload.STREAM_CODEC
+        );
+        PayloadTypeRegistry.serverboundPlay().register(
+                HyperTweaksPayloads.C2STeleportPayload.TYPE,
+                HyperTweaksPayloads.C2STeleportPayload.STREAM_CODEC
         );
 
         ServerPlayNetworking.registerGlobalReceiver(
@@ -233,6 +242,12 @@ public class HyperTweaks implements ModInitializer {
                 HyperTweaksPayloads.C2SEnvironmentControlPayload.TYPE,
                 (payload, context) -> context.server().execute(
                         () -> ServerTweakManager.handleEnvironmentControl(context.server(), context.player(), payload)
+                )
+        );
+        ServerPlayNetworking.registerGlobalReceiver(
+                HyperTweaksPayloads.C2STeleportPayload.TYPE,
+                (payload, context) -> context.server().execute(
+                        () -> ServerTweakManager.handleTeleport(context.server(), context.player())
                 )
         );
 

@@ -293,4 +293,54 @@ public final class HyperTweaksPayloads {
             return TYPE;
         }
     }
+
+    public record C2STeleportPayload() implements CustomPacketPayload {
+
+        public static final Type<C2STeleportPayload> TYPE = new Type<>(
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, "teleport")
+        );
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, C2STeleportPayload> STREAM_CODEC =
+                StreamCodec.unit(new C2STeleportPayload());
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record S2CChunkBorderPayload(
+            int chunkX,
+            int chunkZ,
+            int blockY,
+            int colorArgb,
+            int durationTicks
+    ) implements CustomPacketPayload {
+
+        public static final Type<S2CChunkBorderPayload> TYPE = new Type<>(
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, "chunk_border")
+        );
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, S2CChunkBorderPayload> STREAM_CODEC = StreamCodec.of(
+                (buf, payload) -> {
+                    buf.writeVarInt(payload.chunkX());
+                    buf.writeVarInt(payload.chunkZ());
+                    buf.writeVarInt(payload.blockY());
+                    buf.writeInt(payload.colorArgb());
+                    buf.writeVarInt(payload.durationTicks());
+                },
+                buf -> new S2CChunkBorderPayload(
+                        buf.readVarInt(),
+                        buf.readVarInt(),
+                        buf.readVarInt(),
+                        buf.readInt(),
+                        buf.readVarInt()
+                )
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
 }

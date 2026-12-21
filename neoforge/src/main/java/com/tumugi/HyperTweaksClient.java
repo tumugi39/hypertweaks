@@ -1,5 +1,6 @@
 package com.tumugi;
 
+import com.tumugi.client.ChunkBorderRenderer;
 import com.tumugi.client.ClientTweakState;
 import com.tumugi.client.HyperTweaksKeyMappings;
 import com.tumugi.client.gui.DisenchantingTableScreen;
@@ -14,6 +15,7 @@ import com.tumugi.menu.TrashCanMenu;
 import com.tumugi.menu.XpStorageMenu;
 import com.tumugi.network.HyperTweaksPayloads;
 import com.tumugi.registry.ModRegistries;
+import com.tumugi.tweak.TweakId;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.ClientRegistries;
@@ -49,6 +51,11 @@ public class HyperTweaksClient {
                 ClientPacketDistributor.sendToServer(payload);
             }
         });
+        CommonClass.setClientFastChargeProvider(player ->
+                player == Minecraft.getInstance().player && ClientTweakState.isEffectivelyEnabled(TweakId.FAST_CHARGE)
+                        ? ClientTweakState.getValue(TweakId.FAST_CHARGE)
+                        : 1.0
+        );
 
         eventBus.addListener(RegisterEvent.class, this::onRegisterClient);
         eventBus.addListener(RegisterKeyMappingsEvent.class, this::onRegisterKeyMappings);
@@ -91,6 +98,10 @@ public class HyperTweaksClient {
         event.register(
                 HyperTweaksPayloads.S2CPermissionSyncPayload.TYPE,
                 (payload, context) -> context.enqueueWork(() -> ClientTweakState.onPermissionSync(payload))
+        );
+        event.register(
+                HyperTweaksPayloads.S2CChunkBorderPayload.TYPE,
+                (payload, context) -> context.enqueueWork(() -> ChunkBorderRenderer.showChunkBorder(payload))
         );
     }
 }

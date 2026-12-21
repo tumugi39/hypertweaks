@@ -55,6 +55,17 @@ public enum TweakId {
             0.2,
             v -> String.format(Locale.ROOT, "%.1f blocks", v)
     ),
+    TELEPORT(
+            "teleport",
+            TweakCategory.MOVEMENT,
+            TweakUnlockTier.PHASE_3,
+            true,
+            32.0,
+            8.0,
+            128.0,
+            8.0,
+            v -> String.format(Locale.ROOT, "%.0f blocks", v)
+    ),
     ATTACK_DAMAGE(
             "attack_damage",
             TweakCategory.COMBAT,
@@ -70,6 +81,17 @@ public enum TweakId {
             "attack_speed",
             TweakCategory.COMBAT,
             TweakUnlockTier.PHASE_3,
+            true,
+            2.0,
+            1.5,
+            5.0,
+            0.5,
+            v -> String.format(Locale.ROOT, "x%.1f", v)
+    ),
+    FAST_CHARGE(
+            "fast_charge",
+            TweakCategory.COMBAT,
+            TweakUnlockTier.PHASE_2,
             true,
             2.0,
             1.5,
@@ -103,6 +125,17 @@ public enum TweakId {
             "mob_stealth",
             TweakCategory.COMBAT,
             TweakUnlockTier.PHASE_3,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            v -> ""
+    ),
+    NO_KNOCKBACK(
+            "no_knockback",
+            TweakCategory.COMBAT,
+            TweakUnlockTier.PHASE_2,
             false,
             0.0,
             0.0,
@@ -158,6 +191,28 @@ public enum TweakId {
             "xray",
             TweakCategory.PLAYER,
             TweakUnlockTier.PHASE_1,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            v -> ""
+    ),
+    CLEAR_VISION(
+            "clear_vision",
+            TweakCategory.PLAYER,
+            TweakUnlockTier.PHASE_2,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            v -> ""
+    ),
+    UNBREAKABLE(
+            "unbreakable",
+            TweakCategory.PLAYER,
+            TweakUnlockTier.PHASE_4,
             false,
             0.0,
             0.0,
@@ -269,6 +324,17 @@ public enum TweakId {
     ),
     SMELTING_BOOST(
             "smelting_boost",
+            TweakCategory.UTILITY,
+            TweakUnlockTier.PHASE_2,
+            true,
+            4.0,
+            2.0,
+            10.0,
+            1.0,
+            v -> String.format(Locale.ROOT, "x%.0f", v)
+    ),
+    GROWTH_BOOST(
+            "growth_boost",
             TweakCategory.UTILITY,
             TweakUnlockTier.PHASE_2,
             true,

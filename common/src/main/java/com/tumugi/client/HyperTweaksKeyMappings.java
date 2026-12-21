@@ -18,6 +18,7 @@ public final class HyperTweaksKeyMappings {
     public static final Identifier CATEGORY_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "general");
 
     private static KeyMapping openGuiKey;
+    private static KeyMapping teleportUseKey;
     private static final Map<TweakId, KeyMapping> TOGGLE_KEYS = new EnumMap<>(TweakId.class);
     private static final Map<TweakId, KeyMapping> OPEN_KEYS = new EnumMap<>(TweakId.class);
     private static final List<KeyMapping> ALL_KEYS = new ArrayList<>();
@@ -36,6 +37,14 @@ public final class HyperTweaksKeyMappings {
                 category
         );
         ALL_KEYS.add(openGuiKey);
+
+        teleportUseKey = new KeyMapping(
+                "key.hypertweaks.use.teleport",
+                InputConstants.Type.KEYBOARD,
+                InputConstants.UNKNOWN.getValue(),
+                category
+        );
+        ALL_KEYS.add(teleportUseKey);
 
         for (TweakId id : TweakId.values()) {
             KeyMapping key = new KeyMapping(
@@ -70,6 +79,11 @@ public final class HyperTweaksKeyMappings {
         }
         while (openGuiKey.consumeClick()) {
             minecraft.gui.setScreen(new HyperTweaksScreen());
+        }
+        if (teleportUseKey != null) {
+            while (teleportUseKey.consumeClick()) {
+                ClientTweakState.triggerTeleport();
+            }
         }
         for (Map.Entry<TweakId, KeyMapping> entry : TOGGLE_KEYS.entrySet()) {
             while (entry.getValue().consumeClick()) {

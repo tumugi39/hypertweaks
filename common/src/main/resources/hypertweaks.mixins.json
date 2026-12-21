@@ -10,12 +10,15 @@
     "MixinMob",
     "MixinExperienceOrb",
     "MixinLivingEntity",
+    "MixinItemStack",
     "MixinBlockDrops",
     "MixinAbstractFurnaceBlockEntity",
     "MixinNaturalSpawner"
   ],
   "client": [
     "MixinLightmapRenderStateExtractor",
+    "MixinFogRenderer",
+    "MixinScreenEffectRenderer",
     "MixinBlock",
     "MixinBlockStateBase",
     "MixinVisGraph",

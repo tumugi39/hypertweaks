@@ -5,16 +5,22 @@
   "key.hypertweaks.toggle.speed_boost": "移動速度ブースト 切替",
   "key.hypertweaks.toggle.no_fall": "落下ダメージ無効 切替",
   "key.hypertweaks.toggle.step_assist": "ステップアシスト 切替",
+  "key.hypertweaks.toggle.teleport": "瞬間移動 切替",
+  "key.hypertweaks.use.teleport": "瞬間移動を実行",
   "key.hypertweaks.toggle.attack_damage": "攻撃力増加 切替",
   "key.hypertweaks.toggle.attack_speed": "攻撃速度ブースト 切替",
+  "key.hypertweaks.toggle.fast_charge": "遠距離武器の高速チャージ 切替",
   "key.hypertweaks.toggle.xp_boost": "経験値ブースト 切替",
   "key.hypertweaks.toggle.drop_boost": "ドロップ増加 切替",
   "key.hypertweaks.toggle.mob_stealth": "モブステルス 切替",
+  "key.hypertweaks.toggle.no_knockback": "ノックバック無効 切替",
   "key.hypertweaks.toggle.god_mode": "無敵モード 切替",
   "key.hypertweaks.toggle.no_hunger": "空腹なし 切替",
   "key.hypertweaks.toggle.keep_inventory": "キープインベントリ 切替",
   "key.hypertweaks.toggle.fullbright": "フルブライト 切替",
   "key.hypertweaks.toggle.xray": "X-Ray 切替",
+  "key.hypertweaks.toggle.clear_vision": "水中・溶岩視界クリア 切替",
+  "key.hypertweaks.toggle.unbreakable": "耐久値無限 切替",
   "key.hypertweaks.toggle.item_magnet": "アイテムマグネット 切替",
   "key.hypertweaks.toggle.extended_reach": "リーチ延長 切替",
   "key.hypertweaks.toggle.fast_break": "高速採掘 切替",
@@ -23,8 +29,9 @@
   "key.hypertweaks.toggle.area_mine": "範囲破壊 切替",
   "key.hypertweaks.toggle.right_click_harvest": "右クリック収穫＆再植え付け 切替",
   "key.hypertweaks.toggle.auto_smelt": "採掘時自動精錬 切替",
-  "key.hypertweaks.toggle.auto_refill": "ブロック自動補充 切替",
+  "key.hypertweaks.toggle.auto_refill": "自動補充 切替",
   "key.hypertweaks.toggle.smelting_boost": "精錬速度ブースト 切替",
+  "key.hypertweaks.toggle.growth_boost": "成長速度ブースト 切替",
   "key.hypertweaks.toggle.direct_crafting_table": "ダイレクト作業台 切替",
   "key.hypertweaks.open.direct_crafting_table": "ダイレクト作業台を開く",
   "key.hypertweaks.toggle.direct_anvil": "ダイレクト金床 切替",
@@ -102,6 +109,8 @@
   "hypertweaks.message.locked_singleplayer_only": "[Hyper Tweaks] %s はシングルプレイ限定です。",
   "hypertweaks.message.locked_not_unlocked": "[Hyper Tweaks] %s は未解放です（解放条件: %s）",
   "hypertweaks.message.enable_before_open": "[Hyper Tweaks] 開く前に %s を ON にしてください。",
+  "hypertweaks.message.enable_before_use": "[Hyper Tweaks] 使用する前に %s を ON にしてください。",
+  "hypertweaks.message.teleport_no_safe_space": "[Hyper Tweaks] 照準先に安全な瞬間移動先が見つかりません。",
   "hypertweaks.message.env_locked_lan": "[Hyper Tweaks] LAN 公開が開始されたため、環境コントロールをロックし時間・天気の固定を解除しました。",
   "hypertweaks.message.unlocked": "[Hyper Tweaks] 機能を解放しました: %s",
   "hypertweaks.message.unlocked_phase": "[Hyper Tweaks] %s 達成！機能を解放しました: %s",
@@ -167,6 +176,9 @@
   "hypertweaks.disenchanting_table.title": "アンエンチャントテーブル",
   "hypertweaks.disenchanting_table.mode.one": "モード: 1つずつ抽出",
   "hypertweaks.disenchanting_table.mode.all": "モード: すべて一括",
+  "hypertweaks.disenchanting_table.target_all": "対象: すべて (%d件)",
+  "hypertweaks.disenchanting_table.target_none": "—",
+  "hypertweaks.disenchanting_table.target_index": "%s (%d/%d)",
   "hypertweaks.disenchanting_table.curse_blocked": "呪いのエンチャントはサバイバルでは解除できません",
   "hypertweaks.disenchanting_table.xp_refund": "返還経験値: +%d〜%d XP",
 
@@ -186,6 +198,8 @@
   "hypertweaks.xp_storage.btn.minus_1000": "-1000",
   "hypertweaks.xp_storage.btn.withdraw_1lv": "+1 Lv",
   "hypertweaks.xp_storage.btn.withdraw_all": "すべて",
+  "hypertweaks.xp_storage.tooltip.stored": "貯蔵経験値: %s XP (Lv.%d 相当)",
+  "hypertweaks.xp_storage.tooltip.empty": "貯蔵経験値: 0 XP",
 
   "block.hypertweaks.spawn_blocker": "湧き潰しブロック",
   "item.hypertweaks.spawn_blocker": "湧き潰しブロック",
@@ -197,7 +211,7 @@
   "hypertweaks.chunk_loader.status_active_unlimited": "[Hyper Tweaks] チャンク (%d, %d) でチャンクローダーが稼働中です（設置数: %d / 無制限）。",
 
   "hypertweaks.tweak.flight": "サバイバル飛行",
-  "hypertweaks.tweak.flight.desc": "サバイバルモードでも飛行でき、クリエイティブ中の飛行速度も変更できます。",
+  "hypertweaks.tweak.flight.desc": "サバイバルモードでも飛行でき、クリエイティブ中の飛行速度も変更できます（無効化後5秒間は落下ダメージ無効）。",
   "hypertweaks.param.flight": "速度",
 
   "hypertweaks.tweak.speed_boost": "移動速度ブースト",
@@ -211,6 +225,10 @@
   "hypertweaks.tweak.step_assist.desc": "ジャンプせずに段差を自動で登れるようにします。",
   "hypertweaks.param.step_assist": "高さ",
 
+  "hypertweaks.tweak.teleport": "瞬間移動",
+  "hypertweaks.tweak.teleport.desc": "実行キーを押すと照準先の安全な空間へ瞬間移動します。",
+  "hypertweaks.param.teleport": "最大距離",
+
   "hypertweaks.tweak.attack_damage": "攻撃力増加",
   "hypertweaks.tweak.attack_damage.desc": "プレイヤーの攻撃ダメージを倍率強化します。",
   "hypertweaks.param.attack_damage": "倍率",
@@ -218,6 +236,10 @@
   "hypertweaks.tweak.attack_speed": "攻撃速度ブースト",
   "hypertweaks.tweak.attack_speed.desc": "武器の攻撃クールダウン速度を倍率強化します。",
   "hypertweaks.param.attack_speed": "倍率",
+
+  "hypertweaks.tweak.fast_charge": "遠距離武器の高速チャージ",
+  "hypertweaks.tweak.fast_charge.desc": "弓・クロスボウ・トライデントの引き絞り／装填速度を倍率強化します。",
+  "hypertweaks.param.fast_charge": "倍率",
 
   "hypertweaks.tweak.xp_boost": "経験値ブースト",
   "hypertweaks.tweak.xp_boost.desc": "経験値オーブ回収時の獲得経験値を倍率増加します。",
@@ -228,7 +250,10 @@
   "hypertweaks.param.drop_boost": "倍率",
 
   "hypertweaks.tweak.mob_stealth": "モブステルス",
-  "hypertweaks.tweak.mob_stealth.desc": "敵対モブに視認・ターゲットされなくなります。",
+  "hypertweaks.tweak.mob_stealth.desc": "敵対モブに視認・ターゲットされなくなります（ON時に既存ターゲットも解除）。",
+
+  "hypertweaks.tweak.no_knockback": "ノックバック無効",
+  "hypertweaks.tweak.no_knockback.desc": "攻撃や爆発によるノックバックを完全に無効化します。",
 
   "hypertweaks.tweak.god_mode": "無敵モード",
   "hypertweaks.tweak.god_mode.desc": "あらゆるダメージを無効化します。",
@@ -245,8 +270,14 @@
   "hypertweaks.tweak.xray": "X-Ray",
   "hypertweaks.tweak.xray.desc": "鉱石・スポナー・チェスト・設定ブロック以外を透過表示します。",
 
+  "hypertweaks.tweak.clear_vision": "水中・溶岩視界クリア",
+  "hypertweaks.tweak.clear_vision.desc": "水中および溶岩内の霧・オーバーレイを取り除き、視界をクリアにします。",
+
+  "hypertweaks.tweak.unbreakable": "耐久値無限",
+  "hypertweaks.tweak.unbreakable.desc": "使用しているツール・武器・防具の耐久値が減らなくなります。",
+
   "hypertweaks.tweak.item_magnet": "アイテムマグネット",
-  "hypertweaks.tweak.item_magnet.desc": "周囲のドロップアイテムと経験値オーブを自動回収します。",
+  "hypertweaks.tweak.item_magnet.desc": "周囲のドロップアイテムと経験値オーブを自動回収します（スニーク中・インベントリ満杯時は停止）。",
   "hypertweaks.param.item_magnet": "半径",
 
   "hypertweaks.tweak.extended_reach": "リーチ延長",
@@ -258,14 +289,14 @@
   "hypertweaks.param.fast_break": "倍率",
 
   "hypertweaks.tweak.vein_mine": "一括破壊",
-  "hypertweaks.tweak.vein_mine.desc": "隣接する鉱石や原木をまとめて連鎖破壊します。",
+  "hypertweaks.tweak.vein_mine.desc": "隣接する鉱石や原木をまとめて連鎖破壊します（スニーク中は一時無効）。",
   "hypertweaks.param.vein_mine": "最大数",
 
   "hypertweaks.tweak.vein_mine_all": "一括破壊: 全ブロック対象",
   "hypertweaks.tweak.vein_mine_all.desc": "ON にすると鉱石・原木以外の同種ブロックも一括破壊の対象にします。",
 
   "hypertweaks.tweak.area_mine": "範囲破壊",
-  "hypertweaks.tweak.area_mine.desc": "掘った面を中心に 3x3 〜 7x7 の範囲の同種ブロックをまとめて破壊します。",
+  "hypertweaks.tweak.area_mine.desc": "掘った面を中心に 3x3 〜 7x7 の範囲の同種ブロックをまとめて破壊します（スニーク中は一時無効）。",
   "hypertweaks.param.area_mine": "範囲",
 
   "hypertweaks.tweak.right_click_harvest": "右クリック収穫＆再植え付け",
@@ -274,12 +305,16 @@
   "hypertweaks.tweak.auto_smelt": "採掘時自動精錬",
   "hypertweaks.tweak.auto_smelt.desc": "銅・鉄・金鉱石（深層岩含む）と古代の残骸の採掘ドロップをすべて自動精錬します（シルクタッチ優先）。",
 
-  "hypertweaks.tweak.auto_refill": "ブロック自動補充",
-  "hypertweaks.tweak.auto_refill.desc": "手元のブロックを使い切った際、インベントリから自動補充します（オフハンド対応）。",
+  "hypertweaks.tweak.auto_refill": "自動補充",
+  "hypertweaks.tweak.auto_refill.desc": "ブロック・食料・ツール等の手元アイテムを使い切ったり破損した際、インベントリから自動補充します（オフハンド対応）。",
 
   "hypertweaks.tweak.smelting_boost": "精錬速度ブースト",
   "hypertweaks.tweak.smelting_boost.desc": "周囲16ブロック以内のかまど・溶鉱炉・燻製器の精錬速度を強化します。",
   "hypertweaks.param.smelting_boost": "倍率",
+
+  "hypertweaks.tweak.growth_boost": "成長速度ブースト",
+  "hypertweaks.tweak.growth_boost.desc": "周囲16ブロック以内の作物・苗木・サトウキビ・ネザーウォート等の成長を加速します。",
+  "hypertweaks.param.growth_boost": "倍率",
 
   "hypertweaks.tweak.direct_crafting_table": "ダイレクト作業台",
   "hypertweaks.tweak.direct_crafting_table.desc": "作業台を持たずに設定画面やキーから直接開けます。",
