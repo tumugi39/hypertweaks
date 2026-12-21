@@ -4,8 +4,10 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.tumugi.Constants;
+import com.tumugi.block.XpStorageBlock;
 import com.tumugi.block.entity.XpStorageBlockEntity;
 import com.tumugi.config.ServerConfig;
+import com.tumugi.menu.DisenchantingTableMenu;
 import com.tumugi.platform.Services;
 import com.tumugi.registry.ModRegistries;
 import com.tumugi.server.ChunkBlockManager;
@@ -24,6 +26,9 @@ import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -32,10 +37,23 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootTable;
 
@@ -64,6 +82,9 @@ public final class HyperTweaksGameTests {
         map.put("spawn_blocker_blocks_and_cleans_up", HyperTweaksGameTests::spawnBlockerBlocksAndCleansUp);
         map.put("chunk_loader_forces_and_unforces_chunk", HyperTweaksGameTests::chunkLoaderForcesAndUnforcesChunk);
         map.put("xp_storage_block_entity_operations", HyperTweaksGameTests::xpStorageBlockEntityOperations);
+        map.put("xp_storage_tooltip_data", HyperTweaksGameTests::xpStorageTooltipData);
+        map.put("trash_can_hopper_insertion", HyperTweaksGameTests::trashCanHopperInsertion);
+        map.put("disenchanting_table_target_selection", HyperTweaksGameTests::disenchantingTableTargetSelection);
         map.put("phase_system_and_clamping", HyperTweaksGameTests::phaseSystemAndClamping);
         map.put("commands_registered_and_phase_range", HyperTweaksGameTests::commandsRegisteredAndPhaseRange);
         TESTS = Collections.unmodifiableMap(map);
@@ -227,15 +248,121 @@ public final class HyperTweaksGameTests {
         helper.assertValueEqual(TweakId.GOD_MODE.defaultUnlockTier(), TweakUnlockTier.PHASE_4, "god_mode phase");
         helper.assertValueEqual(TweakId.KEEP_INVENTORY.defaultUnlockTier(), TweakUnlockTier.NONE, "keep_inventory phase");
 
+        // Ver 1.1.0 new tweaks
+        helper.assertValueEqual(TweakId.TELEPORT.defaultUnlockTier(), TweakUnlockTier.PHASE_3, "teleport phase");
+        helper.assertValueEqual(TweakId.FAST_CHARGE.defaultUnlockTier(), TweakUnlockTier.PHASE_2, "fast_charge phase");
+        helper.assertValueEqual(TweakId.NO_KNOCKBACK.defaultUnlockTier(), TweakUnlockTier.PHASE_2, "no_knockback phase");
+        helper.assertValueEqual(TweakId.CLEAR_VISION.defaultUnlockTier(), TweakUnlockTier.PHASE_2, "clear_vision phase");
+        helper.assertValueEqual(TweakId.UNBREAKABLE.defaultUnlockTier(), TweakUnlockTier.PHASE_4, "unbreakable phase");
+        helper.assertValueEqual(TweakId.GROWTH_BOOST.defaultUnlockTier(), TweakUnlockTier.PHASE_2, "growth_boost phase");
+
         PlayerTweakData data = new PlayerTweakData();
         data.setValue(TweakId.EXTENDED_REACH, 16.0);
         helper.assertValueEqual(data.getValue(TweakId.EXTENDED_REACH), 15.0, "extended_reach clamped max");
+        data.setValue(TweakId.TELEPORT, 256.0);
+        helper.assertValueEqual(data.getValue(TweakId.TELEPORT), 128.0, "teleport clamped max");
+        data.setValue(TweakId.TELEPORT, 2.0);
+        helper.assertValueEqual(data.getValue(TweakId.TELEPORT), 8.0, "teleport clamped min");
+        data.setValue(TweakId.FAST_CHARGE, 9.0);
+        helper.assertValueEqual(data.getValue(TweakId.FAST_CHARGE), 5.0, "fast_charge clamped max");
+        data.setValue(TweakId.GROWTH_BOOST, 20.0);
+        helper.assertValueEqual(data.getValue(TweakId.GROWTH_BOOST), 10.0, "growth_boost clamped max");
 
         data.setEnabled(TweakId.FLIGHT, true);
         long mask = data.toMask();
         data.clearEnabled();
         data.applyMask(mask);
         helper.assertTrue(data.isEnabled(TweakId.FLIGHT), "PlayerTweakData mask round-trip");
+        helper.succeed();
+    }
+
+    public static void xpStorageTooltipData(GameTestHelper helper) {
+        ItemStack fresh = new ItemStack(ModRegistries.xpStorage());
+        helper.assertValueEqual(XpStorageBlock.getStoredXpFromStack(fresh), 0, "fresh XP Storage stack storedXp");
+
+        CustomData.update(DataComponents.CUSTOM_DATA, fresh, tag -> tag.putInt("StoredXp", 1234));
+        helper.assertValueEqual(XpStorageBlock.getStoredXpFromStack(fresh), 1234, "stored XP read from stack");
+
+        CustomData.update(DataComponents.CUSTOM_DATA, fresh, tag -> tag.putInt("StoredXp", -50));
+        helper.assertValueEqual(XpStorageBlock.getStoredXpFromStack(fresh), 0, "negative stored XP clamped to 0");
+        helper.succeed();
+    }
+
+    public static void trashCanHopperInsertion(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos trashRel = new BlockPos(0, 0, 0);
+        BlockPos hopperRel = new BlockPos(0, 1, 0);
+        BlockPos trashAbs = helper.absolutePos(trashRel);
+        BlockPos hopperAbs = helper.absolutePos(hopperRel);
+
+        try {
+            helper.setBlock(trashRel, ModRegistries.trashCanBlock());
+            BlockState hopperState = Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN);
+            helper.setBlock(hopperRel, hopperState);
+
+            Container trashContainer = HopperBlockEntity.getContainerAt(level, trashAbs);
+            helper.assertTrue(trashContainer instanceof WorldlyContainer, "Trash Can must expose WorldlyContainer to hoppers");
+            WorldlyContainer worldly = (WorldlyContainer) trashContainer;
+            helper.assertTrue(
+                    worldly.canPlaceItemThroughFace(0, new ItemStack(Items.COBBLESTONE), Direction.UP),
+                    "Trash Can must accept hopper insertion from above"
+            );
+            helper.assertFalse(
+                    worldly.canTakeItemThroughFace(0, new ItemStack(Items.COBBLESTONE), Direction.DOWN),
+                    "Trash Can must not allow extraction"
+            );
+
+            BlockEntity hopperBe = level.getBlockEntity(hopperAbs);
+            helper.assertTrue(hopperBe instanceof HopperBlockEntity, "Expected HopperBlockEntity");
+            HopperBlockEntity hopper = (HopperBlockEntity) hopperBe;
+            hopper.setItem(0, new ItemStack(Items.COBBLESTONE, 1));
+            HopperBlockEntity.pushItemsTick(level, hopperAbs, hopperState, hopper);
+
+            helper.assertTrue(hopper.getItem(0).isEmpty(), "Hopper should push item into Trash Can and void it");
+            helper.assertTrue(trashContainer.getItem(0).isEmpty(), "Trash Can void container should remain empty");
+        } finally {
+            helper.setBlock(hopperRel, Blocks.AIR);
+            helper.setBlock(trashRel, Blocks.AIR);
+        }
+        helper.succeed();
+    }
+
+    public static void disenchantingTableTargetSelection(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var enchRegistry = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        Holder<Enchantment> efficiency = enchRegistry.getHolderOrThrow(Enchantments.EFFICIENCY);
+        Holder<Enchantment> unbreaking = enchRegistry.getHolderOrThrow(Enchantments.UNBREAKING);
+
+        ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
+        ItemEnchantments.Mutable enchMut = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        enchMut.set(efficiency, 5);
+        enchMut.set(unbreaking, 3);
+        pickaxe.set(DataComponents.ENCHANTMENTS, enchMut.toImmutable());
+
+        DisenchantingTableMenu menu = new DisenchantingTableMenu(1, player.getInventory());
+        menu.getSlot(0).set(pickaxe);
+        menu.getSlot(1).set(new ItemStack(Items.BOOK, 2));
+
+        // Sorted alphabetically by registered name: minecraft:efficiency (0), minecraft:unbreaking (1)
+        ItemStack firstOut = menu.getSlot(2).getItem();
+        helper.assertFalse(firstOut.isEmpty(), "Result book should be ready for first enchantment");
+        ItemEnchantments firstStored = firstOut.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+        helper.assertValueEqual(firstStored.getLevel(efficiency), 5, "first selected enchantment should be Efficiency V");
+        helper.assertValueEqual(firstStored.getLevel(unbreaking), 0, "first selected book should not include Unbreaking");
+
+        helper.assertTrue(menu.clickMenuButton(player, DisenchantingTableMenu.BUTTON_NEXT_ENCHANT), "click next enchant button");
+        ItemStack secondOut = menu.getSlot(2).getItem();
+        helper.assertFalse(secondOut.isEmpty(), "Result book should be ready for second enchantment");
+        ItemEnchantments secondStored = secondOut.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+        helper.assertValueEqual(secondStored.getLevel(unbreaking), 3, "second selected enchantment should be Unbreaking III");
+        helper.assertValueEqual(secondStored.getLevel(efficiency), 0, "second selected book should not include Efficiency");
+
+        // Taking result removes only the selected enchantment (Unbreaking), keeping Efficiency V on the pickaxe
+        menu.getSlot(2).onTake(player, secondOut);
+        ItemEnchantments remaining = menu.getSlot(0).getItem().getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        helper.assertValueEqual(remaining.getLevel(efficiency), 5, "Efficiency V should remain on pickaxe");
+        helper.assertValueEqual(remaining.getLevel(unbreaking), 0, "Unbreaking III should have been extracted");
         helper.succeed();
     }
 

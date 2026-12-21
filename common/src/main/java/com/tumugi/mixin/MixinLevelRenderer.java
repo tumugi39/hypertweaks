@@ -1,5 +1,6 @@
 package com.tumugi.mixin;
 
+import com.tumugi.client.ChunkBorderRenderer;
 import com.tumugi.client.XRayHighlightRenderer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -33,5 +34,6 @@ public class MixinLevelRenderer {
             CallbackInfo ci
     ) {
         XRayHighlightRenderer.renderOutlines(camera);
+        ChunkBorderRenderer.renderBorders(camera);
     }
 }

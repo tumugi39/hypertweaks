@@ -35,6 +35,21 @@ public class HyperTweaksFabricGameTest {
     }
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void xpStorageTooltipData(GameTestHelper helper) {
+        HyperTweaksGameTests.xpStorageTooltipData(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void trashCanHopperInsertion(GameTestHelper helper) {
+        HyperTweaksGameTests.trashCanHopperInsertion(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void disenchantingTableTargetSelection(GameTestHelper helper) {
+        HyperTweaksGameTests.disenchantingTableTargetSelection(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void phaseSystemAndClamping(GameTestHelper helper) {
         HyperTweaksGameTests.phaseSystemAndClamping(helper);
     }

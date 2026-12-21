@@ -40,6 +40,21 @@ public class HyperTweaksNeoForgeGameTest {
     }
 
     @GameTest(template = "empty")
+    public static void xpStorageTooltipData(GameTestHelper helper) {
+        HyperTweaksGameTests.xpStorageTooltipData(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void trashCanHopperInsertion(GameTestHelper helper) {
+        HyperTweaksGameTests.trashCanHopperInsertion(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void disenchantingTableTargetSelection(GameTestHelper helper) {
+        HyperTweaksGameTests.disenchantingTableTargetSelection(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void phaseSystemAndClamping(GameTestHelper helper) {
         HyperTweaksGameTests.phaseSystemAndClamping(helper);
     }

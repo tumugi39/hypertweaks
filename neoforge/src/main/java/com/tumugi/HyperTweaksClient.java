@@ -1,5 +1,6 @@
 package com.tumugi;
 
+import com.tumugi.client.ChunkBorderRenderer;
 import com.tumugi.client.ClientTweakState;
 import com.tumugi.client.HyperTweaksKeyMappings;
 import com.tumugi.client.gui.DisenchantingTableScreen;
@@ -9,6 +10,7 @@ import com.tumugi.client.gui.TrashCanScreen;
 import com.tumugi.client.gui.XpStorageScreen;
 import com.tumugi.config.ClientConfig;
 import com.tumugi.registry.ModRegistries;
+import com.tumugi.tweak.TweakId;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -36,6 +38,12 @@ public class HyperTweaksClient {
         );
 
         CommonClass.setClientPermissionSyncHandler(ClientTweakState::onPermissionSync);
+        CommonClass.setClientChunkBorderHandler(ChunkBorderRenderer::showChunkBorder);
+        CommonClass.setClientFastChargeProvider(player ->
+                player == Minecraft.getInstance().player && ClientTweakState.isEffectivelyEnabled(TweakId.FAST_CHARGE)
+                        ? ClientTweakState.getValue(TweakId.FAST_CHARGE)
+                        : 1.0
+        );
 
         CommonClass.setClientPacketSender(payload -> {
             ClientPacketListener connection = Minecraft.getInstance().getConnection();

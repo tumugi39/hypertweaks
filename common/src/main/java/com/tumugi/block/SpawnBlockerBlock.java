@@ -1,6 +1,8 @@
 package com.tumugi.block;
 
 import com.tumugi.config.ServerConfig;
+import com.tumugi.network.HyperTweaksPayloads;
+import com.tumugi.platform.Services;
 import com.tumugi.server.ChunkBlockManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -62,6 +64,10 @@ public class SpawnBlockerBlock extends Block {
             } else {
                 int chunkX = SectionPos.blockToSectionCoord(pos.getX());
                 int chunkZ = SectionPos.blockToSectionCoord(pos.getZ());
+                Services.PLATFORM.sendToPlayer(
+                        serverPlayer,
+                        new HyperTweaksPayloads.S2CChunkBorderPayload(chunkX, chunkZ, pos.getY(), 0xFF38D9FF, 160)
+                );
                 serverPlayer.sendSystemMessage(
                         Component.translatable("hypertweaks.spawn_blocker.status_active", chunkX, chunkZ)
                                 .withStyle(ChatFormatting.AQUA)

@@ -21,7 +21,7 @@ public abstract class MixinServerPlayer {
             cir.setReturnValue(false);
             return;
         }
-        if (ServerTweakManager.isNoFallActive(self) && source.is(DamageTypeTags.IS_FALL)) {
+        if (ServerTweakManager.isFallDamageProtected(self) && source.is(DamageTypeTags.IS_FALL)) {
             cir.setReturnValue(false);
         }
     }

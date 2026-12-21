@@ -51,7 +51,7 @@ public final class MiningTweakHandler {
         BlockState originState = BREAKING_STATE.get();
         BREAKING_STATE.remove();
 
-        if (!destroyed || originState == null || originState.isAir() || player.isSpectator()) {
+        if (!destroyed || originState == null || originState.isAir() || player.isSpectator() || player.isShiftKeyDown()) {
             return;
         }
 

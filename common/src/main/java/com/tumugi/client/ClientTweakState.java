@@ -272,6 +272,7 @@ public final class ClientTweakState {
         SYNCED_PHASE_REQUIREMENTS.clear();
         updateEffectiveMask();
         XRayHighlightRenderer.invalidateCache();
+        ChunkBorderRenderer.clear();
         reloadChunksIfXRayChanged(xrayBefore);
     }
 
@@ -411,6 +412,46 @@ public final class ClientTweakState {
         } else {
             Services.PLATFORM.sendToServer(new HyperTweaksPayloads.C2SOpenDirectMenuPayload(id.id()));
         }
+    }
+
+    public static void triggerTeleport() {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (!serverHandshakeReceived) {
+            if (player != null) {
+                player.displayClientMessage(Component.translatable("hypertweaks.message.locked_no_server").withStyle(ChatFormatting.RED), true);
+            }
+            return;
+        }
+        if (!serverAllowed) {
+            if (player != null) {
+                player.displayClientMessage(Component.translatable("hypertweaks.message.locked_no_permission").withStyle(ChatFormatting.RED), true);
+            }
+            return;
+        }
+        if (!isAllowed(TweakId.TELEPORT)) {
+            if (player != null) {
+                player.displayClientMessage(Component.translatable("hypertweaks.message.locked_disabled_by_server", TweakId.TELEPORT.displayName()).withStyle(ChatFormatting.RED), true);
+            }
+            return;
+        }
+        if (!isUnlocked(TweakId.TELEPORT)) {
+            if (player != null) {
+                player.displayClientMessage(Component.translatable(
+                        "hypertweaks.message.locked_not_unlocked",
+                        TweakId.TELEPORT.displayName(),
+                        getLockRequirementText(TweakId.TELEPORT)
+                ).withStyle(ChatFormatting.GOLD), true);
+            }
+            return;
+        }
+        if (!isEffectivelyEnabled(TweakId.TELEPORT)) {
+            if (player != null) {
+                player.displayClientMessage(Component.translatable("hypertweaks.message.enable_before_use", TweakId.TELEPORT.displayName()).withStyle(ChatFormatting.GOLD), true);
+            }
+            return;
+        }
+        Services.PLATFORM.sendToServer(new HyperTweaksPayloads.C2STeleportPayload());
     }
 
     public static void sendEnvironmentAction(int action, long value) {

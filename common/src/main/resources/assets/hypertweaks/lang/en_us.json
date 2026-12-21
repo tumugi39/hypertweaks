@@ -5,16 +5,22 @@
   "key.hypertweaks.toggle.speed_boost": "Toggle Speed Boost",
   "key.hypertweaks.toggle.no_fall": "Toggle No Fall Damage",
   "key.hypertweaks.toggle.step_assist": "Toggle Step Assist",
+  "key.hypertweaks.toggle.teleport": "Toggle Teleport",
+  "key.hypertweaks.use.teleport": "Trigger Teleport",
   "key.hypertweaks.toggle.attack_damage": "Toggle Attack Damage",
   "key.hypertweaks.toggle.attack_speed": "Toggle Attack Speed",
+  "key.hypertweaks.toggle.fast_charge": "Toggle Fast Ranged Charge",
   "key.hypertweaks.toggle.xp_boost": "Toggle XP Boost",
   "key.hypertweaks.toggle.drop_boost": "Toggle Drop Boost",
   "key.hypertweaks.toggle.mob_stealth": "Toggle Mob Stealth",
+  "key.hypertweaks.toggle.no_knockback": "Toggle No Knockback",
   "key.hypertweaks.toggle.god_mode": "Toggle God Mode",
   "key.hypertweaks.toggle.no_hunger": "Toggle No Hunger",
   "key.hypertweaks.toggle.keep_inventory": "Toggle Keep Inventory",
   "key.hypertweaks.toggle.fullbright": "Toggle Fullbright",
   "key.hypertweaks.toggle.xray": "Toggle X-Ray",
+  "key.hypertweaks.toggle.clear_vision": "Toggle Clear Fluid Vision",
+  "key.hypertweaks.toggle.unbreakable": "Toggle Unbreakable",
   "key.hypertweaks.toggle.item_magnet": "Toggle Item Magnet",
   "key.hypertweaks.toggle.extended_reach": "Toggle Extended Reach",
   "key.hypertweaks.toggle.fast_break": "Toggle Fast Break",
@@ -23,8 +29,9 @@
   "key.hypertweaks.toggle.area_mine": "Toggle Area Mine",
   "key.hypertweaks.toggle.right_click_harvest": "Toggle Right-Click Harvest",
   "key.hypertweaks.toggle.auto_smelt": "Toggle Auto-Smelt",
-  "key.hypertweaks.toggle.auto_refill": "Toggle Block Auto-Refill",
+  "key.hypertweaks.toggle.auto_refill": "Toggle Auto-Refill",
   "key.hypertweaks.toggle.smelting_boost": "Toggle Smelting Boost",
+  "key.hypertweaks.toggle.growth_boost": "Toggle Growth Boost",
   "key.hypertweaks.toggle.direct_crafting_table": "Toggle Direct Crafting Table",
   "key.hypertweaks.open.direct_crafting_table": "Open Direct Crafting Table",
   "key.hypertweaks.toggle.direct_anvil": "Toggle Direct Anvil",
@@ -102,6 +109,8 @@
   "hypertweaks.message.locked_singleplayer_only": "[Hyper Tweaks] %s is only available in singleplayer.",
   "hypertweaks.message.locked_not_unlocked": "[Hyper Tweaks] %s is locked (Unlock: %s).",
   "hypertweaks.message.enable_before_open": "[Hyper Tweaks] Turn ON %s before opening it.",
+  "hypertweaks.message.enable_before_use": "[Hyper Tweaks] Turn ON %s before using it.",
+  "hypertweaks.message.teleport_no_safe_space": "[Hyper Tweaks] No safe teleport destination found along your sightline.",
   "hypertweaks.message.env_locked_lan": "[Hyper Tweaks] Environment Control was locked and time/weather locks were released because LAN was opened.",
   "hypertweaks.message.unlocked": "[Hyper Tweaks] Unlocked tweaks: %s",
   "hypertweaks.message.unlocked_phase": "[Hyper Tweaks] %s complete! Unlocked tweaks: %s",
@@ -167,6 +176,9 @@
   "hypertweaks.disenchanting_table.title": "Disenchanting Table",
   "hypertweaks.disenchanting_table.mode.one": "Mode: One by One",
   "hypertweaks.disenchanting_table.mode.all": "Mode: Extract All",
+  "hypertweaks.disenchanting_table.target_all": "Target: All (%d)",
+  "hypertweaks.disenchanting_table.target_none": "—",
+  "hypertweaks.disenchanting_table.target_index": "%s (%d/%d)",
   "hypertweaks.disenchanting_table.curse_blocked": "Curses cannot be removed in Survival mode",
   "hypertweaks.disenchanting_table.xp_refund": "XP Refund: +%d-%d XP",
 
@@ -186,6 +198,8 @@
   "hypertweaks.xp_storage.btn.minus_1000": "-1000",
   "hypertweaks.xp_storage.btn.withdraw_1lv": "+1 Lv",
   "hypertweaks.xp_storage.btn.withdraw_all": "All",
+  "hypertweaks.xp_storage.tooltip.stored": "Stored XP: %s XP (~Lv.%d)",
+  "hypertweaks.xp_storage.tooltip.empty": "Stored XP: 0 XP",
 
   "block.hypertweaks.spawn_blocker": "Spawn Blocker",
   "item.hypertweaks.spawn_blocker": "Spawn Blocker",
@@ -197,7 +211,7 @@
   "hypertweaks.chunk_loader.status_active_unlimited": "[Hyper Tweaks] Chunk Loader active in chunk (%d, %d) — your placed loaders: %d (unlimited).",
 
   "hypertweaks.tweak.flight": "Survival Flight",
-  "hypertweaks.tweak.flight.desc": "Allows creative-style flying in survival mode and adjusts creative flight speed.",
+  "hypertweaks.tweak.flight.desc": "Allows creative-style flying in survival mode and adjusts creative flight speed (5s fall damage immunity when disabled).",
   "hypertweaks.param.flight": "Speed",
 
   "hypertweaks.tweak.speed_boost": "Speed Boost",
@@ -211,6 +225,10 @@
   "hypertweaks.tweak.step_assist.desc": "Automatically step up full blocks without jumping.",
   "hypertweaks.param.step_assist": "Height",
 
+  "hypertweaks.tweak.teleport": "Teleport",
+  "hypertweaks.tweak.teleport.desc": "Press the trigger key to blink to a safe spot where you are looking.",
+  "hypertweaks.param.teleport": "Max Dist",
+
   "hypertweaks.tweak.attack_damage": "Attack Damage",
   "hypertweaks.tweak.attack_damage.desc": "Multiplies player attack damage.",
   "hypertweaks.param.attack_damage": "Power",
@@ -218,6 +236,10 @@
   "hypertweaks.tweak.attack_speed": "Attack Speed",
   "hypertweaks.tweak.attack_speed.desc": "Multiplies weapon attack cooldown speed.",
   "hypertweaks.param.attack_speed": "Speed",
+
+  "hypertweaks.tweak.fast_charge": "Fast Ranged Charge",
+  "hypertweaks.tweak.fast_charge.desc": "Speeds up drawing/loading bows, crossbows, and tridents.",
+  "hypertweaks.param.fast_charge": "Speed",
 
   "hypertweaks.tweak.xp_boost": "XP Boost",
   "hypertweaks.tweak.xp_boost.desc": "Multiplies experience points gained from XP orbs.",
@@ -228,7 +250,10 @@
   "hypertweaks.param.drop_boost": "Multiplier",
 
   "hypertweaks.tweak.mob_stealth": "Mob Stealth",
-  "hypertweaks.tweak.mob_stealth.desc": "Prevents hostile mobs from seeing or targeting you.",
+  "hypertweaks.tweak.mob_stealth.desc": "Prevents hostile mobs from seeing or targeting you (clears existing targets when turned ON).",
+
+  "hypertweaks.tweak.no_knockback": "No Knockback",
+  "hypertweaks.tweak.no_knockback.desc": "Completely negates knockback from attacks and explosions.",
 
   "hypertweaks.tweak.god_mode": "God Mode",
   "hypertweaks.tweak.god_mode.desc": "Grants invulnerability against all incoming damage.",
@@ -245,8 +270,14 @@
   "hypertweaks.tweak.xray": "X-Ray",
   "hypertweaks.tweak.xray.desc": "Reveals ores, spawners, chests, and configured blocks through terrain.",
 
+  "hypertweaks.tweak.clear_vision": "Clear Fluid Vision",
+  "hypertweaks.tweak.clear_vision.desc": "Removes fog and overlays while submerged in water or lava.",
+
+  "hypertweaks.tweak.unbreakable": "Unbreakable",
+  "hypertweaks.tweak.unbreakable.desc": "Prevents durability loss on tools, weapons, and armor.",
+
   "hypertweaks.tweak.item_magnet": "Item Magnet",
-  "hypertweaks.tweak.item_magnet.desc": "Pulls nearby dropped items and XP orbs toward you.",
+  "hypertweaks.tweak.item_magnet.desc": "Pulls nearby dropped items and XP orbs toward you (pauses while sneaking or when inventory is full).",
   "hypertweaks.param.item_magnet": "Radius",
 
   "hypertweaks.tweak.extended_reach": "Extended Reach",
@@ -258,14 +289,14 @@
   "hypertweaks.param.fast_break": "Speed",
 
   "hypertweaks.tweak.vein_mine": "Vein Mine",
-  "hypertweaks.tweak.vein_mine.desc": "Breaks connected ores and logs at once.",
+  "hypertweaks.tweak.vein_mine.desc": "Breaks connected ores and logs at once (pauses while sneaking).",
   "hypertweaks.param.vein_mine": "Max",
 
   "hypertweaks.tweak.vein_mine_all": "Vein Mine: All Blocks",
   "hypertweaks.tweak.vein_mine_all.desc": "Expands Vein Mine to match any connected identical block.",
 
   "hypertweaks.tweak.area_mine": "Area Mine",
-  "hypertweaks.tweak.area_mine.desc": "Breaks identical blocks in a 3x3 to 7x7 area around the mined face.",
+  "hypertweaks.tweak.area_mine.desc": "Breaks identical blocks in a 3x3 to 7x7 area around the mined face (pauses while sneaking).",
   "hypertweaks.param.area_mine": "Area",
 
   "hypertweaks.tweak.right_click_harvest": "Right-Click Harvest",
@@ -274,12 +305,16 @@
   "hypertweaks.tweak.auto_smelt": "Auto-Smelt",
   "hypertweaks.tweak.auto_smelt.desc": "Automatically smelts mined copper, iron, gold ores (including deepslate variants) and ancient debris (Silk Touch takes priority).",
 
-  "hypertweaks.tweak.auto_refill": "Block Auto-Refill",
-  "hypertweaks.tweak.auto_refill.desc": "Automatically refills depleted block stacks from inventory (works in offhand too).",
+  "hypertweaks.tweak.auto_refill": "Auto-Refill",
+  "hypertweaks.tweak.auto_refill.desc": "Automatically refills depleted or broken items (blocks, food, tools, etc.) from inventory (works in offhand too).",
 
   "hypertweaks.tweak.smelting_boost": "Smelting Boost",
   "hypertweaks.tweak.smelting_boost.desc": "Speeds up furnaces, blast furnaces, and smokers within 16 blocks.",
   "hypertweaks.param.smelting_boost": "Speed",
+
+  "hypertweaks.tweak.growth_boost": "Growth Boost",
+  "hypertweaks.tweak.growth_boost.desc": "Accelerates growth of crops, saplings, sugar cane, nether wart, and more within 16 blocks.",
+  "hypertweaks.param.growth_boost": "Speed",
 
   "hypertweaks.tweak.direct_crafting_table": "Direct Crafting Table",
   "hypertweaks.tweak.direct_crafting_table.desc": "Open a Crafting Table directly from the GUI or keybind without carrying one.",

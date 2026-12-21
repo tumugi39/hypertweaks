@@ -9,12 +9,19 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class DisenchantingTableScreen extends AbstractContainerScreen<DisenchantingTableMenu> {
 
+    private static final int TARGET_BOX_X = 28;
+    private static final int TARGET_BOX_Y = 84;
+    private static final int TARGET_BOX_W = 120;
+    private static final int TARGET_BOX_H = 20;
+
     private Button modeButton;
+    private Button prevEnchantButton;
+    private Button nextEnchantButton;
 
     public DisenchantingTableScreen(DisenchantingTableMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.imageWidth = 176;
-        this.imageHeight = 192;
+        this.imageHeight = 218;
         this.titleLabelX = 10;
         this.titleLabelY = 8;
         this.inventoryLabelX = 8;
@@ -27,8 +34,22 @@ public class DisenchantingTableScreen extends AbstractContainerScreen<Disenchant
         this.modeButton = Button.builder(
                 getModeLabel(),
                 btn -> clickServerButton(DisenchantingTableMenu.BUTTON_TOGGLE_MODE)
-        ).bounds(this.leftPos + 28, this.topPos + 64, 120, 20).build();
+        ).bounds(this.leftPos + 28, this.topPos + 60, 120, 20).build();
         this.addRenderableWidget(this.modeButton);
+
+        this.prevEnchantButton = Button.builder(
+                Component.literal("<"),
+                btn -> clickServerButton(DisenchantingTableMenu.BUTTON_PREV_ENCHANT)
+        ).bounds(this.leftPos + 8, this.topPos + TARGET_BOX_Y, 18, TARGET_BOX_H).build();
+        this.addRenderableWidget(this.prevEnchantButton);
+
+        this.nextEnchantButton = Button.builder(
+                Component.literal(">"),
+                btn -> clickServerButton(DisenchantingTableMenu.BUTTON_NEXT_ENCHANT)
+        ).bounds(this.leftPos + 150, this.topPos + TARGET_BOX_Y, 18, TARGET_BOX_H).build();
+        this.addRenderableWidget(this.nextEnchantButton);
+
+        updateButtons();
     }
 
     private Component getModeLabel() {
@@ -37,6 +58,19 @@ public class DisenchantingTableScreen extends AbstractContainerScreen<Disenchant
                         ? "hypertweaks.disenchanting_table.mode.all"
                         : "hypertweaks.disenchanting_table.mode.one"
         );
+    }
+
+    private void updateButtons() {
+        if (this.modeButton != null) {
+            this.modeButton.setMessage(getModeLabel());
+        }
+        boolean canCycle = !this.menu.isExtractAllMode() && this.menu.getRemovableEntriesForDisplay().size() > 1;
+        if (this.prevEnchantButton != null) {
+            this.prevEnchantButton.active = canCycle;
+        }
+        if (this.nextEnchantButton != null) {
+            this.nextEnchantButton.active = canCycle;
+        }
     }
 
     private void clickServerButton(int buttonId) {
@@ -48,15 +82,35 @@ public class DisenchantingTableScreen extends AbstractContainerScreen<Disenchant
     @Override
     public void containerTick() {
         super.containerTick();
-        if (this.modeButton != null) {
-            this.modeButton.setMessage(getModeLabel());
-        }
+        updateButtons();
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        renderTargetTooltip(graphics, mouseX, mouseY);
         this.renderTooltip(graphics, mouseX, mouseY);
+    }
+
+    private void renderTargetTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        int bx = this.leftPos + TARGET_BOX_X;
+        int by = this.topPos + TARGET_BOX_Y;
+        if (mouseX < bx || mouseX >= bx + TARGET_BOX_W || mouseY < by || mouseY >= by + TARGET_BOX_H) {
+            return;
+        }
+        var removable = this.menu.getRemovableEntriesForDisplay();
+        if (removable.isEmpty() || this.menu.isExtractAllMode()) {
+            return;
+        }
+        int idx = Math.max(0, Math.min(this.menu.getSelectedIndex(), removable.size() - 1));
+        Component fullLabel = this.menu.getSelectedEnchantmentLabel();
+        Component tooltip = Component.translatable(
+                "hypertweaks.disenchanting_table.target_index",
+                fullLabel,
+                idx + 1,
+                removable.size()
+        );
+        graphics.renderTooltip(this.font, tooltip, mouseX, mouseY);
     }
 
     @Override
@@ -87,12 +141,41 @@ public class DisenchantingTableScreen extends AbstractContainerScreen<Disenchant
         graphics.drawCenteredString(this.font, "+", x + 59, y + 40, 0xFFB5BED4);
         graphics.drawCenteredString(this.font, ">>>", x + 105, y + 40, 0xFFD29BFF);
 
+        // Target selector box
+        int bx = x + TARGET_BOX_X;
+        int by = y + TARGET_BOX_Y;
+        graphics.fill(bx, by, bx + TARGET_BOX_W, by + TARGET_BOX_H, 0xFF0E111A);
+        graphics.renderOutline(bx, by, TARGET_BOX_W, TARGET_BOX_H, 0xFF7B4EC9);
+
+        var removable = this.menu.getRemovableEntriesForDisplay();
+        Component targetText;
+        int targetColor;
+        if (removable.isEmpty()) {
+            targetText = Component.translatable("hypertweaks.disenchanting_table.target_none");
+            targetColor = 0xFF7B8194;
+        } else if (this.menu.isExtractAllMode()) {
+            targetText = Component.translatable("hypertweaks.disenchanting_table.target_all", removable.size());
+            targetColor = 0xFFD29BFF;
+        } else {
+            int idx = Math.max(0, Math.min(this.menu.getSelectedIndex(), removable.size() - 1));
+            Component selectedName = this.menu.getSelectedEnchantmentLabel();
+            String indexSuffix = " (" + (idx + 1) + "/" + removable.size() + ")";
+            int maxNameWidth = Math.max(20, TARGET_BOX_W - 8 - this.font.width(indexSuffix));
+            String clipped = this.font.plainSubstrByWidth(selectedName.getString(), maxNameWidth);
+            if (!clipped.equals(selectedName.getString()) && maxNameWidth > this.font.width("..")) {
+                clipped = this.font.plainSubstrByWidth(selectedName.getString(), maxNameWidth - this.font.width("..")) + "..";
+            }
+            targetText = Component.literal(clipped + indexSuffix);
+            targetColor = 0xFFE8D8FF;
+        }
+        graphics.drawCenteredString(this.font, targetText, bx + TARGET_BOX_W / 2, by + 6, targetColor);
+
         if (this.menu.getStatusCode() == DisenchantingTableMenu.STATUS_CURSE_BLOCKED) {
             graphics.drawCenteredString(
                     this.font,
                     Component.translatable("hypertweaks.disenchanting_table.curse_blocked"),
                     x + this.imageWidth / 2,
-                    y + 88,
+                    y + 109,
                     0xFFE74C3C
             );
         } else if (this.menu.getStatusCode() == DisenchantingTableMenu.STATUS_READY && this.menu.getPreviewMinXp() > 0) {
@@ -104,7 +187,7 @@ public class DisenchantingTableScreen extends AbstractContainerScreen<Disenchant
                             this.menu.getPreviewMaxXp()
                     ),
                     x + this.imageWidth / 2,
-                    y + 88,
+                    y + 109,
                     0xFF6CF2B8
             );
         }
@@ -112,12 +195,12 @@ public class DisenchantingTableScreen extends AbstractContainerScreen<Disenchant
         // Player inventory slots (3x9)
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                drawSlotBox(graphics, x + 7 + col * 18, y + 109 + row * 18, 0xFF2B3247);
+                drawSlotBox(graphics, x + 7 + col * 18, y + 135 + row * 18, 0xFF2B3247);
             }
         }
         // Hotbar slots (1x9)
         for (int col = 0; col < 9; col++) {
-            drawSlotBox(graphics, x + 7 + col * 18, y + 167, 0xFF2B3247);
+            drawSlotBox(graphics, x + 7 + col * 18, y + 193, 0xFF2B3247);
         }
     }
 

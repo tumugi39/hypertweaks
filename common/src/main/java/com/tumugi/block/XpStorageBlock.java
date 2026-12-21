@@ -4,7 +4,9 @@ import com.tumugi.block.entity.XpStorageBlockEntity;
 import com.tumugi.config.ServerConfig;
 import com.tumugi.menu.XpStorageMenu;
 import com.tumugi.registry.ModRegistries;
+import com.tumugi.util.XpUtils;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -16,7 +18,9 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -75,16 +79,43 @@ public class XpStorageBlock extends Block implements EntityBlock {
         );
     }
 
+    public static int getStoredXpFromStack(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return 0;
+        }
+        CustomData custom = stack.get(DataComponents.CUSTOM_DATA);
+        if (custom == null) {
+            return 0;
+        }
+        return Math.max(0, custom.copyTag().getInt(TAG_STORED_XP));
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        int stored = getStoredXpFromStack(stack);
+        if (stored > 0) {
+            tooltipComponents.add(
+                    Component.translatable(
+                            "hypertweaks.xp_storage.tooltip.stored",
+                            String.format(Locale.ROOT, "%,d", stored),
+                            XpUtils.levelForTotalXp(stored)
+                    ).withStyle(ChatFormatting.GREEN)
+            );
+        } else {
+            tooltipComponents.add(
+                    Component.translatable("hypertweaks.xp_storage.tooltip.empty").withStyle(ChatFormatting.GRAY)
+            );
+        }
+    }
+
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (!level.isClientSide) {
-            CustomData custom = stack.get(DataComponents.CUSTOM_DATA);
-            if (custom != null && level.getBlockEntity(pos) instanceof XpStorageBlockEntity xpBe) {
-                int stored = custom.copyTag().getInt(TAG_STORED_XP);
-                if (stored > 0) {
-                    xpBe.setStoredXp(stored);
-                }
+            int stored = getStoredXpFromStack(stack);
+            if (stored > 0 && level.getBlockEntity(pos) instanceof XpStorageBlockEntity xpBe) {
+                xpBe.setStoredXp(stored);
             }
         }
     }
